@@ -150,7 +150,7 @@ class MessageComposer {
       messageId: builder.messageId ?? '',
       mime: mime.renderMessage(),
       envelopeSender: message.fromAddress,
-      recipients: message.allRecipients,
+      recipients: _uniqueAddresses(message.allRecipients),
     );
   }
 
@@ -249,13 +249,27 @@ class MessageComposer {
     Map<String, String> headers,
   ) {
     for (final entry in headers.entries) {
-      if (checkHeaderName(entry.key) == HeaderVerdict.reserved) continue;
+      final verdict = checkHeaderName(entry.key);
+      if (verdict == HeaderVerdict.reserved ||
+          verdict == HeaderVerdict.malformed) {
+        continue;
+      }
       if (!isValidHeaderValue(entry.value)) continue;
       builder.addHeader(entry.key.trim(), entry.value.trim());
     }
   }
 
   MailAddress _address(String value) => MailAddress(null, value.trim());
+
+  /// The envelope list without repeats: an address in both To and Bcc is sent
+  /// one copy, not two. Case is ignored, as servers do for the domain part.
+  static List<String> _uniqueAddresses(List<String> addresses) {
+    final seen = <String>{};
+    return [
+      for (final address in addresses.map((a) => a.trim()))
+        if (address.isNotEmpty && seen.add(address.toLowerCase())) address,
+    ];
+  }
 
   String? _nullIfBlank(String value) =>
       value.trim().isEmpty ? null : value.trim();
