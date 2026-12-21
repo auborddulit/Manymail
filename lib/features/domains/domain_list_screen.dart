@@ -152,7 +152,10 @@ class _DomainMenu extends ConsumerWidget {
       case 'presets':
         unawaited(context.push(Routes.presets(domain.id)));
       case 'duplicate':
-        await repository.duplicate(domain.id);
+        await repository.duplicate(
+          domain.id,
+          copyName: AppLocalizations.of(context).copyName,
+        );
       case 'default':
         await repository.setDefault(domain.id);
       case 'delete':

@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../background/retry_policy.dart';
 import '../../data/models/outgoing_message.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 import '../common/protocol_widgets.dart';
@@ -27,12 +29,13 @@ class OutboxScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final outbox = ref.watch(outboxProvider);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Outbox')),
+      appBar: AppBar(title: Text(l.tabOutbox)),
       body: outbox.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('$error')),
+        error: (error, _) => Center(child: Text(l.loadFailed)),
         data: (items) => items.isEmpty
             ? const _Empty()
             : ListView.separated(
@@ -63,6 +66,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
     final theme = Theme.of(context);
     final message = widget.message;
     final failed = message.status == MessageStatus.failed;
+    final l = AppLocalizations.of(context);
 
     return ExpansionTile(
       leading: Icon(
@@ -70,7 +74,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
         color: failed ? theme.colorScheme.error : null,
       ),
       title: Text(
-        message.subject.isEmpty ? '(no subject)' : message.subject,
+        l.subjectOrPlaceholder(message),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -86,13 +90,15 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
             overflow: TextOverflow.ellipsis,
           ),
           Text(
-            '${message.status.label} · to ${message.recipientSummary}'
-            '${message.retryCount > 0 ? ' · ${message.retryCount} attempt'
-                '${message.retryCount == 1 ? '' : 's'}' : ''}',
+            [
+              l.status(message.status),
+              l.recipients(message),
+              if (message.retryCount > 0) l.attempts(message.retryCount),
+            ].join(' · '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          if (_nextAttemptLabel(message) case final label?)
+          if (_nextAttemptLabel(l, message) case final label?)
             Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -111,7 +117,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
                 ResultBanner(
                   icon: Icons.dns_outlined,
                   tone: failed ? ResultTone.error : ResultTone.warning,
-                  title: 'The server said',
+                  title: l.serverSaid,
                   body: message.lastResponseLine!,
                   monospaceBody: true,
                 )
@@ -119,7 +125,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
                 ResultBanner(
                   icon: Icons.wifi_off,
                   tone: ResultTone.warning,
-                  title: 'Last attempt failed',
+                  title: l.lastAttemptFailed,
                   body: message.lastError!,
                 ),
 
@@ -133,7 +139,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
                     child: OutlinedButton.icon(
                       onPressed: () => context.go(Routes.editDraft(message.id!)),
                       icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Edit'),
+                      label: Text(l.edit),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -147,7 +153,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.refresh),
-                      label: Text(_retrying ? 'Sending…' : 'Retry now'),
+                      label: Text(_retrying ? l.sending : l.retryNow),
                     ),
                   ),
                 ],
@@ -157,7 +163,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
                 child: TextButton.icon(
                   onPressed: _cancel,
                   icon: const Icon(Icons.close),
-                  label: const Text('Cancel and move to drafts'),
+                  label: Text(l.backToDrafts),
                 ),
               ),
             ],
@@ -168,17 +174,17 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
   }
 
   /// When the background worker will try this one again, in words.
-  String? _nextAttemptLabel(OutgoingMessage message) {
+  String? _nextAttemptLabel(AppLocalizations l, OutgoingMessage message) {
     if (message.status != MessageStatus.queued) return null;
     final at = message.nextRetryAt;
     if (at == null) {
       return message.retryCount >= RetryPolicy.maxAttempts
-          ? 'Automatic retrying has stopped — retry manually'
-          : 'Will be sent as soon as there is a connection';
+          ? l.retryStopped
+          : l.willSendWhenOnline;
     }
     final wait = at.difference(DateTime.now());
-    if (wait.isNegative) return 'Due now';
-    return 'Next attempt in ${RetryPolicy.describeDelay(wait)}';
+    if (wait.isNegative) return l.dueNow;
+    return l.nextAttemptIn(l.delay(wait));
   }
 
   /// Sends through the same coordinator the composer uses, so a retry behaves
@@ -190,13 +196,14 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
         .send(widget.message);
     if (!mounted) return;
     setState(() => _retrying = false);
+    final l = AppLocalizations.of(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           result.outcome.success
-              ? 'Sent'
-              : result.outcome.failure?.summary ?? 'Still failing',
+              ? l.sentBanner
+              : result.outcome.failure?.summary ?? l.stillFailing,
         ),
       ),
     );
@@ -227,12 +234,12 @@ class _Empty extends StatelessWidget {
           const Icon(Icons.outbox_outlined, size: 56),
           const SizedBox(height: 16),
           Text(
-            'Outbox is empty',
+            AppLocalizations.of(context).noOutboxTitle,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Messages that could not be sent wait here instead of being lost.',
+          Text(
+            AppLocalizations.of(context).noOutboxBody,
             textAlign: TextAlign.center,
           ),
         ],

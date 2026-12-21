@@ -742,4 +742,463 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get copy => 'Copier';
+
+  @override
+  String sharedFilesAdded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers partagés joints',
+      one: '1 fichier partagé joint',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedTextAdded => 'Texte partagé ajouté';
+
+  @override
+  String get movedBackToDrafts => 'Remis en brouillon le temps de le modifier';
+
+  @override
+  String get beingSentNoChanges =>
+      'Ce mail est en train de partir : les modifications ne seront pas gardées.';
+
+  @override
+  String get toPlainTitle => 'Passer en texte simple ?';
+
+  @override
+  String get toPlainBody =>
+      'La mise en forme, les liens et les images du texte seront retirés. Le texte lui-même reste.';
+
+  @override
+  String get toRichTitle => 'Revenir au texte enrichi ?';
+
+  @override
+  String get toRichBody =>
+      'Tes modifications restent, mais l\'ancienne mise en forme, les liens et les images ne reviendront pas.';
+
+  @override
+  String get switchLabel => 'Changer';
+
+  @override
+  String get useHtmlFile => 'Utiliser un fichier HTML';
+
+  @override
+  String get fileUnreadable =>
+      'Ce fichier n\'a pas pu être lu. Essaie un autre fichier.';
+
+  @override
+  String get htmlTooLarge =>
+      'Ce fichier dépasse 5 Mo. Choisis-en un plus léger.';
+
+  @override
+  String get htmlNotHtml =>
+      'Ce fichier n\'est pas une page HTML. Choisis un fichier .html.';
+
+  @override
+  String get replaceTextTitle => 'Remplacer le texte par ce fichier ?';
+
+  @override
+  String get replaceTextBody =>
+      'Ce que tu as tapé dans le mail sera remplacé par le fichier HTML.';
+
+  @override
+  String get replace => 'Remplacer';
+
+  @override
+  String get removeHtmlTitle => 'Retirer le fichier HTML ?';
+
+  @override
+  String get removeHtmlBody =>
+      'Le mail revient à un texte vide que tu écris toi-même.';
+
+  @override
+  String get remove => 'Retirer';
+
+  @override
+  String get attachFiles => 'Joindre des fichiers';
+
+  @override
+  String get insertImage => 'Insérer une image';
+
+  @override
+  String get chooseDomainFirst => 'Choisis le domaine d\'où envoyer.';
+
+  @override
+  String get addRecipientFirst => 'Ajoute au moins un destinataire.';
+
+  @override
+  String get savedToDrafts => 'Rangé dans les brouillons';
+
+  @override
+  String get discardTitle => 'Effacer ce mail ?';
+
+  @override
+  String get discardBody =>
+      'Il ne sera pas gardé, et tu repars d\'un mail vide.';
+
+  @override
+  String get to => 'À';
+
+  @override
+  String get cc => 'Cc';
+
+  @override
+  String get bcc => 'Cci';
+
+  @override
+  String get showCcBcc => 'Cc/Cci';
+
+  @override
+  String get hideCcBcc => 'Masquer Cc/Cci';
+
+  @override
+  String get subject => 'Objet';
+
+  @override
+  String get replyTo => 'Adresse de réponse (Reply-To)';
+
+  @override
+  String get replyToHelp => 'Où doivent arriver les réponses, à la place';
+
+  @override
+  String get send => 'Envoyer';
+
+  @override
+  String get sending => 'Envoi…';
+
+  @override
+  String get replyToAndHeaders => 'Adresse de réponse et en-têtes perso';
+
+  @override
+  String get noDomainsCompose =>
+      'Ajoute un domaine et son serveur d\'envoi avant d\'écrire un mail.';
+
+  @override
+  String sizeBytes(Object count) {
+    return '$count o';
+  }
+
+  @override
+  String sizeKb(Object value) {
+    return '$value Ko';
+  }
+
+  @override
+  String sizeMb(Object value) {
+    return '$value Mo';
+  }
+
+  @override
+  String sizeGb(Object value) {
+    return '$value Go';
+  }
+
+  @override
+  String get aliasEmpty => 'L\'alias est vide';
+
+  @override
+  String aliasTooLong(Object count) {
+    return 'L\'alias dépasse $count caractères';
+  }
+
+  @override
+  String get aliasLeadingDot => 'Ne peut pas commencer par un point';
+
+  @override
+  String get aliasTrailingDot => 'Ne peut pas finir par un point';
+
+  @override
+  String get aliasDoubleDot => 'Ne peut pas avoir deux points de suite';
+
+  @override
+  String aliasBadCharacter(Object character) {
+    return '« $character » n\'est pas permis ici';
+  }
+
+  @override
+  String get headerMalformed =>
+      'Ce n\'est pas un nom d\'en-tête valable. Utilise des lettres, des chiffres et des tirets.';
+
+  @override
+  String headerReserved(Object name) {
+    return '« $name » est rempli par l\'appli et ne se change pas ici.';
+  }
+
+  @override
+  String headerDuplicated(Object name) {
+    return '« $name » a déjà son propre champ plus haut. Remplir les deux l\'enverrait deux fois.';
+  }
+
+  @override
+  String get headerValueMissing => 'Donne une valeur à l\'en-tête.';
+
+  @override
+  String get headerName => 'En-tête';
+
+  @override
+  String get headerValue => 'Valeur';
+
+  @override
+  String get headerAdd => 'Ajouter l\'en-tête';
+
+  @override
+  String get headerHelp =>
+      'Les en-têtes X-*, In-Reply-To, References, List-Unsubscribe et Sender sont permis. From, To, Subject, Date et Content-* sont remplis par l\'appli.';
+
+  @override
+  String get htmlEmailKicker => 'NEWSLETTER HTML';
+
+  @override
+  String get htmlFile => 'Fichier HTML';
+
+  @override
+  String onlineImages(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images en ligne',
+      one: '1 image en ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String brokenImages(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count images ne s\'afficheront pas : seuls les liens https:// arrivent chez tes lecteurs.',
+      one: '1 image ne s\'affichera pas : seuls les liens https:// arrivent chez tes lecteurs.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get preview => 'Aperçu';
+
+  @override
+  String get htmlNotEditable =>
+      'Le texte ne se modifie pas ici : corrige le fichier, puis « Remplacer ».';
+
+  @override
+  String get textVersion => 'Version texte';
+
+  @override
+  String get htmlVersion => 'Version HTML';
+
+  @override
+  String get attachments => 'Pièces jointes';
+
+  @override
+  String get inlineMark => 'dans le texte';
+
+  @override
+  String attachmentsTooLarge(Object limit, Object total) {
+    return 'Ces pièces jointes pèsent $total. Beaucoup de serveurs refusent les mails au-delà de $limit, celui-ci risque donc de revenir.';
+  }
+
+  @override
+  String get from => 'De';
+
+  @override
+  String get address => 'Adresse';
+
+  @override
+  String get chooseDomain => 'Choisis un domaine';
+
+  @override
+  String get recipientsWillSee => 'Tes destinataires verront';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get rich => 'Enrichi';
+
+  @override
+  String get plain => 'Simple';
+
+  @override
+  String get writeYourMessage => 'Écris ton mail…';
+
+  @override
+  String get addressHint => 'nom@exemple.fr';
+
+  @override
+  String get addressInvalid => 'Ça ne ressemble pas à une adresse valable';
+
+  @override
+  String inlineImage(Object reference) {
+    return 'Image dans le texte · $reference';
+  }
+
+  @override
+  String get noRecipients => 'Aucun destinataire';
+
+  @override
+  String toRecipient(Object address) {
+    return 'à $address';
+  }
+
+  @override
+  String toRecipients(Object address, Object count) {
+    return 'à $address +$count';
+  }
+
+  @override
+  String get noSubject => '(sans objet)';
+
+  @override
+  String delaySeconds(Object count) {
+    return '$count s';
+  }
+
+  @override
+  String delayMinutes(Object count) {
+    return '$count min';
+  }
+
+  @override
+  String delayHours(Object count) {
+    return '$count h';
+  }
+
+  @override
+  String get draftDeleted => 'Brouillon effacé';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String get noDraftsTitle => 'Aucun brouillon';
+
+  @override
+  String get noDraftsBody =>
+      'Ce que tu commences à écrire est gardé ici tout seul.';
+
+  @override
+  String attempts(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count essais',
+      one: '1 essai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get serverSaid => 'Le serveur a répondu';
+
+  @override
+  String get lastAttemptFailed => 'Le dernier essai n\'a pas marché';
+
+  @override
+  String get retryNow => 'Réessayer maintenant';
+
+  @override
+  String get backToDrafts => 'Arrêter et remettre en brouillon';
+
+  @override
+  String get retryStopped => 'Plus d\'essais automatiques : réessaie toi-même';
+
+  @override
+  String get willSendWhenOnline => 'Partira dès qu\'il y aura du réseau';
+
+  @override
+  String get dueNow => 'Part maintenant';
+
+  @override
+  String nextAttemptIn(Object delay) {
+    return 'Prochain essai dans $delay';
+  }
+
+  @override
+  String get sentBanner => 'Envoyé';
+
+  @override
+  String get stillFailing => 'Toujours pas parti';
+
+  @override
+  String get noOutboxTitle => 'Rien en attente';
+
+  @override
+  String get noOutboxBody =>
+      'Les mails qui n\'ont pas pu partir attendent ici au lieu d\'être perdus.';
+
+  @override
+  String get clearSentLog => 'Vider la liste des envoyés';
+
+  @override
+  String get searchSent =>
+      'Chercher un expéditeur, un destinataire, un objet ou un texte';
+
+  @override
+  String get clearSentTitle => 'Vider la liste des envoyés ?';
+
+  @override
+  String get clearSentBody =>
+      'Toutes les entrées de ce téléphone sont effacées. Les mails déjà partis ne sont pas rappelés.';
+
+  @override
+  String get clear => 'Vider';
+
+  @override
+  String get nothingMatches => 'Aucun résultat';
+
+  @override
+  String get nothingSentTitle => 'Rien d\'envoyé pour l\'instant';
+
+  @override
+  String get nothingSentBody =>
+      'Les mails que tu envoies sont listés ici, avec l\'adresse d\'où chacun est parti.';
+
+  @override
+  String get writeMail => 'Écrire un mail';
+
+  @override
+  String get bccNote =>
+      'Remis seulement par l\'enveloppe, jamais dans les en-têtes.';
+
+  @override
+  String get sentAt => 'Envoyé le';
+
+  @override
+  String get server => 'Serveur';
+
+  @override
+  String get serverResponse => 'Réponse du serveur';
+
+  @override
+  String get emptyBody => '(vide)';
+
+  @override
+  String get resend => 'Renvoyer';
+
+  @override
+  String get deleteEntry => 'Effacer cette entrée';
+
+  @override
+  String get unlockReason => 'Déverrouiller MailGyver';
+
+  @override
+  String get notUnlocked => 'Pas déverrouillé. Réessaie.';
+
+  @override
+  String get cannotAuthenticate =>
+      'Ce téléphone n\'a pas pu vérifier que c\'est toi. Vérifie son verrouillage d\'écran dans les réglages d\'Android.';
+
+  @override
+  String get locked => 'MailGyver est verrouillé';
+
+  @override
+  String get unlock => 'Déverrouiller';
+
+  @override
+  String copyName(Object name) {
+    return '$name (copie)';
+  }
 }

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/html_import.dart';
+import '../../l10n/app_localizations.dart';
 import 'widgets/html_body_card.dart' show newEmailViewController;
 
 /// The imported email shown full screen, as a reader will see it, with a
@@ -31,11 +32,19 @@ class _HtmlPreviewScreenState extends State<HtmlPreviewScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(_showText ? 'Text version' : 'Preview'),
+      title: Text(
+        _showText
+            ? AppLocalizations.of(context).textVersion
+            : AppLocalizations.of(context).preview,
+      ),
       actions: [
         TextButton(
           onPressed: () => setState(() => _showText = !_showText),
-          child: Text(_showText ? 'HTML version' : 'Text version'),
+          child: Text(
+            _showText
+                ? AppLocalizations.of(context).htmlVersion
+                : AppLocalizations.of(context).textVersion,
+          ),
         ),
       ],
     ),

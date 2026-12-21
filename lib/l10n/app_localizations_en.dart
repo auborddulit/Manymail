@@ -736,4 +736,462 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copy => 'Copy';
+
+  @override
+  String sharedFilesAdded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shared files attached',
+      one: '1 shared file attached',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedTextAdded => 'Shared text added';
+
+  @override
+  String get movedBackToDrafts => 'Moved back to drafts while you edit it';
+
+  @override
+  String get beingSentNoChanges =>
+      'This mail is leaving right now: changes will not be kept.';
+
+  @override
+  String get toPlainTitle => 'Switch to plain text?';
+
+  @override
+  String get toPlainBody =>
+      'Formatting, links and images in the text will be removed. The text itself stays.';
+
+  @override
+  String get toRichTitle => 'Switch back to rich text?';
+
+  @override
+  String get toRichBody =>
+      'Your changes stay, but the earlier formatting, links and images cannot come back.';
+
+  @override
+  String get switchLabel => 'Switch';
+
+  @override
+  String get useHtmlFile => 'Use an HTML file';
+
+  @override
+  String get fileUnreadable => 'This file could not be read. Try another one.';
+
+  @override
+  String get htmlTooLarge =>
+      'This file is larger than 5 MB. Choose a lighter one.';
+
+  @override
+  String get htmlNotHtml =>
+      'This file is not an HTML page. Choose a .html file.';
+
+  @override
+  String get replaceTextTitle => 'Replace the text with this file?';
+
+  @override
+  String get replaceTextBody =>
+      'What you typed in the mail will be replaced by the HTML file.';
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String get removeHtmlTitle => 'Remove the HTML file?';
+
+  @override
+  String get removeHtmlBody =>
+      'The mail goes back to an empty text that you write yourself.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get attachFiles => 'Attach files';
+
+  @override
+  String get insertImage => 'Insert an image';
+
+  @override
+  String get chooseDomainFirst => 'Choose a domain to send from.';
+
+  @override
+  String get addRecipientFirst => 'Add at least one recipient.';
+
+  @override
+  String get savedToDrafts => 'Saved in Drafts';
+
+  @override
+  String get discardTitle => 'Erase this mail?';
+
+  @override
+  String get discardBody =>
+      'It will not be kept, and you start again from an empty mail.';
+
+  @override
+  String get to => 'To';
+
+  @override
+  String get cc => 'Cc';
+
+  @override
+  String get bcc => 'Bcc';
+
+  @override
+  String get showCcBcc => 'Cc/Bcc';
+
+  @override
+  String get hideCcBcc => 'Hide Cc/Bcc';
+
+  @override
+  String get subject => 'Subject';
+
+  @override
+  String get replyTo => 'Reply-To';
+
+  @override
+  String get replyToHelp => 'Where replies should go instead';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get sending => 'Sending…';
+
+  @override
+  String get replyToAndHeaders => 'Reply address and custom headers';
+
+  @override
+  String get noDomainsCompose =>
+      'Add a domain and its sending server before writing a mail.';
+
+  @override
+  String sizeBytes(Object count) {
+    return '$count B';
+  }
+
+  @override
+  String sizeKb(Object value) {
+    return '$value KB';
+  }
+
+  @override
+  String sizeMb(Object value) {
+    return '$value MB';
+  }
+
+  @override
+  String sizeGb(Object value) {
+    return '$value GB';
+  }
+
+  @override
+  String get aliasEmpty => 'The alias is empty';
+
+  @override
+  String aliasTooLong(Object count) {
+    return 'The alias is longer than $count characters';
+  }
+
+  @override
+  String get aliasLeadingDot => 'Cannot start with a dot';
+
+  @override
+  String get aliasTrailingDot => 'Cannot end with a dot';
+
+  @override
+  String get aliasDoubleDot => 'Cannot have two dots in a row';
+
+  @override
+  String aliasBadCharacter(Object character) {
+    return '“$character” is not allowed here';
+  }
+
+  @override
+  String get headerMalformed =>
+      'Not a valid header name. Use letters, digits and hyphens.';
+
+  @override
+  String headerReserved(Object name) {
+    return '“$name” is set by the app and cannot be changed here.';
+  }
+
+  @override
+  String headerDuplicated(Object name) {
+    return '“$name” already has its own field above. Setting both would send it twice.';
+  }
+
+  @override
+  String get headerValueMissing => 'Give the header a value.';
+
+  @override
+  String get headerName => 'Header';
+
+  @override
+  String get headerValue => 'Value';
+
+  @override
+  String get headerAdd => 'Add the header';
+
+  @override
+  String get headerHelp =>
+      'X-* headers, In-Reply-To, References, List-Unsubscribe and Sender are fine. From, To, Subject, Date and Content-* are filled in by the app.';
+
+  @override
+  String get htmlEmailKicker => 'HTML NEWSLETTER';
+
+  @override
+  String get htmlFile => 'HTML file';
+
+  @override
+  String onlineImages(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count online images',
+      one: '1 online image',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String brokenImages(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count images will not show: only https:// links reach your readers.',
+      one: '1 image will not show: only https:// links reach your readers.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String get htmlNotEditable =>
+      'The text cannot be changed here: fix the file, then “Replace”.';
+
+  @override
+  String get textVersion => 'Text version';
+
+  @override
+  String get htmlVersion => 'HTML version';
+
+  @override
+  String get attachments => 'Attachments';
+
+  @override
+  String get inlineMark => 'in the text';
+
+  @override
+  String attachmentsTooLarge(Object limit, Object total) {
+    return 'These attachments weigh $total. Many servers refuse mails above $limit, so this one may come back.';
+  }
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get chooseDomain => 'Choose a domain';
+
+  @override
+  String get recipientsWillSee => 'Recipients will see';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get rich => 'Rich';
+
+  @override
+  String get plain => 'Plain';
+
+  @override
+  String get writeYourMessage => 'Write your mail…';
+
+  @override
+  String get addressHint => 'name@example.org';
+
+  @override
+  String get addressInvalid => 'This does not look like a valid address';
+
+  @override
+  String inlineImage(Object reference) {
+    return 'Image in the text · $reference';
+  }
+
+  @override
+  String get noRecipients => 'No recipient';
+
+  @override
+  String toRecipient(Object address) {
+    return 'to $address';
+  }
+
+  @override
+  String toRecipients(Object address, Object count) {
+    return 'to $address +$count';
+  }
+
+  @override
+  String get noSubject => '(no subject)';
+
+  @override
+  String delaySeconds(Object count) {
+    return '$count s';
+  }
+
+  @override
+  String delayMinutes(Object count) {
+    return '$count min';
+  }
+
+  @override
+  String delayHours(Object count) {
+    return '$count h';
+  }
+
+  @override
+  String get draftDeleted => 'Draft erased';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get noDraftsTitle => 'No draft';
+
+  @override
+  String get noDraftsBody =>
+      'Whatever you start writing is kept here on its own.';
+
+  @override
+  String attempts(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts',
+      one: '1 attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get serverSaid => 'The server answered';
+
+  @override
+  String get lastAttemptFailed => 'The last attempt did not work';
+
+  @override
+  String get retryNow => 'Try again now';
+
+  @override
+  String get backToDrafts => 'Stop and put back in drafts';
+
+  @override
+  String get retryStopped => 'No more automatic attempts: try again yourself';
+
+  @override
+  String get willSendWhenOnline =>
+      'Will leave as soon as there is a connection';
+
+  @override
+  String get dueNow => 'Leaving now';
+
+  @override
+  String nextAttemptIn(Object delay) {
+    return 'Next attempt in $delay';
+  }
+
+  @override
+  String get sentBanner => 'Sent';
+
+  @override
+  String get stillFailing => 'Still not sent';
+
+  @override
+  String get noOutboxTitle => 'Nothing waiting';
+
+  @override
+  String get noOutboxBody =>
+      'Mails that could not leave wait here instead of being lost.';
+
+  @override
+  String get clearSentLog => 'Clear the sent list';
+
+  @override
+  String get searchSent => 'Search a sender, recipient, subject or text';
+
+  @override
+  String get clearSentTitle => 'Clear the sent list?';
+
+  @override
+  String get clearSentBody =>
+      'Every entry on this phone is erased. Mails that already left are not called back.';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get nothingMatches => 'Nothing matches';
+
+  @override
+  String get nothingSentTitle => 'Nothing sent yet';
+
+  @override
+  String get nothingSentBody =>
+      'The mails you send are listed here, with the address each one left from.';
+
+  @override
+  String get writeMail => 'Write a mail';
+
+  @override
+  String get bccNote =>
+      'Delivered through the envelope only, never in the headers.';
+
+  @override
+  String get sentAt => 'Sent';
+
+  @override
+  String get server => 'Server';
+
+  @override
+  String get serverResponse => 'Server\'s answer';
+
+  @override
+  String get emptyBody => '(empty)';
+
+  @override
+  String get resend => 'Send again';
+
+  @override
+  String get deleteEntry => 'Erase this entry';
+
+  @override
+  String get unlockReason => 'Unlock MailGyver';
+
+  @override
+  String get notUnlocked => 'Not unlocked. Try again.';
+
+  @override
+  String get cannotAuthenticate =>
+      'This phone could not check who you are. Check its screen lock in Android\'s settings.';
+
+  @override
+  String get locked => 'MailGyver is locked';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String copyName(Object name) {
+    return '$name (copy)';
+  }
 }

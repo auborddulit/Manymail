@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../../data/models/message_attachment.dart';
+import '../../../l10n/app_localizations.dart';
 import 'cid_image_embed.dart';
 
 /// The message body, in whichever mode the message is being written.
@@ -52,24 +53,25 @@ class RichBodyEditor extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
     );
 
+    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text('Message', style: theme.textTheme.labelLarge),
+            Text(l.message, style: theme.textTheme.labelLarge),
             const Spacer(),
             SegmentedButton<bool>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: true,
-                  icon: Icon(Icons.text_format, size: 18),
-                  label: Text('Rich'),
+                  icon: const Icon(Icons.text_format, size: 18),
+                  label: Text(l.rich),
                 ),
                 ButtonSegment(
                   value: false,
-                  icon: Icon(Icons.notes, size: 18),
-                  label: Text('Plain'),
+                  icon: const Icon(Icons.notes, size: 18),
+                  label: Text(l.plain),
                 ),
               ],
               selected: {isHtml},
@@ -123,7 +125,7 @@ class RichBodyEditor extends StatelessWidget {
               controller: quillController,
               focusNode: quillFocusNode,
               config: QuillEditorConfig(
-                placeholder: 'Write your message…',
+                placeholder: l.writeYourMessage,
                 padding: EdgeInsets.zero,
                 expands: false,
                 autoFocus: false,
@@ -143,11 +145,11 @@ class RichBodyEditor extends StatelessWidget {
             decoration: bodyFrame,
             child: TextField(
               controller: plainController,
-              decoration: const InputDecoration(
-                hintText: 'Write your message…',
+              decoration: InputDecoration(
+                hintText: l.writeYourMessage,
                 border: InputBorder.none,
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
               ),
               keyboardType: TextInputType.multiline,
               maxLines: null,

@@ -1363,6 +1363,750 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy'**
   String get copy;
+
+  /// No description provided for @sharedFilesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 shared file attached} other{{count} shared files attached}}'**
+  String sharedFilesAdded(num count);
+
+  /// No description provided for @sharedTextAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared text added'**
+  String get sharedTextAdded;
+
+  /// No description provided for @movedBackToDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved back to drafts while you edit it'**
+  String get movedBackToDrafts;
+
+  /// No description provided for @beingSentNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'This mail is leaving right now: changes will not be kept.'**
+  String get beingSentNoChanges;
+
+  /// No description provided for @toPlainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to plain text?'**
+  String get toPlainTitle;
+
+  /// No description provided for @toPlainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Formatting, links and images in the text will be removed. The text itself stays.'**
+  String get toPlainBody;
+
+  /// No description provided for @toRichTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to rich text?'**
+  String get toRichTitle;
+
+  /// No description provided for @toRichBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes stay, but the earlier formatting, links and images cannot come back.'**
+  String get toRichBody;
+
+  /// No description provided for @switchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get switchLabel;
+
+  /// No description provided for @useHtmlFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an HTML file'**
+  String get useHtmlFile;
+
+  /// No description provided for @fileUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read. Try another one.'**
+  String get fileUnreadable;
+
+  /// No description provided for @htmlTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 5 MB. Choose a lighter one.'**
+  String get htmlTooLarge;
+
+  /// No description provided for @htmlNotHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not an HTML page. Choose a .html file.'**
+  String get htmlNotHtml;
+
+  /// No description provided for @replaceTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the text with this file?'**
+  String get replaceTextTitle;
+
+  /// No description provided for @replaceTextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed in the mail will be replaced by the HTML file.'**
+  String get replaceTextBody;
+
+  /// No description provided for @replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replace;
+
+  /// No description provided for @removeHtmlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the HTML file?'**
+  String get removeHtmlTitle;
+
+  /// No description provided for @removeHtmlBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The mail goes back to an empty text that you write yourself.'**
+  String get removeHtmlBody;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @attachFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach files'**
+  String get attachFiles;
+
+  /// No description provided for @insertImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert an image'**
+  String get insertImage;
+
+  /// No description provided for @chooseDomainFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a domain to send from.'**
+  String get chooseDomainFirst;
+
+  /// No description provided for @addRecipientFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one recipient.'**
+  String get addRecipientFirst;
+
+  /// No description provided for @savedToDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in Drafts'**
+  String get savedToDrafts;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase this mail?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will not be kept, and you start again from an empty mail.'**
+  String get discardBody;
+
+  /// No description provided for @to.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get to;
+
+  /// No description provided for @cc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cc'**
+  String get cc;
+
+  /// No description provided for @bcc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bcc'**
+  String get bcc;
+
+  /// No description provided for @showCcBcc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cc/Bcc'**
+  String get showCcBcc;
+
+  /// No description provided for @hideCcBcc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Cc/Bcc'**
+  String get hideCcBcc;
+
+  /// No description provided for @subject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subject;
+
+  /// No description provided for @replyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply-To'**
+  String get replyTo;
+
+  /// No description provided for @replyToHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Where replies should go instead'**
+  String get replyToHelp;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sending;
+
+  /// No description provided for @replyToAndHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply address and custom headers'**
+  String get replyToAndHeaders;
+
+  /// No description provided for @noDomainsCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a domain and its sending server before writing a mail.'**
+  String get noDomainsCompose;
+
+  /// No description provided for @sizeBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} B'**
+  String sizeBytes(Object count);
+
+  /// No description provided for @sizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} KB'**
+  String sizeKb(Object value);
+
+  /// No description provided for @sizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} MB'**
+  String sizeMb(Object value);
+
+  /// No description provided for @sizeGb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} GB'**
+  String sizeGb(Object value);
+
+  /// No description provided for @aliasEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The alias is empty'**
+  String get aliasEmpty;
+
+  /// No description provided for @aliasTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The alias is longer than {count} characters'**
+  String aliasTooLong(Object count);
+
+  /// No description provided for @aliasLeadingDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot start with a dot'**
+  String get aliasLeadingDot;
+
+  /// No description provided for @aliasTrailingDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot end with a dot'**
+  String get aliasTrailingDot;
+
+  /// No description provided for @aliasDoubleDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot have two dots in a row'**
+  String get aliasDoubleDot;
+
+  /// No description provided for @aliasBadCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'“{character}” is not allowed here'**
+  String aliasBadCharacter(Object character);
+
+  /// No description provided for @headerMalformed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid header name. Use letters, digits and hyphens.'**
+  String get headerMalformed;
+
+  /// No description provided for @headerReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is set by the app and cannot be changed here.'**
+  String headerReserved(Object name);
+
+  /// No description provided for @headerDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” already has its own field above. Setting both would send it twice.'**
+  String headerDuplicated(Object name);
+
+  /// No description provided for @headerValueMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the header a value.'**
+  String get headerValueMissing;
+
+  /// No description provided for @headerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get headerName;
+
+  /// No description provided for @headerValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get headerValue;
+
+  /// No description provided for @headerAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the header'**
+  String get headerAdd;
+
+  /// No description provided for @headerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'X-* headers, In-Reply-To, References, List-Unsubscribe and Sender are fine. From, To, Subject, Date and Content-* are filled in by the app.'**
+  String get headerHelp;
+
+  /// No description provided for @htmlEmailKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML NEWSLETTER'**
+  String get htmlEmailKicker;
+
+  /// No description provided for @htmlFile.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML file'**
+  String get htmlFile;
+
+  /// No description provided for @onlineImages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 online image} other{{count} online images}}'**
+  String onlineImages(num count);
+
+  /// No description provided for @brokenImages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image will not show: only https:// links reach your readers.} other{{count} images will not show: only https:// links reach your readers.}}'**
+  String brokenImages(num count);
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @htmlNotEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'The text cannot be changed here: fix the file, then “Replace”.'**
+  String get htmlNotEditable;
+
+  /// No description provided for @textVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Text version'**
+  String get textVersion;
+
+  /// No description provided for @htmlVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML version'**
+  String get htmlVersion;
+
+  /// No description provided for @attachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachments;
+
+  /// No description provided for @inlineMark.
+  ///
+  /// In en, this message translates to:
+  /// **'in the text'**
+  String get inlineMark;
+
+  /// No description provided for @attachmentsTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'These attachments weigh {total}. Many servers refuse mails above {limit}, so this one may come back.'**
+  String attachmentsTooLarge(Object limit, Object total);
+
+  /// No description provided for @from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @chooseDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a domain'**
+  String get chooseDomain;
+
+  /// No description provided for @recipientsWillSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients will see'**
+  String get recipientsWillSee;
+
+  /// No description provided for @message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @rich.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich'**
+  String get rich;
+
+  /// No description provided for @plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get plain;
+
+  /// No description provided for @writeYourMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your mail…'**
+  String get writeYourMessage;
+
+  /// No description provided for @addressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.org'**
+  String get addressHint;
+
+  /// No description provided for @addressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not look like a valid address'**
+  String get addressInvalid;
+
+  /// No description provided for @inlineImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image in the text · {reference}'**
+  String inlineImage(Object reference);
+
+  /// No description provided for @noRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipient'**
+  String get noRecipients;
+
+  /// No description provided for @toRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'to {address}'**
+  String toRecipient(Object address);
+
+  /// No description provided for @toRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'to {address} +{count}'**
+  String toRecipients(Object address, Object count);
+
+  /// No description provided for @noSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'(no subject)'**
+  String get noSubject;
+
+  /// No description provided for @delaySeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String delaySeconds(Object count);
+
+  /// No description provided for @delayMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String delayMinutes(Object count);
+
+  /// No description provided for @delayHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String delayHours(Object count);
+
+  /// No description provided for @draftDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft erased'**
+  String get draftDeleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @noDraftsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No draft'**
+  String get noDraftsTitle;
+
+  /// No description provided for @noDraftsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Whatever you start writing is kept here on its own.'**
+  String get noDraftsBody;
+
+  /// No description provided for @attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt} other{{count} attempts}}'**
+  String attempts(num count);
+
+  /// No description provided for @serverSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered'**
+  String get serverSaid;
+
+  /// No description provided for @lastAttemptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last attempt did not work'**
+  String get lastAttemptFailed;
+
+  /// No description provided for @retryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again now'**
+  String get retryNow;
+
+  /// No description provided for @backToDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and put back in drafts'**
+  String get backToDrafts;
+
+  /// No description provided for @retryStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'No more automatic attempts: try again yourself'**
+  String get retryStopped;
+
+  /// No description provided for @willSendWhenOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Will leave as soon as there is a connection'**
+  String get willSendWhenOnline;
+
+  /// No description provided for @dueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving now'**
+  String get dueNow;
+
+  /// No description provided for @nextAttemptIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next attempt in {delay}'**
+  String nextAttemptIn(Object delay);
+
+  /// No description provided for @sentBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sentBanner;
+
+  /// No description provided for @stillFailing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not sent'**
+  String get stillFailing;
+
+  /// No description provided for @noOutboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting'**
+  String get noOutboxTitle;
+
+  /// No description provided for @noOutboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mails that could not leave wait here instead of being lost.'**
+  String get noOutboxBody;
+
+  /// No description provided for @clearSentLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the sent list'**
+  String get clearSentLog;
+
+  /// No description provided for @searchSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a sender, recipient, subject or text'**
+  String get searchSent;
+
+  /// No description provided for @clearSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the sent list?'**
+  String get clearSentTitle;
+
+  /// No description provided for @clearSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every entry on this phone is erased. Mails that already left are not called back.'**
+  String get clearSentBody;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @nothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get nothingMatches;
+
+  /// No description provided for @nothingSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get nothingSentTitle;
+
+  /// No description provided for @nothingSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The mails you send are listed here, with the address each one left from.'**
+  String get nothingSentBody;
+
+  /// No description provided for @writeMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a mail'**
+  String get writeMail;
+
+  /// No description provided for @bccNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered through the envelope only, never in the headers.'**
+  String get bccNote;
+
+  /// No description provided for @sentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sentAt;
+
+  /// No description provided for @server.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get server;
+
+  /// No description provided for @serverResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Server\'s answer'**
+  String get serverResponse;
+
+  /// No description provided for @emptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'(empty)'**
+  String get emptyBody;
+
+  /// No description provided for @resend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get resend;
+
+  /// No description provided for @deleteEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase this entry'**
+  String get deleteEntry;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock MailGyver'**
+  String get unlockReason;
+
+  /// No description provided for @notUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not unlocked. Try again.'**
+  String get notUnlocked;
+
+  /// No description provided for @cannotAuthenticate.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not check who you are. Check its screen lock in Android\'s settings.'**
+  String get cannotAuthenticate;
+
+  /// No description provided for @locked.
+  ///
+  /// In en, this message translates to:
+  /// **'MailGyver is locked'**
+  String get locked;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @copyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String copyName(Object name);
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/validation/rfc5322.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Chip-style recipient entry.
 ///
@@ -174,7 +175,7 @@ class _RecipientFieldState extends State<RecipientField> {
                           border: InputBorder.none,
                           isDense: true,
                           hintText: widget.addresses.isEmpty
-                              ? 'name@example.com'
+                              ? AppLocalizations.of(context).addressHint
                               : null,
                           hintStyle: TextStyle(color: scheme.outline),
                         ),
@@ -218,7 +219,7 @@ class _Chip extends StatelessWidget {
       backgroundColor: valid ? null : scheme.errorContainer,
       side: valid ? null : BorderSide(color: scheme.error),
       labelStyle: valid ? null : TextStyle(color: scheme.onErrorContainer),
-      tooltip: valid ? null : 'This does not look like a valid address',
+      tooltip: valid ? null : AppLocalizations.of(context).addressInvalid,
     );
   }
 }

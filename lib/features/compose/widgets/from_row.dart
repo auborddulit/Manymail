@@ -13,6 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/validation/rfc5322.dart';
 import '../../../data/models/mail_domain.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/labels.dart';
 import '../../../providers.dart';
 
 /// The sender identity editor: domain, saved-identity quick-pick, and the two
@@ -53,16 +55,17 @@ class FromRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final domain = selectedDomain;
     final validation = validateLocalPart(localPart);
+    final l = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('From', style: theme.textTheme.labelLarge),
+        Text(l.from, style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
 
         DropdownButtonFormField<int>(
           initialValue: domain?.id,
-          decoration: const InputDecoration(labelText: 'Domain'),
+          decoration: InputDecoration(labelText: l.domainField),
           items: [
             for (final d in domains)
               DropdownMenuItem(
@@ -122,12 +125,12 @@ class FromRow extends ConsumerWidget {
             final address = TextField(
               controller: localPartController,
               decoration: InputDecoration(
-                labelText: 'Address',
+                labelText: l.address,
                 suffixText: suffixBelow || domain == null ? null : suffix,
                 helperText: suffixBelow ? suffix : null,
                 helperMaxLines: 2,
                 // The hint is advisory — typing is never blocked.
-                errorText: localPart.isEmpty ? null : validation.hint,
+                errorText: localPart.isEmpty ? null : l.localPartHint(validation),
                 errorMaxLines: 2,
               ),
               autocorrect: false,
@@ -138,7 +141,7 @@ class FromRow extends ConsumerWidget {
 
             final displayName = TextField(
               controller: displayNameController,
-              decoration: const InputDecoration(labelText: 'Display name'),
+              decoration: InputDecoration(labelText: l.displayName),
               onChanged: onDisplayNameChanged,
             );
 
@@ -167,7 +170,7 @@ class FromRow extends ConsumerWidget {
         const SizedBox(height: 10),
         _Preview(
           text: domain == null
-              ? 'Choose a domain'
+              ? l.chooseDomain
               : formatMailbox(
                   displayName: displayName,
                   localPart: localPart,
@@ -231,7 +234,7 @@ class _Preview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Recipients will see',
+            AppLocalizations.of(context).recipientsWillSee,
             style: Theme.of(context).textTheme.labelSmall,
           ),
           const SizedBox(height: 2),

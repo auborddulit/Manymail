@@ -164,19 +164,7 @@ enum ImportMode {
   merge,
 
   /// Delete everything configured, then import.
-  replace;
-
-  String get label => switch (this) {
-    ImportMode.merge => 'Merge',
-    ImportMode.replace => 'Replace everything',
-  };
-
-  String get description => switch (this) {
-    ImportMode.merge =>
-      'Keep the domains you already have and add the imported ones.',
-    ImportMode.replace =>
-      'Delete every configured domain, identity and stored password first.',
-  };
+  replace,
 }
 
 /// Reads an import file and applies it.

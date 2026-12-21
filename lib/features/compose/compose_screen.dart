@@ -54,6 +54,8 @@ class ComposeScreen extends ConsumerStatefulWidget {
 
 class _ComposeScreenState extends ConsumerState<ComposeScreen>
     with WidgetsBindingObserver {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   final _localPart = TextEditingController();
   final _displayName = TextEditingController();
   final _subject = TextEditingController();
@@ -160,11 +162,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     await _shares.markHandled();
     if (mounted) {
       if (others.isNotEmpty) {
-        _snack(
-          'Added ${others.length} shared file${others.length == 1 ? '' : 's'}',
-        );
+        _snack(_l.sharedFilesAdded(others.length));
       } else if (htmlFile == null) {
-        _snack('Shared text added');
+        _snack(_l.sharedTextAdded);
       }
     }
     _scheduleAutosave();
@@ -229,10 +229,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
     final reopened = await _messages.reopenAsDraft(message);
     if (reopened != null) {
-      if (mounted) _snack('Moved back to drafts while you edit it');
+      if (mounted) _snack(_l.movedBackToDrafts);
       return reopened;
     }
-    if (mounted) _snack('This message is being sent; changes will not be kept');
+    if (mounted) _snack(_l.beingSentNoChanges);
     return (await _messages.getById(message.id!)) ?? message;
   }
 
@@ -459,19 +459,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Switch to plain text?'),
-            content: const Text(
-              'Formatting, links and inline images will be dropped. The text '
-              'itself is kept.',
-            ),
+            title: Text(_l.toPlainTitle),
+            content: Text(_l.toPlainBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
+                child: Text(_l.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Switch'),
+                child: Text(_l.switchLabel),
               ),
             ],
           ),
@@ -498,19 +495,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           final confirmed = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Switch back to rich text?'),
-              content: const Text(
-                'Your edits are kept, but the earlier formatting, links and '
-                'inline images cannot be restored.',
-              ),
+              title: Text(_l.toRichTitle),
+              content: Text(_l.toRichBody),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(_l.cancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Switch'),
+                  child: Text(_l.switchLabel),
                 ),
               ],
             ),
@@ -529,7 +523,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Lets the user pick an HTML file to send as the email.
   Future<void> _pickHtmlFile() async {
     final picked = await FilePicker.pickFile(
-      dialogTitle: 'Use an HTML file',
+      dialogTitle: _l.useHtmlFile,
       type: FileType.custom,
       allowedExtensions: const ['html', 'htm'],
     );
@@ -546,11 +540,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final ImportedHtml imported;
     try {
       imported = ImportedHtml.parse(await file.readAsString());
-    } on FormatException catch (error) {
-      if (mounted) _snack(error.message);
+    } on HtmlImportException catch (error) {
+      if (mounted) {
+        _snack(switch (error.problem) {
+          HtmlImportProblem.tooLarge => _l.htmlTooLarge,
+          HtmlImportProblem.notHtml => _l.htmlNotHtml,
+        });
+      }
       return;
     } on FileSystemException {
-      if (mounted) _snack('This file could not be read.');
+      if (mounted) _snack(_l.fileUnreadable);
       return;
     }
     if (!mounted) return;
@@ -558,9 +557,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final typed = _imported == null && _hasTypedText();
     if (typed) {
       final confirmed = await _confirm(
-        title: 'Replace the text with this file?',
-        message: 'What you typed in the message is replaced by the HTML file.',
-        action: 'Replace',
+        title: _l.replaceTextTitle,
+        message: _l.replaceTextBody,
+        action: _l.replace,
       );
       if (!confirmed || !mounted) return;
     }
@@ -584,9 +583,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Goes back to writing the message by hand, with an empty editor.
   Future<void> _removeHtml() async {
     final confirmed = await _confirm(
-      title: 'Remove the HTML file?',
-      message: 'The message goes back to an empty text you write yourself.',
-      action: 'Remove',
+      title: _l.removeHtmlTitle,
+      message: _l.removeHtmlBody,
+      action: _l.remove,
     );
     if (!confirmed || !mounted) return;
     _imported = null;
@@ -634,7 +633,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -653,7 +652,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (messageId == null) return;
 
     final picked = await FilePicker.pickFiles(
-      dialogTitle: 'Attach files',
+      dialogTitle: _l.attachFiles,
     );
     if (picked.isEmpty) return;
 
@@ -678,7 +677,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (messageId == null) return;
 
     final picked = await FilePicker.pickFile(
-      dialogTitle: 'Insert image',
+      dialogTitle: _l.insertImage,
       type: FileType.image,
     );
     final path = picked?.path;
@@ -719,11 +718,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (message == null || _sending) return;
 
     if (message.domainId == null) {
-      _snack('Choose a domain to send from.');
+      _snack(_l.chooseDomainFirst);
       return;
     }
     if (!message.hasRecipients) {
-      _snack('Add at least one recipient.');
+      _snack(_l.addRecipientFirst);
       return;
     }
 
@@ -764,7 +763,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     await _persistDraft();
     if (!mounted) return;
     _finished = true;
-    _snack('Saved to drafts');
+    _snack(_l.savedToDrafts);
     context.go(Routes.drafts);
   }
 
@@ -773,16 +772,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Discard this message?'),
-        content: const Text('It will not be saved.'),
+        title: Text(_l.discardTitle),
+        content: Text(_l.discardBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Discard'),
+            child: Text(_l.discard),
           ),
         ],
       ),
@@ -857,22 +856,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
                 const SizedBox(height: 20),
                 RecipientField(
-                  label: 'To',
+                  label: l.to,
                   addresses: message.to,
                   onChanged: (v) => _update((m) => m.copyWith(to: v)),
                   trailing: TextButton(
                     onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
-                    child: Text(_showCcBcc ? 'Hide Cc/Bcc' : 'Cc/Bcc'),
+                    child: Text(_showCcBcc ? l.hideCcBcc : l.showCcBcc),
                   ),
                 ),
                 if (_showCcBcc) ...[
                   RecipientField(
-                    label: 'Cc',
+                    label: l.cc,
                     addresses: message.cc,
                     onChanged: (v) => _update((m) => m.copyWith(cc: v)),
                   ),
                   RecipientField(
-                    label: 'Bcc',
+                    label: l.bcc,
                     addresses: message.bcc,
                     onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
                   ),
@@ -880,8 +879,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
                 TextField(
                   controller: _subject,
-                  decoration: const InputDecoration(
-                    labelText: 'Subject',
+                  decoration: InputDecoration(
+                    labelText: l.subject,
                     border: InputBorder.none,
                   ),
                   textCapitalization: TextCapitalization.sentences,
@@ -914,7 +913,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     child: OutlinedButton.icon(
                       onPressed: _pickHtmlFile,
                       icon: const Icon(Icons.html_outlined),
-                      label: const Text('Use an HTML file'),
+                      label: Text(l.useHtmlFile),
                     ),
                   ),
                 ],
@@ -942,9 +941,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   children: [
                     TextField(
                       controller: _replyTo,
-                      decoration: const InputDecoration(
-                        labelText: 'Reply-To',
-                        helperText: 'Where replies should go instead',
+                      decoration: InputDecoration(
+                        labelText: l.replyTo,
+                        helperText: l.replyToHelp,
                       ),
                       keyboardType: TextInputType.emailAddress,
                       autocorrect: false,
@@ -973,7 +972,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.send),
-              label: Text(_sending ? 'Sending…' : 'Send'),
+              label: Text(_sending ? l.sending : l.send),
             ),
     );
   }
@@ -997,7 +996,7 @@ class _Advanced extends StatelessWidget {
       TextButton.icon(
         onPressed: onToggle,
         icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-        label: const Text('Reply-To and custom headers'),
+        label: Text(AppLocalizations.of(context).replyToAndHeaders),
       ),
       if (expanded) ...children,
     ],
@@ -1008,7 +1007,9 @@ class _NoDomains extends StatelessWidget {
   const _NoDomains();
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Center(
     child: Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
@@ -1017,22 +1018,20 @@ class _NoDomains extends StatelessWidget {
           const Icon(Icons.dns_outlined, size: 56),
           const SizedBox(height: 16),
           Text(
-            'No domains configured',
+            l.noDomainsTitle,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Add a domain and its SMTP server before writing a message.',
-            textAlign: TextAlign.center,
-          ),
+          Text(l.noDomainsCompose, textAlign: TextAlign.center),
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () => context.push(Routes.domains),
             icon: const Icon(Icons.add),
-            label: const Text('Add domain'),
+            label: Text(l.domainAdd),
           ),
         ],
       ),
     ),
   );
+  }
 }
