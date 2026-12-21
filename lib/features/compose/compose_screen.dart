@@ -24,6 +24,8 @@ import '../../data/models/message_attachment.dart';
 import '../../data/models/outgoing_message.dart';
 import '../../data/repositories/message_repository.dart';
 import '../../data/share_intake.dart';
+import '../../kit/kit_widgets.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 import 'html_preview_screen.dart';
@@ -812,21 +814,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
 
     final domains = domainsAsync.value ?? const <MailDomain>[];
+    final l = AppLocalizations.of(context);
     final selected = domains
         .where((d) => d.id == message.domainId)
         .firstOrNull;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('New message'),
+      appBar: KitHomeHeader(
+        onSettings: () => context.push(Routes.settings),
         actions: [
           IconButton(
-            tooltip: 'Save as draft',
-            icon: const Icon(Icons.save_outlined),
+            tooltip: l.saveDraft,
+            icon: const Icon(Icons.drafts_outlined),
             onPressed: _saveDraft,
           ),
           IconButton(
-            tooltip: 'Discard',
+            tooltip: l.discard,
             icon: const Icon(Icons.delete_outline),
             onPressed: _discard,
           ),
@@ -1024,7 +1027,7 @@ class _NoDomains extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: () => context.go(Routes.domains),
+            onPressed: () => context.push(Routes.domains),
             icon: const Icon(Icons.add),
             label: const Text('Add domain'),
           ),

@@ -13,12 +13,15 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/licensing.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/models/mail_domain.dart';
 import '../../data/models/message_attachment.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import '../../routing/app_router.dart';
 import 'export_import/config_crypto.dart';
 import 'export_import/config_export.dart';
 
@@ -40,6 +43,13 @@ class SettingsScreen extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 32),
           children: [
             const _Header('Composing'),
+
+            ListTile(
+              title: Text(AppLocalizations.of(context).sendingDomains),
+              subtitle: Text(AppLocalizations.of(context).sendingDomainsHelp),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Routes.domains),
+            ),
 
             ListTile(
               title: const Text('Default domain'),

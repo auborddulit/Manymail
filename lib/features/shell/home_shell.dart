@@ -10,29 +10,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 
 /// The bottom navigation wrapper around the app's main destinations.
 ///
-/// Compose is first because writing is what the app is for; Domains is last
-/// because it is configuration you touch rarely.
+/// Compose is first because writing is what the app is for. Domains and
+/// settings are not tabs: the cog in the composer's header leads to them.
 class HomeShell extends ConsumerWidget {
   const HomeShell({required this.child, super.key});
 
   final Widget child;
 
-  static const List<({String path, IconData icon, String label})> _tabs = [
-    (path: Routes.compose, icon: Icons.edit_outlined, label: 'Write'),
-    (path: Routes.drafts, icon: Icons.drafts_outlined, label: 'Drafts'),
-    (path: Routes.outbox, icon: Icons.outbox_outlined, label: 'Outbox'),
-    (path: Routes.sent, icon: Icons.send_outlined, label: 'Sent'),
-    (path: Routes.domains, icon: Icons.dns_outlined, label: 'Domains'),
-    (path: Routes.settings, icon: Icons.settings_outlined, label: 'Settings'),
-  ];
+  static const List<({String path, IconData icon, IconData selected})> _tabs =
+      [
+        (
+          path: Routes.compose,
+          icon: Icons.edit_outlined,
+          selected: Icons.edit,
+        ),
+        (
+          path: Routes.drafts,
+          icon: Icons.drafts_outlined,
+          selected: Icons.drafts,
+        ),
+        (
+          path: Routes.outbox,
+          icon: Icons.schedule_send_outlined,
+          selected: Icons.schedule_send,
+        ),
+        (
+          path: Routes.sent,
+          icon: Icons.mark_email_read_outlined,
+          selected: Icons.mark_email_read,
+        ),
+      ];
+
+  static String _label(AppLocalizations l, String path) => switch (path) {
+    Routes.drafts => l.tabDrafts,
+    Routes.outbox => l.tabOutbox,
+    Routes.sent => l.tabSent,
+    _ => l.tabWrite,
+  };
 
   int _indexFor(String location) {
-    // Longest match wins so /domains/3/edit still highlights Domains.
     var best = 0;
     var bestLength = 0;
     for (var i = 0; i < _tabs.length; i++) {
@@ -50,6 +72,7 @@ class HomeShell extends ConsumerWidget {
     final location = GoRouterState.of(context).uri.path;
     final outboxCount = ref.watch(outboxProvider).value?.length ?? 0;
     final draftCount = ref.watch(draftsProvider).value?.length ?? 0;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       body: child,
@@ -61,18 +84,24 @@ class HomeShell extends ConsumerWidget {
             NavigationDestination(
               icon: _withBadge(
                 Icon(_tabs[i].icon),
-                switch (_tabs[i].path) {
-                  Routes.outbox => outboxCount,
-                  Routes.drafts => draftCount,
-                  _ => 0,
-                },
+                _count(i, outboxCount, draftCount),
               ),
-              label: _tabs[i].label,
+              selectedIcon: _withBadge(
+                Icon(_tabs[i].selected),
+                _count(i, outboxCount, draftCount),
+              ),
+              label: _label(l, _tabs[i].path),
             ),
         ],
       ),
     );
   }
+
+  int _count(int i, int outbox, int drafts) => switch (_tabs[i].path) {
+    Routes.outbox => outbox,
+    Routes.drafts => drafts,
+    _ => 0,
+  };
 
   Widget _withBadge(Widget icon, int count) =>
       count == 0 ? icon : Badge(label: Text('$count'), child: icon);

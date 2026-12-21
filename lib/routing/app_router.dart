@@ -80,18 +80,18 @@ final routerProvider = Provider<GoRouter>(
             path: Routes.sent,
             builder: (context, state) => const SentLogScreen(),
           ),
-          GoRoute(
-            path: Routes.domains,
-            builder: (context, state) => const DomainListScreen(),
-          ),
-          GoRoute(
-            path: Routes.settings,
-            builder: (context, state) => const SettingsScreen(),
-          ),
         ],
       ),
 
-      // Full-screen editors, pushed over the shell.
+      // Secondary screens, pushed over the shell with a back arrow.
+      GoRoute(
+        path: Routes.settings,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: Routes.domains,
+        builder: (context, state) => const DomainListScreen(),
+      ),
       GoRoute(
         path: '/domains/new',
         builder: (context, state) => const DomainEditorScreen(),
