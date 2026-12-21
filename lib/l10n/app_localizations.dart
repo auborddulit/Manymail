@@ -2443,6 +2443,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can turn it on in Settings, under Sending.'**
   String get contactsLater;
+
+  /// No description provided for @chooseSenderAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the sending address'**
+  String get chooseSenderAddress;
+
+  /// No description provided for @senderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending address'**
+  String get senderTitle;
 }
 
 class _AppLocalizationsDelegate

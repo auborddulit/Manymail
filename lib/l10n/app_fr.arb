@@ -390,5 +390,7 @@
   "contactsPromptBody": "En tapant une adresse, l'appli peut chercher dans tes contacts. Ils restent sur le téléphone : rien n'est envoyé.",
   "later": "Plus tard",
   "allow": "Autoriser",
-  "contactsLater": "Tu pourras l'activer dans les réglages, section Envoi."
+  "contactsLater": "Tu pourras l'activer dans les réglages, section Envoi.",
+  "chooseSenderAddress": "Choisis l'adresse d'envoi",
+  "senderTitle": "Adresse d'envoi"
 }

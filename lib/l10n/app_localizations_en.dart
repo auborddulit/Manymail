@@ -1391,4 +1391,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsLater => 'You can turn it on in Settings, under Sending.';
+
+  @override
+  String get chooseSenderAddress => 'Choose the sending address';
+
+  @override
+  String get senderTitle => 'Sending address';
 }

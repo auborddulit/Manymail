@@ -34,6 +34,7 @@ class RecipientField extends StatefulWidget {
     this.pickContact,
     this.searchMore,
     this.prompt,
+    this.inline = false,
     super.key,
   });
 
@@ -57,6 +58,9 @@ class RecipientField extends StatefulWidget {
   /// Shown above the suggestions while typing, such as the offer to use the
   /// contacts.
   final Widget? prompt;
+
+  /// Drawn as one row of a card, with the label on its left.
+  final bool inline;
 
   @override
   State<RecipientField> createState() => _RecipientFieldState();
@@ -199,6 +203,138 @@ class _RecipientFieldState extends State<RecipientField> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
+    final l = AppLocalizations.of(context);
+    final actions = <Widget>[
+      if (widget.pickContact != null)
+        IconButton(
+          tooltip: l.pickContact,
+          icon: const Icon(Icons.person_add_alt),
+          onPressed: () async {
+            final picked = await widget.pickContact!();
+            if (picked != null && mounted) _choose(picked);
+          },
+        ),
+      if (widget.trailing != null) widget.trailing!,
+    ];
+    // The text field is only as wide as its content, so without this the
+    // only way to add a second address is to hit the narrow strip after
+    // the last chip. Tapping anywhere in the row now focuses the field.
+    final input = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (!_focusNode.hasFocus) _focusNode.requestFocus();
+      },
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 44),
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final address in widget.addresses)
+              _Chip(
+                address: address,
+                valid: isPlausibleEmail(address),
+                onTap: () => _edit(address),
+                onRemove: () => _remove(address),
+              ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 140),
+              child: IntrinsicWidth(
+                child: Focus(
+                  onKeyEvent: _onKey,
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    autofocus: widget.autofocus,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      // Bare text among the chips, not a boxed field.
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                      ),
+                      isDense: true,
+                      hintText: widget.addresses.isEmpty
+                          ? AppLocalizations.of(context).addressHint
+                          : null,
+                      hintStyle: TextStyle(color: scheme.outline),
+                    ),
+                    onChanged: _onChanged,
+                    onSubmitted: _commit,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final below = <Widget>[
+      if (widget.prompt != null && _typing)
+        TextFieldTapRegion(child: widget.prompt!),
+      if (_suggestions().isNotEmpty)
+        // Counts as part of the field, so tapping a suggestion does not
+        // blur it and turn the half-typed text into a chip first.
+        TextFieldTapRegion(
+          child: _SuggestionList(
+            query: _controller.text,
+            suggestions: _suggestions(),
+            onChoose: _choose,
+          ),
+        ),
+    ];
+
+    if (widget.inline) {
+      // A row of the composer's card: the label on the left, as for From
+      // and Subject.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 16, right: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 11),
+                  child: SizedBox(
+                    width: 56,
+                    child: Text(
+                      widget.label,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: KitColors.of(context).textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(child: input),
+                ...actions,
+              ],
+            ),
+          ),
+          if (below.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: below,
+              ),
+            ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -206,95 +342,13 @@ class _RecipientFieldState extends State<RecipientField> {
           children: [
             Text(widget.label, style: theme.textTheme.labelLarge),
             const Spacer(),
-            if (widget.pickContact != null)
-              IconButton(
-                tooltip: AppLocalizations.of(context).pickContact,
-                icon: const Icon(Icons.person_add_alt),
-                onPressed: () async {
-                  final picked = await widget.pickContact!();
-                  if (picked != null && mounted) _choose(picked);
-                },
-              ),
-            if (widget.trailing != null) widget.trailing!,
+            ...actions,
           ],
         ),
         const SizedBox(height: 4),
-        // The text field is only as wide as its content, so without this the
-        // only way to add a second address is to hit the narrow strip after
-        // the last chip. Tapping anywhere in the row now focuses the field.
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            if (!_focusNode.hasFocus) _focusNode.requestFocus();
-          },
-          child: Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 44),
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final address in widget.addresses)
-                  _Chip(
-                    address: address,
-                    valid: isPlausibleEmail(address),
-                    onTap: () => _edit(address),
-                    onRemove: () => _remove(address),
-                  ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 140),
-                  child: IntrinsicWidth(
-                    child: Focus(
-                      onKeyEvent: _onKey,
-                      child: TextField(
-                        controller: _controller,
-                        focusNode: _focusNode,
-                        autofocus: widget.autofocus,
-                        keyboardType: TextInputType.emailAddress,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          // Bare text among the chips, not a boxed field.
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 8,
-                          ),
-                          isDense: true,
-                          hintText: widget.addresses.isEmpty
-                              ? AppLocalizations.of(context).addressHint
-                              : null,
-                          hintStyle: TextStyle(color: scheme.outline),
-                        ),
-                        onChanged: _onChanged,
-                        onSubmitted: _commit,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        input,
         const Divider(height: 12),
-        if (widget.prompt != null && _typing)
-          TextFieldTapRegion(child: widget.prompt!),
-        if (_suggestions().isNotEmpty)
-          // Counts as part of the field, so tapping a suggestion does not
-          // blur it and turn the half-typed text into a chip first.
-          TextFieldTapRegion(
-            child: _SuggestionList(
-              query: _controller.text,
-              suggestions: _suggestions(),
-              onChoose: _choose,
-            ),
-          ),
+        ...below,
       ],
     );
   }

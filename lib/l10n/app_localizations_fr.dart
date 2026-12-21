@@ -1400,4 +1400,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get contactsLater =>
       'Tu pourras l\'activer dans les réglages, section Envoi.';
+
+  @override
+  String get chooseSenderAddress => 'Choisis l\'adresse d\'envoi';
+
+  @override
+  String get senderTitle => 'Adresse d\'envoi';
 }

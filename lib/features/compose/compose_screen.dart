@@ -26,6 +26,7 @@ import '../../data/models/outgoing_message.dart';
 import '../../data/phone_contacts.dart';
 import '../../data/repositories/message_repository.dart';
 import '../../data/share_intake.dart';
+import '../../kit/kit_colors.dart';
 import '../../kit/kit_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -813,6 +814,67 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (mounted) context.go(Routes.freshCompose());
   }
 
+  /// Opens the sender editor: domain, saved identities, address and name.
+  Future<void> _editSender(List<MailDomain> domains) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheet) {
+        final message = _message!;
+        final selected = domains
+            .where((d) => d.id == message.domainId)
+            .firstOrNull;
+        void refresh(VoidCallback change) {
+          change();
+          setSheet(() {});
+        }
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _l.senderTitle,
+                  style: Theme.of(sheetContext).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 16),
+                FromRow(
+                  domains: domains,
+                  selectedDomain: selected,
+                  localPart: message.localPart,
+                  displayName: message.displayName,
+                  localPartController: _localPart,
+                  displayNameController: _displayName,
+                  onDomainChanged: (d) => refresh(() => _selectDomain(d)),
+                  onLocalPartChanged: (v) => refresh(
+                    () => _update((m) => m.copyWith(localPart: v)),
+                  ),
+                  onDisplayNameChanged: (v) => refresh(
+                    () => _update((m) => m.copyWith(displayName: v)),
+                  ),
+                  onPresetSelected: (p) => refresh(() => _applyPreset(p)),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                  child: Text(_l.ok),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
   PhoneContacts get _contacts => ref.read(phoneContactsProvider);
 
   /// Matching contacts, only once the user turned the suggestions on.
@@ -898,69 +960,94 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
-                FromRow(
-                  domains: domains,
-                  selectedDomain: selected,
-                  localPart: message.localPart,
-                  displayName: message.displayName,
-                  localPartController: _localPart,
-                  displayNameController: _displayName,
-                  onDomainChanged: _selectDomain,
-                  onLocalPartChanged: (v) =>
-                      _update((m) => m.copyWith(localPart: v)),
-                  onDisplayNameChanged: (v) =>
-                      _update((m) => m.copyWith(displayName: v)),
-                  onPresetSelected: _applyPreset,
+                KitCard(
+                  children: [
+                    FromSummary(
+                      domain: selected,
+                      localPart: message.localPart,
+                      displayName: message.displayName,
+                      onTap: () => _editSender(domains),
+                    ),
+                    const KitDivider(),
+                    RecipientField(
+                      inline: true,
+                      label: l.to,
+                      addresses: message.to,
+                      onChanged: (v) => _update((m) => m.copyWith(to: v)),
+                      suggest: (q) => _suggest(q, message.to),
+                      pickContact: _contacts.pick,
+                      searchMore: _searchContacts,
+                      prompt: contactChoice == ContactSuggestions.ask
+                          ? ContactsPrompt(
+                              onLater: _contactsLater,
+                              onAllow: _allowContacts,
+                            )
+                          : null,
+                      trailing: TextButton(
+                        onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
+                        child: Text(_showCcBcc ? l.hideCcBcc : l.showCcBcc),
+                      ),
+                    ),
+                    if (_showCcBcc) ...[
+                      const KitDivider(),
+                      RecipientField(
+                        inline: true,
+                        label: l.cc,
+                        addresses: message.cc,
+                        onChanged: (v) => _update((m) => m.copyWith(cc: v)),
+                        suggest: (q) => _suggest(q, message.cc),
+                        pickContact: _contacts.pick,
+                        searchMore: _searchContacts,
+                      ),
+                      const KitDivider(),
+                      RecipientField(
+                        inline: true,
+                        label: l.bcc,
+                        addresses: message.bcc,
+                        onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
+                        suggest: (q) => _suggest(q, message.bcc),
+                        pickContact: _contacts.pick,
+                        searchMore: _searchContacts,
+                      ),
+                    ],
+                    const KitDivider(),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16, right: 16),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 56,
+                            child: Text(
+                              l.subject,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: KitColors.of(context).textMuted,
+                                  ),
+                            ),
+                          ),
+                          Expanded(
+                            child: TextField(
+                              controller: _subject,
+                              decoration: const InputDecoration(
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                                contentPadding: EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                              ),
+                              textCapitalization: TextCapitalization.sentences,
+                              onChanged: (v) =>
+                                  _update((m) => m.copyWith(subject: v)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 20),
-                RecipientField(
-                  label: l.to,
-                  addresses: message.to,
-                  onChanged: (v) => _update((m) => m.copyWith(to: v)),
-                  suggest: (q) => _suggest(q, message.to),
-                  pickContact: _contacts.pick,
-                  searchMore: _searchContacts,
-                  prompt: contactChoice == ContactSuggestions.ask
-                      ? ContactsPrompt(
-                          onLater: _contactsLater,
-                          onAllow: _allowContacts,
-                        )
-                      : null,
-                  trailing: TextButton(
-                    onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
-                    child: Text(_showCcBcc ? l.hideCcBcc : l.showCcBcc),
-                  ),
-                ),
-                if (_showCcBcc) ...[
-                  RecipientField(
-                    label: l.cc,
-                    addresses: message.cc,
-                    onChanged: (v) => _update((m) => m.copyWith(cc: v)),
-                    suggest: (q) => _suggest(q, message.cc),
-                    pickContact: _contacts.pick,
-                    searchMore: _searchContacts,
-                  ),
-                  RecipientField(
-                    label: l.bcc,
-                    addresses: message.bcc,
-                    onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
-                    suggest: (q) => _suggest(q, message.bcc),
-                    pickContact: _contacts.pick,
-                    searchMore: _searchContacts,
-                  ),
-                ],
-
-                TextField(
-                  controller: _subject,
-                  decoration: InputDecoration(
-                    labelText: l.subject,
-                    border: InputBorder.none,
-                  ),
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (v) => _update((m) => m.copyWith(subject: v)),
-                ),
-                const Divider(height: 16),
+                const SizedBox(height: 12),
 
                 if (_imported case final imported?)
                   HtmlBodyCard(
@@ -971,15 +1058,20 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     onRemove: _removeHtml,
                   )
                 else ...[
-                  RichBodyEditor(
-                    isHtml: message.isHtml,
-                    quillController: _quill,
-                    plainController: _plainBody,
-                    quillFocusNode: _quillFocus,
-                    onToggleMode: _toggleMode,
-                    // Inline images are stored as cid: references; the
-                    // editor needs the attachments to resolve them.
-                    attachments: _attachments,
+                  KitCard(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                    children: [
+                      RichBodyEditor(
+                        isHtml: message.isHtml,
+                        quillController: _quill,
+                        plainController: _plainBody,
+                        quillFocusNode: _quillFocus,
+                        onToggleMode: _toggleMode,
+                        // Inline images are stored as cid: references; the
+                        // editor needs the attachments to resolve them.
+                        attachments: _attachments,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Align(
@@ -993,18 +1085,23 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ],
 
                 const SizedBox(height: 16),
-                AttachmentList(
-                  attachments: _attachments,
-                  warnAboveBytes: ref
-                          .watch(settingsProvider)
-                          .value
-                          ?.attachmentWarnBytes ??
-                      AppSettings.defaultAttachmentWarnBytes,
-                  // An imported email cannot point at inline images.
-                  allowInlineImages: message.isHtml && _imported == null,
-                  onAddFiles: _pickFiles,
-                  onAddInlineImage: _insertInlineImage,
-                  onRemove: _removeAttachment,
+                KitCard(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                  children: [
+                    AttachmentList(
+                      attachments: _attachments,
+                      warnAboveBytes: ref
+                              .watch(settingsProvider)
+                              .value
+                              ?.attachmentWarnBytes ??
+                          AppSettings.defaultAttachmentWarnBytes,
+                      // An imported email cannot point at inline images.
+                      allowInlineImages: message.isHtml && _imported == null,
+                      onAddFiles: _pickFiles,
+                      onAddInlineImage: _insertInlineImage,
+                      onRemove: _removeAttachment,
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 8),

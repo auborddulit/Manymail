@@ -44,14 +44,8 @@ class RichBodyEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    // Both modes get the same frame. Plain mode previously had no border
-    // at all, which left no way to see where the body began or ended.
-    final bodyFrame = BoxDecoration(
-      border: Border.all(color: theme.colorScheme.outlineVariant),
-      borderRadius: BorderRadius.circular(8),
-    );
+    // The composer's card is the frame: both modes write straight on it.
+    const bodyFrame = BoxDecoration();
 
     final l = AppLocalizations.of(context);
     return Column(
@@ -59,8 +53,6 @@ class RichBodyEditor extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(l.message, style: theme.textTheme.labelLarge),
-            const Spacer(),
             SegmentedButton<bool>(
               segments: [
                 ButtonSegment(
@@ -91,6 +83,8 @@ class RichBodyEditor extends StatelessWidget {
           QuillSimpleToolbar(
             controller: quillController,
             config: const QuillSimpleToolbarConfig(
+              // Drawn on the card, not on a white strip of its own.
+              color: Colors.transparent,
               multiRowsDisplay: false,
               showFontFamily: false,
               showFontSize: false,
@@ -148,6 +142,9 @@ class RichBodyEditor extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: l.writeYourMessage,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
               ),

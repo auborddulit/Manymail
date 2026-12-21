@@ -399,5 +399,7 @@
   "contactsPromptBody": "While you type an address, the app can search your contacts. They stay on the phone: nothing is sent.",
   "later": "Later",
   "allow": "Allow",
-  "contactsLater": "You can turn it on in Settings, under Sending."
+  "contactsLater": "You can turn it on in Settings, under Sending.",
+  "chooseSenderAddress": "Choose the sending address",
+  "senderTitle": "Sending address"
 }
