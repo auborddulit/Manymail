@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
@@ -62,7 +63,7 @@ class _LockGateState extends ConsumerState<LockGate> {
 
     try {
       final ok = await LocalAuthentication().authenticate(
-        localizedReason: 'Unlock Manymail',
+        localizedReason: 'Unlock MailGyver',
         // Device credential is accepted too, so the lock still works on a
         // phone with no enrolled biometrics.
         biometricOnly: false,
@@ -102,7 +103,7 @@ class _LockGateState extends ConsumerState<LockGate> {
             const Icon(Icons.lock_outline, size: 56),
             const SizedBox(height: 16),
             Text(
-              'Manymail is locked',
+              'MailGyver is locked',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             if (_error != null) ...[

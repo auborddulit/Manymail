@@ -1,11 +1,11 @@
-# Contributing to Manymail
+# Contributing to MailGyver
 
-Thanks for looking. Manymail is a small, deliberately narrow app and I would
+Thanks for looking. MailGyver is a small, deliberately narrow app and I would
 rather keep it that way than grow it into a general mail client.
 
 ## The one rule that shapes everything
 
-**Manymail never prevents a send client-side.** If a server is going to reject
+**MailGyver never prevents a send client-side.** If a server is going to reject
 a From address it does not own, the app attempts the send as typed and shows
 the server's actual reply, verbatim. Patches that add "helpful" client-side
 validation which *blocks* a send will be declined. Warnings and hints are
@@ -24,17 +24,18 @@ Three related rules:
 
 ## Licence of contributions
 
-Manymail is **GPL-3.0-or-later**. By opening a pull request you agree that your
+MailGyver is **GPL-3.0-or-later**. By opening a pull request you agree that your
 contribution is licensed under those terms. There is no CLA and I do not ask
 you to assign copyright — you keep yours.
 
 New source files need the standard header:
 
-    // Manymail - Many addresses, one app.
+    // MailGyver - a fork of MailGyver.
     // Copyright (C) 2026 Bunny Pranav
+    // Copyright (C) 2026 auborddulit
     // SPDX-License-Identifier: GPL-3.0-or-later
     //
-    // This file is part of Manymail, distributed under the GNU General Public
+    // This file is part of MailGyver, distributed under the GNU General Public
     // License v3 or later. See the LICENSE file at the root of this repository.
 
 If you are adding a substantial new file of your own, add yourself on a second
@@ -42,7 +43,7 @@ copyright line rather than replacing the existing one.
 
 ## Adding a dependency
 
-Manymail is GPL-3.0, so a new dependency must be under a GPL-compatible
+MailGyver is GPL-3.0, so a new dependency must be under a GPL-compatible
 licence. Run the audit before you open the PR:
 
     python tool/audit_licenses.py
@@ -65,23 +66,18 @@ the host.
 
 `build_runner` generates the drift database code; nothing compiles without it.
 
-Without `android/key.properties`, `flutter build apk --release` produces
-**unsigned** APKs, which will not install. Use `flutter run` or
-`flutter build apk --debug` to try a change on a device.
+Without a release key, `flutter build apk --release` signs with the debug key,
+so the APK installs for testing. See ARCHITECTURE.md, "Release signing".
 
 ## Things that must stay true for F-Droid
 
-Manymail is distributed through F-Droid, which builds it from this repository.
-A change that breaks one of these breaks that build:
+MailGyver must stay buildable by F-Droid, from this repository alone:
 
 - **No prebuilt native binaries, and no downloads at build time.** Leave the
   `hooks:` block in `pubspec.yaml` alone. A new dependency that downloads or
   bundles a `.so`, `.jar` or `.aar` needs discussing first.
 - **No non-free dependencies.** No Google Play Services, Firebase, Play Core,
   ML Kit, or proprietary analytics or ad SDKs — even optional ones.
-- **`fastlane/metadata/android/en-US/` is the F-Droid listing.** Keep the
-  character limits: title 50, short description 80, full description 4000,
-  each changelog 500. `python tool/fdroid_changelogs.py` checks the changelogs.
 
 ## Before you open a pull request
 

@@ -1,19 +1,20 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 @Tags(['integration'])
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:manymail/data/models/enums.dart';
-import 'package:manymail/smtp/connection_tester.dart';
-import 'package:manymail/smtp/smtp_config.dart';
-import 'package:manymail/smtp/smtp_failure.dart';
-import 'package:manymail/smtp/smtp_session.dart';
+import 'package:mailgyver/data/models/enums.dart';
+import 'package:mailgyver/smtp/connection_tester.dart';
+import 'package:mailgyver/smtp/smtp_config.dart';
+import 'package:mailgyver/smtp/smtp_failure.dart';
+import 'package:mailgyver/smtp/smtp_session.dart';
 
 import '../tool/fake_smtp_server.dart';
 

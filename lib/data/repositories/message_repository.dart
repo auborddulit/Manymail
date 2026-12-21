@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'dart:convert';
@@ -19,7 +20,7 @@ import '../models/outgoing_message.dart';
 class MessageRepository {
   MessageRepository(this._db);
 
-  final ManymailDatabase _db;
+  final MailGyverDatabase _db;
 
   // ----------------------------------------------------------------- queries
 
@@ -86,16 +87,6 @@ class MessageRepository {
       _db.messages,
     )..where((m) => m.id.equals(id))).getSingleOrNull();
     return row == null ? null : _toModel(row);
-  }
-
-  Future<int> countByStatus(MessageStatus status) async {
-    final count = _db.messages.id.count();
-    final row =
-        await (_db.selectOnly(_db.messages)
-              ..addColumns([count])
-              ..where(_db.messages.status.equalsValue(status)))
-            .getSingle();
-    return row.read(count) ?? 0;
   }
 
   // ------------------------------------------------------------------ writes

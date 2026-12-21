@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:workmanager/workmanager.dart';
@@ -70,14 +71,6 @@ class OutboxScheduler {
       return;
     }
     await scheduleIn(earliest.difference(now));
-  }
-
-  /// Convenience for the moment a message is queued by the composer.
-  Future<void> scheduleFor(OutgoingMessage message) {
-    final at = message.nextRetryAt;
-    return scheduleIn(
-      at == null ? Duration.zero : at.difference(DateTime.now()),
-    );
   }
 
   Future<void> cancel() => Workmanager().cancelByUniqueName(uniqueName);

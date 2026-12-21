@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'dart:async';
@@ -64,7 +65,7 @@ class SmtpTransportException implements Exception {
 
 /// A direct SMTP client.
 ///
-/// Manymail speaks SMTP itself rather than through `enough_mail`'s
+/// MailGyver speaks SMTP itself rather than through `enough_mail`'s
 /// `SmtpClient`, for one decisive reason: that client's send sequence moves
 /// from `MAIL FROM` to `RCPT TO` without inspecting the reply, so a
 /// `550 Sender address rejected` is never surfaced and the send is reported as
@@ -264,7 +265,7 @@ class SmtpTransport {
 
   /// `MAIL FROM` — the envelope sender.
   ///
-  /// Manymail puts the free-form address here, the same one shown in the From
+  /// MailGyver puts the free-form address here, the same one shown in the From
   /// header. Servers that restrict senders reject it at this step, and this
   /// method hands that reply straight back rather than pressing on.
   Future<SmtpReply> mailFrom(String address, {bool use8BitMime = false}) =>
@@ -289,8 +290,6 @@ class SmtpTransport {
     _write('$stuffed\r\n.\r\n', logAs: '[message data, ${mime.length} bytes]');
     return _readReply();
   }
-
-  Future<SmtpReply> rset() => _command('RSET');
 
   Future<SmtpReply> quit() => _command('QUIT');
 

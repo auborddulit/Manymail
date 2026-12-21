@@ -1,8 +1,8 @@
-name: manymail
-description: "Manymail: Many addresses, one app"
+name: mailgyver
+description: "MailGyver: send mail from any address on your own domains"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 0.1.0+1
 
 environment:
   sdk: ^3.13.3
@@ -13,7 +13,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
 
   # State management
   flutter_riverpod: ^3.4.3
@@ -48,7 +47,6 @@ dependencies:
 
   # Outbox background retry
   workmanager: ^0.10.10
-  connectivity_plus: ^7.3.1
 
   # Optional app lock
   local_auth: ^3.0.2
@@ -60,7 +58,6 @@ dependencies:
   go_router: ^18.0.1
   uuid: ^4.6.0
   intl: ^0.20.3
-  collection: ^1.19.1
 
 dev_dependencies:
   flutter_test:

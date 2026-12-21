@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'dart:ui';
@@ -39,7 +40,7 @@ void callbackDispatcher() {
 ///
 /// This may run in its own isolate with the UI dead, so it builds its own
 /// database connection and credential store rather than reaching for the
-/// providers. The database is opened in WAL mode (see [ManymailDatabase]),
+/// providers. The database is opened in WAL mode (see [MailGyverDatabase]),
 /// which is what lets this coexist with the UI isolate's connection.
 class OutboxWorker {
   const OutboxWorker();
@@ -53,9 +54,9 @@ class OutboxWorker {
     WidgetsFlutterBinding.ensureInitialized();
     DartPluginRegistrant.ensureInitialized();
 
-    ManymailDatabase? database;
+    MailGyverDatabase? database;
     try {
-      database = ManymailDatabase();
+      database = MailGyverDatabase();
       final messages = MessageRepository(database);
       final coordinator = SendCoordinator(
         messages: messages,

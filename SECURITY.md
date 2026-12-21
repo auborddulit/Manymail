@@ -6,20 +6,19 @@ Please report security issues **privately**, not in the public issue tracker.
 
 - GitHub: use **Security → Report a vulnerability** on this repository
   (GitHub Private Vulnerability Reporting).
-- Email: `manymail@bunnyorg.in`
 
 Please include what you did, what you expected and what happened. If a proof
 of concept involves a real mail account, redact the credentials — the whole
 app is built around never printing those, so please don't send me some.
 
-I will acknowledge within a week. Manymail is maintained by one person in his
-spare time, so please allow reasonable time for a fix before disclosing.
+MailGyver is maintained by one person in their spare time, so please allow
+reasonable time for a fix before disclosing.
 
 ## Supported versions
 
 The latest released version only.
 
-## What Manymail guarantees
+## What MailGyver guarantees
 
 These are the properties worth attacking. Each is enforced in code and covered
 by tests.
@@ -53,13 +52,13 @@ certificate the user did not agree to accept.
   certificate validation for that domain and the UI says so. Turning it on and
   then being intercepted is the documented consequence, not a vulnerability.
 - **SMTP servers themselves**, and whether a given server permits the sender
-  address you typed. Manymail deliberately does not police that — see below.
+  address you typed. MailGyver deliberately does not police that — see below.
 - **Android's own backup.** `allowBackup` follows the platform default;
   Keystore-wrapped secrets are not restorable onto a different device.
 
 ## Not a vulnerability: free-form sender addresses
 
-Manymail lets you type any local part on any domain you have configured, and
+MailGyver lets you type any local part on any domain you have configured, and
 sends `MAIL FROM` with exactly that address. This is the entire purpose of the
 app, and it is not a spoofing vulnerability:
 
@@ -67,7 +66,7 @@ app, and it is not a spoofing vulnerability:
   SMTP credentials.
 - The receiving infrastructure still enforces SPF, DKIM and DMARC.
 - Most SMTP servers reject a sender the authenticated account does not own.
-  Manymail surfaces that rejection verbatim instead of hiding it.
+  MailGyver surfaces that rejection verbatim instead of hiding it.
 
 In other words, the app does not grant authority it does not already have; it
 declines to add a client-side restriction that the server is going to enforce

@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'dart:io';
@@ -24,7 +25,7 @@ import '../models/message_attachment.dart';
 class AttachmentRepository {
   AttachmentRepository(this._db);
 
-  final ManymailDatabase _db;
+  final MailGyverDatabase _db;
 
   static const Uuid _uuid = Uuid();
 
@@ -35,13 +36,6 @@ class AttachmentRepository {
     )..where((a) => a.messageId.equals(messageId))).get();
     return rows.map(_toModel).toList();
   }
-
-  Stream<List<MessageAttachment>> watchForMessage(int messageId) =>
-      (_db.select(
-        _db.attachments,
-      )..where((a) => a.messageId.equals(messageId))).watch().map(
-        (rows) => rows.map(_toModel).toList(),
-      );
 
   /// Copies [source] into app storage and records it against [messageId].
   ///
@@ -133,12 +127,6 @@ class AttachmentRepository {
         inline: attachment.isInline,
       );
     }
-  }
-
-  /// Total size of a message's attachments, for the size warning.
-  Future<int> totalSize(int messageId) async {
-    final attachments = await forMessage(messageId);
-    return attachments.fold<int>(0, (sum, a) => sum + a.sizeBytes);
   }
 
   Future<Directory> _attachmentDirectory() async {

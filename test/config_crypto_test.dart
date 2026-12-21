@@ -1,14 +1,15 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:manymail/features/settings/export_import/config_crypto.dart';
+import 'package:mailgyver/features/settings/export_import/config_crypto.dart';
 
 /// The export file is the one artefact that leaves the device carrying SMTP
 /// passwords, so these checks matter more than most.
@@ -159,7 +160,7 @@ void main() {
           isA<ConfigCryptoException>().having(
             (e) => e.message,
             'message',
-            contains('not a Manymail configuration file'),
+            contains('not a MailGyver configuration file'),
           ),
         ),
       );

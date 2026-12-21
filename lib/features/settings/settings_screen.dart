@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'dart:convert';
@@ -111,7 +112,7 @@ class SettingsScreen extends ConsumerWidget {
             SwitchListTile(
               title: const Text('Lock the app'),
               subtitle: const Text(
-                'Ask for biometrics or your device PIN when opening Manymail',
+                'Ask for biometrics or your device PIN when opening MailGyver',
               ),
               value: settings.biometricLockEnabled,
               onChanged: (value) => ref
@@ -158,7 +159,7 @@ class SettingsScreen extends ConsumerWidget {
               title: const Text('Licence'),
               subtitle: const Text(
                 '${Licensing.licenseName}\n${Licensing.copyright}\n\n'
-                'Manymail comes with ABSOLUTELY NO WARRANTY. It is free '
+                'MailGyver comes with ABSOLUTELY NO WARRANTY. It is free '
                 'software, and you are welcome to redistribute it under '
                 'the terms of the GPL.',
               ),
@@ -251,7 +252,7 @@ class SettingsScreen extends ConsumerWidget {
           controller: controller,
           maxLines: 6,
           decoration: const InputDecoration(
-            hintText: '—\nBunny',
+            hintText: '—\nAlex',
             helperText: 'Added to new messages, and editable there',
             helperMaxLines: 2,
           ),
@@ -355,7 +356,7 @@ class SettingsScreen extends ConsumerWidget {
         settings: ref.read(settingsRepositoryProvider),
       ).encryptedFile(passphrase);
 
-      final uri = await _save(contents, 'manymail-config', '.mmconfig.json');
+      final uri = await _save(contents, 'mailgyver-config', '.mmconfig.json');
       if (!context.mounted) return;
       if (uri == null) {
         _snack(context, 'Export cancelled. Nothing was written.');
@@ -398,7 +399,7 @@ class SettingsScreen extends ConsumerWidget {
         settings: ref.read(settingsRepositoryProvider),
       ).plainFile();
 
-      final uri = await _save(contents, 'manymail-config-plain', '.json');
+      final uri = await _save(contents, 'mailgyver-config-plain', '.json');
       if (!context.mounted) return;
       if (uri == null) {
         _snack(context, 'Export cancelled. Nothing was written.');
@@ -425,7 +426,7 @@ class SettingsScreen extends ConsumerWidget {
   ///
   /// The sheet is used rather than writing straight into `/Download` because
   /// doing that needs `WRITE_EXTERNAL_STORAGE` on API 28 and below, or a
-  /// MediaStore insert through a platform channel above it. Manymail ships no
+  /// MediaStore insert through a platform channel above it. MailGyver ships no
   /// runtime permission prompts at all, and a backup file is not worth being
   /// the first. The sheet costs one tap and shows the user exactly where the
   /// file landed.
@@ -441,7 +442,7 @@ class SettingsScreen extends ConsumerWidget {
       fileName: '$baseName-$stamp$extension',
       bytes: Uint8List.fromList(utf8.encode(contents)),
       mimeType: 'application/json',
-      dialogTitle: 'Save Manymail configuration',
+      dialogTitle: 'Save MailGyver configuration',
       initialDirectory: _downloadsUri,
     );
   }
@@ -686,7 +687,7 @@ class _Header extends StatelessWidget {
   );
 }
 
-/// Flutter's built-in licences page, seeded with Manymail's own identity so
+/// Flutter's built-in licences page, seeded with MailGyver's own identity so
 /// the GPL notice appears above the bundled packages' licences.
 void _showLicences(BuildContext context) {
   showLicensePage(

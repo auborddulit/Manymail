@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/db/database.dart';
 import 'data/models/app_settings.dart';
 import 'data/models/mail_domain.dart';
-import 'data/models/message_attachment.dart';
 import 'data/models/outgoing_message.dart';
 import 'data/repositories/attachment_repository.dart';
 import 'data/repositories/domain_repository.dart';
@@ -25,9 +25,9 @@ import 'smtp/send_service.dart';
 /// The single database instance for the UI isolate.
 ///
 /// The outbox worker opens its own connection in its own isolate; WAL mode
-/// (set in [ManymailDatabase.migration]) lets the two coexist.
-final databaseProvider = Provider<ManymailDatabase>((ref) {
-  final db = ManymailDatabase();
+/// (set in [MailGyverDatabase.migration]) lets the two coexist.
+final databaseProvider = Provider<MailGyverDatabase>((ref) {
+  final db = MailGyverDatabase();
   ref.onDispose(db.close);
   return db;
 });
@@ -93,13 +93,6 @@ final presetsProvider = StreamProvider.family<List<IdentityPreset>, int>(
       ref.watch(domainRepositoryProvider).watchPresets(domainId),
 );
 
-/// The domain to preselect in the composer.
-final defaultDomainProvider = FutureProvider<MailDomain?>((ref) async {
-  // Depend on the list so this refreshes whenever domains change.
-  await ref.watch(domainsProvider.future);
-  return ref.watch(domainRepositoryProvider).getDefault();
-});
-
 /// Saved drafts, newest first.
 final draftsProvider = StreamProvider<List<OutgoingMessage>>(
   (ref) =>
@@ -110,13 +103,6 @@ final draftsProvider = StreamProvider<List<OutgoingMessage>>(
 final outboxProvider = StreamProvider<List<OutgoingMessage>>(
   (ref) => ref.watch(messageRepositoryProvider).watchOutbox(),
 );
-
-/// Attachments on one message.
-final messageAttachmentsProvider =
-    StreamProvider.family<List<MessageAttachment>, int>(
-      (ref, messageId) =>
-          ref.watch(attachmentRepositoryProvider).watchForMessage(messageId),
-    );
 
 /// The sent log, filtered by the given search term ('' for everything).
 final sentMessagesProvider =

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Manymail is licensed under the **GNU General Public License v3.0 or later**
+MailGyver is licensed under the **GNU General Public License v3.0 or later**
 (see [`LICENSE`](LICENSE)). It is built on the packages listed below, each of
 which keeps its own licence.
 
@@ -54,12 +54,12 @@ No package in the graph is under a GPL-incompatible licence.
 
 ## A note on `enough_mail` (MPL-2.0)
 
-MPL-2.0 is a file-level copyleft licence. Manymail does not modify any
+MPL-2.0 is a file-level copyleft licence. MailGyver does not modify any
 `enough_mail` source file, so MPL-2.0 §3.2's obligation to distribute modified
 files under MPL-2.0 does not arise. §3.3 expressly permits the larger work to
 be distributed under a Secondary License, which includes GPL-3.0.
 
-Manymail uses `enough_mail` for MIME message construction only — **not** for
+MailGyver uses `enough_mail` for MIME message construction only — **not** for
 SMTP transport. The reason is documented in
 [`lib/smtp/smtp_transport.dart`](lib/smtp/smtp_transport.dart) and in the
 README: its `SmtpSendMailCommand` advances from `MAIL FROM` to `RCPT TO`

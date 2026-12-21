@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:drift/drift.dart';
@@ -55,7 +56,7 @@ class DomainInput {
 class DomainRepository {
   DomainRepository(this._db, this._credentials);
 
-  final ManymailDatabase _db;
+  final MailGyverDatabase _db;
   final CredentialStore _credentials;
 
   // ---------------------------------------------------------------- domains

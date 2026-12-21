@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:drift/drift.dart';
@@ -19,7 +20,7 @@ export 'tables.dart';
 
 part 'database.g.dart';
 
-/// Manymail's local store.
+/// MailGyver's local store.
 ///
 /// Everything the app knows lives here — there is no server sync of any kind.
 /// The one exception is SMTP passwords, which are held in
@@ -30,11 +31,11 @@ part 'database.g.dart';
 @DriftDatabase(
   tables: [Domains, IdentityPresets, Messages, Attachments, AppSettingsTable],
 )
-class ManymailDatabase extends _$ManymailDatabase {
-  ManymailDatabase() : super(_openConnection());
+class MailGyverDatabase extends _$MailGyverDatabase {
+  MailGyverDatabase() : super(_openConnection());
 
   /// In-memory instance for tests.
-  ManymailDatabase.forTesting(super.executor);
+  MailGyverDatabase.forTesting(super.executor);
 
   @override
   int get schemaVersion => 1;

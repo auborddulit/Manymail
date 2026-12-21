@@ -1,16 +1,17 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:manymail/background/retry_policy.dart';
-import 'package:manymail/data/models/outgoing_message.dart';
-import 'package:manymail/data/outbox_transition.dart';
-import 'package:manymail/smtp/send_service.dart';
-import 'package:manymail/smtp/smtp_failure.dart';
+import 'package:mailgyver/background/retry_policy.dart';
+import 'package:mailgyver/data/models/outgoing_message.dart';
+import 'package:mailgyver/data/outbox_transition.dart';
+import 'package:mailgyver/smtp/send_service.dart';
+import 'package:mailgyver/smtp/smtp_failure.dart';
 
 /// The rules that decide whether a message waits, gives up, or is done.
 void main() {

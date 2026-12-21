@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit every resolved dependency for GPL-3.0 compatibility.
 
-Manymail is GPL-3.0-or-later, which obliges us to link only against
+MailGyver is GPL-3.0-or-later, which obliges us to link only against
 GPL-compatible code. This reads pubspec.lock, finds each package in the local
 pub cache and classifies its licence from the licence text itself rather than
 from package metadata, which is often absent or wrong.
@@ -16,10 +16,15 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CACHE = pathlib.Path(
-    os.environ.get("PUB_CACHE")
-    or pathlib.Path(os.environ["LOCALAPPDATA"]) / "Pub" / "Cache"
-) / "hosted" / "pub.dev"
+def _pub_cache():
+    if os.environ.get("PUB_CACHE"):
+        return pathlib.Path(os.environ["PUB_CACHE"])
+    if os.environ.get("LOCALAPPDATA"):  # Windows
+        return pathlib.Path(os.environ["LOCALAPPDATA"]) / "Pub" / "Cache"
+    return pathlib.Path.home() / ".pub-cache"
+
+
+CACHE = _pub_cache() / "hosted" / "pub.dev"
 
 # Licences we may link against from GPL-3.0-or-later code.
 GPL3_COMPATIBLE = {
