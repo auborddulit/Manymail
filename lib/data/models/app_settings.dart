@@ -6,6 +6,8 @@
 // This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
+import '../../kit/kit_colors.dart';
+
 /// Application-wide preferences.
 ///
 /// Stored as a single row; defaults here match the column defaults in
@@ -20,6 +22,9 @@ class AppSettings {
     this.composeHtmlByDefault = true,
     this.keepSentAttachments = false,
     this.defaultSignature,
+    this.theme = ThemeChoice.system,
+    this.accent = Accent.system,
+    this.language = AppLanguage.system,
   });
 
   /// 20 MB — below the limit most providers enforce.
@@ -49,6 +54,12 @@ class AppSettings {
   /// can override it.
   final String? defaultSignature;
 
+  /// Appearance and language. They belong to this phone, so a configuration
+  /// export leaves them out.
+  final ThemeChoice theme;
+  final Accent accent;
+  final AppLanguage language;
+
   bool get keepSentForever => sentLogRetentionDays <= 0;
 
   AppSettings copyWith({
@@ -60,6 +71,9 @@ class AppSettings {
     bool? composeHtmlByDefault,
     bool? keepSentAttachments,
     Object? defaultSignature = _unset,
+    ThemeChoice? theme,
+    Accent? accent,
+    AppLanguage? language,
   }) => AppSettings(
     defaultDomainId: defaultDomainId == _unset
         ? this.defaultDomainId
@@ -75,6 +89,9 @@ class AppSettings {
     defaultSignature: defaultSignature == _unset
         ? this.defaultSignature
         : defaultSignature as String?,
+    theme: theme ?? this.theme,
+    accent: accent ?? this.accent,
+    language: language ?? this.language,
   );
 }
 

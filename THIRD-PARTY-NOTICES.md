@@ -42,6 +42,7 @@ No package in the graph is under a GPL-incompatible licence.
 | `local_auth` | 3.0.2 | BSD-3-Clause | runtime |
 | `cryptography` | 2.9.0 | Apache-2.0 | runtime |
 | `dynamic_color` | 1.9.0 | Apache-2.0 | runtime — the phone's own colour (Material You) |
+| `url_launcher` | 6.3.2 | BSD-3-Clause | runtime — opens the source code link in the browser |
 | `go_router` | 18.0.1 | BSD-3-Clause | runtime |
 | `uuid` | 4.6.0 | MIT | runtime |
 | `intl` | 0.20.3 | BSD-3-Clause | runtime |

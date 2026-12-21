@@ -182,6 +182,14 @@ class AppSettingsTable extends Table {
 
   TextColumn get defaultSignature => text().nullable()();
 
+  /// Added in schema 2. Stored keys, as in the auborddulit kit: 'systeme',
+  /// 'clair', 'sombre'; an accent's name; 'fr' or 'en'. Unknown values read as
+  /// 'systeme'.
+  TextColumn get themeChoice =>
+      text().withDefault(const Constant('systeme'))();
+  TextColumn get accent => text().withDefault(const Constant('systeme'))();
+  TextColumn get language => text().withDefault(const Constant('systeme'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

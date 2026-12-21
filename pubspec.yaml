@@ -61,6 +61,10 @@ dependencies:
   # The phone's own colour (Material You), read from Android itself
   dynamic_color: ^1.8.1
 
+  # Opens the source code link in the browser (already used by the
+  # rich-text editor)
+  url_launcher: ^6.3.2
+
   # Misc
   go_router: ^18.0.1
   uuid: ^4.6.0
@@ -94,6 +98,8 @@ flutter:
     # Bundled so the full GPL text can be read inside the app, on the
     # Settings -> Open source licences page.
     - LICENSE
+    # Shown in About -> What's new.
+    - CHANGELOG.md
 
 hooks:
   user_defines:

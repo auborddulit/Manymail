@@ -111,6 +111,7 @@ abstract final class ConfigCrypto {
     if (envelope['format'] != formatMarker) {
       throw const ConfigCryptoException(
         'This is not a MailGyver configuration file.',
+        problem: ConfigProblem.notMailGyver,
       );
     }
     if (envelope['encrypted'] != true) {
@@ -171,6 +172,7 @@ abstract final class ConfigCrypto {
       throw const ConfigCryptoException(
         'Wrong passphrase, or the file has been altered since it was '
         'exported.',
+        problem: ConfigProblem.wrongPassphrase,
       );
     } on ConfigCryptoException {
       rethrow;
@@ -208,11 +210,19 @@ abstract final class ConfigCrypto {
   }
 }
 
+/// What went wrong with a configuration file, for the screen to say it in
+/// the user's language. [message] stays the precise, English detail.
+enum ConfigProblem { notMailGyver, needsPassphrase, wrongPassphrase, damaged }
+
 /// A configuration file that could not be read.
 class ConfigCryptoException implements Exception {
-  const ConfigCryptoException(this.message);
+  const ConfigCryptoException(
+    this.message, {
+    this.problem = ConfigProblem.damaged,
+  });
 
   final String message;
+  final ConfigProblem problem;
 
   @override
   String toString() => message;

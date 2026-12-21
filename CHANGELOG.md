@@ -1,5 +1,27 @@
 # Journal des changements · Changelog
 
+## 0.3 — en cours · in progress
+
+### Français
+
+Un nouveau look, aux couleurs des autres applis d'auborddulit.
+
+- En-tête MailGyver avec la roue dentée des réglages, et quatre onglets en bas : Écrire, Brouillons, À envoyer, Envoyés.
+- Réglages rangés : Envoi, Historique, Sécurité, Apparence, Langue, Mes données, L'appli. Les domaines d'envoi s'y trouvent.
+- Choix du thème (Système, Clair, Sombre), de la couleur d'accent (celle du téléphone ou une des six), et de la langue (français ou anglais).
+- Nouvel écran « À propos », avec ce que l'appli envoie sur Internet et ce « Quoi de neuf ».
+- Plus d'écran rouge qui clignote quand tu ouvres un fichier avec « Ouvrir avec ».
+
+### English
+
+A new look, matching auborddulit's other apps.
+
+- MailGyver header with the settings cog, and four tabs at the bottom: Write, Drafts, To send, Sent.
+- Tidier settings: Sending, History, Security, Appearance, Language, My data, The app. Sending domains are there now.
+- Choose the theme (System, Light, Dark), the accent colour (the phone's or one of six), and the language (French or English).
+- New About screen, with what the app sends over the Internet and this "What's new".
+- No more red screen flashing when you open a file with "Open with".
+
 ## 0.2 — décembre 2026
 
 ### Français

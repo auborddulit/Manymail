@@ -18,7 +18,9 @@ import '../features/domains/preset_list_screen.dart';
 import '../features/drafts/drafts_screen.dart';
 import '../features/outbox/outbox_screen.dart';
 import '../features/sent/sent_log_screen.dart';
+import '../features/settings/about_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/whats_new_screen.dart';
 import '../features/shell/home_shell.dart';
 
 /// Route paths, in one place so screens never hand-write a string.
@@ -29,6 +31,8 @@ abstract final class Routes {
   static const String sent = '/sent';
   static const String domains = '/domains';
   static const String settings = '/settings';
+  static const String about = '/settings/about';
+  static const String whatsNew = '/settings/about/whats-new';
   static const String newDomain = '/domains/new';
 
   static String editDraft(int id) => '/compose?draft=$id';
@@ -90,6 +94,14 @@ final routerProvider = Provider<GoRouter>(
       GoRoute(
         path: Routes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: Routes.about,
+        builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: Routes.whatsNew,
+        builder: (context, state) => const WhatsNewScreen(),
       ),
       GoRoute(
         path: Routes.domains,

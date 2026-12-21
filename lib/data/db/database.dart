@@ -38,13 +38,21 @@ class MailGyverDatabase extends _$MailGyverDatabase {
   MailGyverDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _ensureSettingsRow();
+    },
+    onUpgrade: (m, from, to) async {
+      // 2: theme, accent colour and language.
+      if (from < 2) {
+        await m.addColumn(appSettingsTable, appSettingsTable.themeChoice);
+        await m.addColumn(appSettingsTable, appSettingsTable.accent);
+        await m.addColumn(appSettingsTable, appSettingsTable.language);
+      }
     },
     beforeOpen: (details) async {
       // Referential integrity is off by default in SQLite; the schema relies on

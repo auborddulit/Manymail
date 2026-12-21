@@ -207,6 +207,7 @@ class ConfigImport {
     if (envelope['format'] != ConfigCrypto.formatMarker) {
       throw const ConfigCryptoException(
         'This is not a MailGyver configuration file.',
+        problem: ConfigProblem.notMailGyver,
       );
     }
 
@@ -217,6 +218,7 @@ class ConfigImport {
       if (passphrase == null || passphrase.isEmpty) {
         throw const ConfigCryptoException(
           'This file is encrypted. Enter its passphrase to open it.',
+          problem: ConfigProblem.needsPassphrase,
         );
       }
       payload = await ConfigCrypto.decrypt(

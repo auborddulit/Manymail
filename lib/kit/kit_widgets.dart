@@ -129,3 +129,385 @@ class KitRoundButton extends StatelessWidget {
     );
   }
 }
+
+/// Whether the phone gives a colour of its own (Android 12 and later), so the
+/// settings can say what « Système » shows.
+class PhoneColour extends InheritedWidget {
+  const PhoneColour({required this.available, required super.child, super.key});
+
+  final bool available;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PhoneColour>()?.available ??
+      false;
+
+  @override
+  bool updateShouldNotify(PhoneColour old) => old.available != available;
+}
+
+/// A secondary screen's header, on one line: back arrow, title, then
+/// [actions]. The app name never appears here.
+class KitSecondaryHeader extends StatelessWidget
+    implements PreferredSizeWidget {
+  const KitSecondaryHeader({
+    required this.title,
+    this.actions = const [],
+    this.bottom,
+    super.key,
+  });
+
+  final String title;
+  final List<Widget> actions;
+  final PreferredSizeWidget? bottom;
+
+  @override
+  Size get preferredSize =>
+      Size.fromHeight(64 + (bottom?.preferredSize.height ?? 0));
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    toolbarHeight: 64,
+    title: Text(title),
+    actions: actions,
+    bottom: bottom,
+  );
+}
+
+/// The small grey title above a card ("Appearance", "The app"…).
+class KitSectionTitle extends StatelessWidget {
+  const KitSectionTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 10, top: 20, bottom: 8),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: KitColors.of(context).textSecondary,
+        ),
+      ),
+    ),
+  );
+}
+
+/// A grey card with 16 dp corners. Rows inside it are separated by
+/// [KitDivider]; free content uses [padding].
+class KitCard extends StatelessWidget {
+  const KitCard({
+    required this.children,
+    this.padding = EdgeInsets.zero,
+    super.key,
+  });
+
+  final List<Widget> children;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    ),
+  );
+}
+
+/// A thin line between two rows of a card.
+class KitDivider extends StatelessWidget {
+  const KitDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Divider(indent: 16, endIndent: 16);
+}
+
+/// The grey explanation under a setting that is not obvious.
+class KitHelp extends StatelessWidget {
+  const KitHelp(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: KitColors.of(context).textSecondary,
+    ),
+  );
+}
+
+/// One row of a settings card: a title, an optional grey line under it, and
+/// on the right a value, a chevron when it opens something, or a switch.
+class KitRow extends StatelessWidget {
+  const KitRow({
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.onTap,
+    this.chevron = false,
+    this.switchValue,
+    this.onSwitch,
+    this.danger = false,
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String? value;
+  final VoidCallback? onTap;
+  final bool chevron;
+  final bool? switchValue;
+  final ValueChanged<bool>? onSwitch;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KitColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final isSwitch = switchValue != null;
+    final tap = isSwitch ? () => onSwitch?.call(!switchValue!) : onTap;
+    return MergeSemantics(
+      child: InkWell(
+        onTap: tap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: text.bodyLarge?.copyWith(
+                          color: danger ? c.error : c.text,
+                        ),
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle!,
+                          style: text.bodySmall?.copyWith(
+                            color: c.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (value != null) ...[
+                  const SizedBox(width: 12),
+                  // Kept to the right edge, and short enough to leave the
+                  // title most of the row.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 160),
+                    child: Text(
+                      value!,
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium?.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+                if (chevron)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Icon(Icons.chevron_right, color: c.textMuted),
+                  ),
+                if (isSwitch)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Switch(value: switchValue!, onChanged: onSwitch),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A segmented choice for 2 or 3 options: rounded, outlined, the chosen one
+/// on the soft accent.
+class KitSegmented<T> extends StatelessWidget {
+  const KitSegmented({
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    super.key,
+  });
+
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KitColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: c.background,
+        border: Border.all(color: c.divider),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+      ),
+      child: Row(
+        children: [
+          for (final (value, label) in options)
+            Expanded(
+              child: Semantics(
+                selected: value == selected,
+                inMutuallyExclusiveGroup: true,
+                button: true,
+                child: Material(
+                  color: value == selected ? c.accentSoft : Colors.transparent,
+                  borderRadius: const BorderRadius.all(Radius.circular(9)),
+                  child: InkWell(
+                    borderRadius: const BorderRadius.all(Radius.circular(9)),
+                    onTap: () => onChanged(value),
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: value == selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: value == selected
+                                ? c.onAccentSoft
+                                : c.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The colour dots: system (a palette icon), then the six accents. Each dot
+/// is touched over 48 dp, a little less on narrow screens.
+class KitAccentChoice extends StatelessWidget {
+  const KitAccentChoice({
+    required this.selected,
+    required this.onChanged,
+    required this.names,
+    super.key,
+  });
+
+  final Accent selected;
+  final ValueChanged<Accent> onChanged;
+
+  /// The accent's name for screen readers.
+  final String Function(Accent) names;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KitColors.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = (box.maxWidth / Accent.values.length).clamp(32.0, 48.0);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final a in Accent.values)
+              Semantics(
+                label: names(a),
+                selected: a == selected,
+                inMutuallyExclusiveGroup: true,
+                button: true,
+                excludeSemantics: true,
+                child: InkResponse(
+                  onTap: () => onChanged(a),
+                  radius: size / 2,
+                  child: SizedBox.square(
+                    dimension: size,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (a == selected)
+                          Container(
+                            width: size * 0.92,
+                            height: size * 0.92,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: c.text, width: 2),
+                            ),
+                          ),
+                        if (a == Accent.system)
+                          Container(
+                            width: size * 0.68,
+                            height: size * 0.68,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: c.textMuted,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.palette_outlined,
+                              size: size * 0.4,
+                              color: c.textSecondary,
+                            ),
+                          )
+                        else
+                          Container(
+                            width: size * 0.68,
+                            height: size * 0.68,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: fixedTints(a, dark: c.dark).accent,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The small line at the very bottom of the settings: "App 1.2.3 · licence".
+class KitVersionFooter extends StatelessWidget {
+  const KitVersionFooter(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 24),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: KitColors.of(context).textSecondary,
+      ),
+    ),
+  );
+}

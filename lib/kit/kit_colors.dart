@@ -32,6 +32,22 @@ enum ThemeChoice {
   };
 }
 
+/// The app's language: the phone's, or one chosen. [key] is what is stored.
+enum AppLanguage {
+  system('systeme', null),
+  french('fr', Locale('fr')),
+  english('en', Locale('en'));
+
+  const AppLanguage(this.key, this.locale);
+  final String key;
+
+  /// Null follows the phone.
+  final Locale? locale;
+
+  static AppLanguage fromKey(String? key) =>
+      values.firstWhere((l) => l.key == key, orElse: () => system);
+}
+
 /// The accent colour. [system] is the phone's own colour (Material You), or
 /// teal on Android 10 and 11, which have none. [key] is what is stored.
 enum Accent {

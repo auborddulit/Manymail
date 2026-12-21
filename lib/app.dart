@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/lock/lock_gate.dart';
 import 'kit/kit_colors.dart';
 import 'kit/kit_theme.dart';
+import 'kit/kit_widgets.dart';
 import 'l10n/app_localizations.dart';
 import 'providers.dart';
 import 'routing/app_router.dart';
@@ -57,8 +58,9 @@ class _MailGyverAppState extends ConsumerState<MailGyverApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
-    const accent = Accent.system;
-    const theme = ThemeChoice.system;
+    final settings = ref.watch(settingsProvider).value;
+    final accent = settings?.accent ?? Accent.system;
+    final theme = settings?.theme ?? ThemeChoice.system;
     // The phone's own colours (Android 12 and later), read from Android
     // itself: no Google service involved. Null elsewhere, and system then
     // shows teal.
@@ -70,6 +72,7 @@ class _MailGyverAppState extends ConsumerState<MailGyverApp> {
         },
         debugShowCheckedModeBanner: false,
         routerConfig: router,
+        locale: settings?.language.locale,
         supportedLocales: AppLocalizations.supportedLocales,
         // The rich-text toolbar looks up its button tooltips here.
         localizationsDelegates: const [
@@ -91,8 +94,10 @@ class _MailGyverAppState extends ConsumerState<MailGyverApp> {
           phone: phoneDark,
         ),
         // Everything behind the optional app lock.
-        builder: (context, child) =>
-            LockGate(child: child ?? const SizedBox()),
+        builder: (context, child) => PhoneColour(
+          available: phoneLight != null,
+          child: LockGate(child: child ?? const SizedBox()),
+        ),
       ),
     );
   }
