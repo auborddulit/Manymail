@@ -9,8 +9,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../data/models/outgoing_message.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 import 'sent_detail_sheet.dart';
@@ -42,17 +45,18 @@ class _SentLogScreenState extends ConsumerState<SentLogScreen> {
   @override
   Widget build(BuildContext context) {
     final sent = ref.watch(sentMessagesProvider(_query));
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sent'),
+        title: Text(l.tabSent),
         actions: [
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'clear') _confirmClearAll();
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'clear', child: Text('Clear sent log')),
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'clear', child: Text(l.clearSentLog)),
             ],
           ),
         ],
@@ -63,7 +67,7 @@ class _SentLogScreenState extends ConsumerState<SentLogScreen> {
             child: TextField(
               controller: _search,
               decoration: InputDecoration(
-                hintText: 'Search sender, recipient, subject or body',
+                hintText: l.searchSent,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _search.text.isEmpty
                     ? null
@@ -82,7 +86,7 @@ class _SentLogScreenState extends ConsumerState<SentLogScreen> {
       ),
       body: sent.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('$error')),
+        error: (error, _) => Center(child: Text(l.loadFailed)),
         data: (messages) => messages.isEmpty
             ? _Empty(searching: _search.text.isNotEmpty)
             : ListView.separated(
@@ -99,19 +103,16 @@ class _SentLogScreenState extends ConsumerState<SentLogScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear the sent log?'),
-        content: const Text(
-          'This deletes every record on this device. It does not recall any '
-          'message that was already delivered.',
-        ),
+        title: Text(AppLocalizations.of(context).clearSentTitle),
+        content: Text(AppLocalizations.of(context).clearSentBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Clear'),
+            child: Text(AppLocalizations.of(context).clear),
           ),
         ],
       ),
@@ -130,9 +131,10 @@ class _SentTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     return ListTile(
       title: Text(
-        message.subject.isEmpty ? '(no subject)' : message.subject,
+        l.subjectOrPlaceholder(message),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -150,7 +152,7 @@ class _SentTile extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
           Text(
-            'to ${message.recipientSummary}',
+            l.recipients(message),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -158,7 +160,7 @@ class _SentTile extends ConsumerWidget {
       ),
       isThreeLine: true,
       trailing: Text(
-        _formatDate(message.sentAt ?? message.updatedAt),
+        _formatDate(l, message.sentAt ?? message.updatedAt),
         style: theme.textTheme.bodySmall,
       ),
       onTap: () => showSentDetailSheet(context: context, message: message),
@@ -167,15 +169,13 @@ class _SentTile extends ConsumerWidget {
 }
 
 /// Short relative-ish date, enough to scan a list by.
-String _formatDate(DateTime when) {
+String _formatDate(AppLocalizations l, DateTime when) {
   final now = DateTime.now();
   final sameDay =
       when.year == now.year && when.month == now.month && when.day == now.day;
-  if (sameDay) {
-    return '${when.hour.toString().padLeft(2, '0')}:'
-        '${when.minute.toString().padLeft(2, '0')}';
-  }
-  return '${when.day}/${when.month}';
+  return sameDay
+      ? DateFormat.Hm(l.localeName).format(when)
+      : DateFormat.MMMd(l.localeName).format(when);
 }
 
 class _Empty extends StatelessWidget {
@@ -184,7 +184,9 @@ class _Empty extends StatelessWidget {
   final bool searching;
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Center(
     child: Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
@@ -196,25 +198,22 @@ class _Empty extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            searching ? 'Nothing matches' : 'Nothing sent yet',
+            searching ? l.nothingMatches : l.nothingSentTitle,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           if (!searching) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Messages you send are recorded here, with the address each one '
-              'was sent from.',
-              textAlign: TextAlign.center,
-            ),
+            Text(l.nothingSentBody, textAlign: TextAlign.center),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: () => context.go(Routes.compose),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Write a message'),
+              label: Text(l.writeMail),
             ),
           ],
         ],
       ),
     ),
   );
+  }
 }

@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/outgoing_message.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 
@@ -24,12 +26,13 @@ class DraftsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final drafts = ref.watch(draftsProvider);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Drafts')),
+      appBar: AppBar(title: Text(l.tabDrafts)),
       body: drafts.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('$error')),
+        error: (error, _) => Center(child: Text(l.loadFailed)),
         data: (items) => items.isEmpty
             ? const _Empty()
             : ListView.separated(
@@ -51,6 +54,7 @@ class _DraftTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     return Dismissible(
       key: ValueKey(message.id),
       direction: DismissDirection.endToStart,
@@ -66,7 +70,7 @@ class _DraftTile extends ConsumerWidget {
       onDismissed: (_) => _deleteWithUndo(context, ref),
       child: ListTile(
         title: Text(
-          message.subject.isEmpty ? '(no subject)' : message.subject,
+          l.subjectOrPlaceholder(message),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -82,7 +86,7 @@ class _DraftTile extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              'to ${message.recipientSummary}',
+              l.recipients(message),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -101,12 +105,13 @@ class _DraftTile extends ConsumerWidget {
     final snapshot = message;
     await repository.delete(snapshot.id!);
     if (!context.mounted) return;
+    final l = AppLocalizations.of(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Draft deleted'),
+        content: Text(l.draftDeleted),
         action: SnackBarAction(
-          label: 'Undo',
+          label: l.undo,
           onPressed: () => repository.insert(snapshot.copyWith(id: null)),
         ),
       ),
@@ -126,10 +131,13 @@ class _Empty extends StatelessWidget {
         children: [
           const Icon(Icons.drafts_outlined, size: 56),
           const SizedBox(height: 16),
-          Text('No drafts', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            AppLocalizations.of(context).noDraftsTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
-          const Text(
-            'Anything you start writing is saved here automatically.',
+          Text(
+            AppLocalizations.of(context).noDraftsBody,
             textAlign: TextAlign.center,
           ),
         ],

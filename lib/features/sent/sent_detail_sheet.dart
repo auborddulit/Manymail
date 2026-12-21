@@ -9,8 +9,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../data/models/outgoing_message.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 import '../common/protocol_widgets.dart';
@@ -44,36 +47,39 @@ class _SentDetailView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
       children: [
         Text(
-          message.subject.isEmpty ? '(no subject)' : message.subject,
+          l.subjectOrPlaceholder(message),
           style: theme.textTheme.titleLarge,
         ),
         const SizedBox(height: 16),
 
-        _Field(label: 'From', value: message.fromHeader, monospace: true),
+        _Field(label: l.from, value: message.fromHeader, monospace: true),
         if (message.replyTo != null)
-          _Field(label: 'Reply-To', value: message.replyTo!, monospace: true),
+          _Field(label: l.replyTo, value: message.replyTo!, monospace: true),
         if (message.to.isNotEmpty)
-          _Field(label: 'To', value: message.to.join(', ')),
+          _Field(label: l.to, value: message.to.join(', ')),
         if (message.cc.isNotEmpty)
-          _Field(label: 'Cc', value: message.cc.join(', ')),
+          _Field(label: l.cc, value: message.cc.join(', ')),
         if (message.bcc.isNotEmpty)
           _Field(
-            label: 'Bcc',
+            label: l.bcc,
             value: message.bcc.join(', '),
-            note: 'Delivered through the envelope only — never in the headers.',
+            note: l.bccNote,
           ),
         _Field(
-          label: 'Sent',
-          value: (message.sentAt ?? message.updatedAt).toString(),
+          label: l.sentAt,
+          value: DateFormat.yMMMMd(
+            l.localeName,
+          ).add_Hm().format(message.sentAt ?? message.updatedAt),
         ),
         _Field(
-          label: 'Server',
+          label: l.server,
           value: message.hostSnapshot.isEmpty
               ? message.domainSnapshot
               : message.hostSnapshot,
@@ -86,16 +92,16 @@ class _SentDetailView extends ConsumerWidget {
           ),
         if (message.lastResponseLine != null)
           _Field(
-            label: 'Server response',
+            label: l.serverResponse,
             value: message.lastResponseLine!,
             monospace: true,
           ),
 
         const SizedBox(height: 12),
-        Text('Message', style: theme.textTheme.titleSmall),
+        Text(l.message, style: theme.textTheme.titleSmall),
         const SizedBox(height: 4),
         SelectableText(
-          message.bodyPlain.isEmpty ? '(empty)' : message.bodyPlain,
+          message.bodyPlain.isEmpty ? l.emptyBody : message.bodyPlain,
         ),
 
         const SizedBox(height: 12),
@@ -109,7 +115,7 @@ class _SentDetailView extends ConsumerWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _duplicate(context, ref),
                 icon: const Icon(Icons.copy_outlined),
-                label: const Text('Duplicate'),
+                label: Text(l.duplicate),
               ),
             ),
             const SizedBox(width: 12),
@@ -117,7 +123,7 @@ class _SentDetailView extends ConsumerWidget {
               child: FilledButton.icon(
                 onPressed: () => _resend(context, ref),
                 icon: const Icon(Icons.send_outlined),
-                label: const Text('Resend'),
+                label: Text(l.resend),
               ),
             ),
           ],
@@ -126,7 +132,7 @@ class _SentDetailView extends ConsumerWidget {
         TextButton.icon(
           onPressed: () => _delete(context, ref),
           icon: const Icon(Icons.delete_outline),
-          label: const Text('Delete this entry'),
+          label: Text(l.deleteEntry),
         ),
       ],
     );

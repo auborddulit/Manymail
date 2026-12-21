@@ -3684,6 +3684,52 @@ class $AppSettingsTableTable extends AppSettingsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _themeChoiceMeta = const VerificationMeta(
+    'themeChoice',
+  );
+  @override
+  late final GeneratedColumn<String> themeChoice = GeneratedColumn<String>(
+    'theme_choice',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('systeme'),
+  );
+  static const VerificationMeta _accentMeta = const VerificationMeta('accent');
+  @override
+  late final GeneratedColumn<String> accent = GeneratedColumn<String>(
+    'accent',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('systeme'),
+  );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('systeme'),
+  );
+  static const VerificationMeta _contactSuggestionsMeta =
+      const VerificationMeta('contactSuggestions');
+  @override
+  late final GeneratedColumn<String> contactSuggestions =
+      GeneratedColumn<String>(
+        'contact_suggestions',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('ask'),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3695,6 +3741,10 @@ class $AppSettingsTableTable extends AppSettingsTable
     composeHtmlByDefault,
     keepSentAttachments,
     defaultSignature,
+    themeChoice,
+    accent,
+    language,
+    contactSuggestions,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3783,6 +3833,36 @@ class $AppSettingsTableTable extends AppSettingsTable
         ),
       );
     }
+    if (data.containsKey('theme_choice')) {
+      context.handle(
+        _themeChoiceMeta,
+        themeChoice.isAcceptableOrUnknown(
+          data['theme_choice']!,
+          _themeChoiceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('accent')) {
+      context.handle(
+        _accentMeta,
+        accent.isAcceptableOrUnknown(data['accent']!, _accentMeta),
+      );
+    }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
+    }
+    if (data.containsKey('contact_suggestions')) {
+      context.handle(
+        _contactSuggestionsMeta,
+        contactSuggestions.isAcceptableOrUnknown(
+          data['contact_suggestions']!,
+          _contactSuggestionsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3828,6 +3908,22 @@ class $AppSettingsTableTable extends AppSettingsTable
         DriftSqlType.string,
         data['${effectivePrefix}default_signature'],
       ),
+      themeChoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_choice'],
+      )!,
+      accent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accent'],
+      )!,
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
+      )!,
+      contactSuggestions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact_suggestions'],
+      )!,
     );
   }
 
@@ -3853,6 +3949,17 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   /// Whether to keep attachment files after sending, not just their metadata.
   final bool keepSentAttachments;
   final String? defaultSignature;
+
+  /// Added in schema 2. Stored keys, as in the auborddulit kit: 'systeme',
+  /// 'clair', 'sombre'; an accent's name; 'fr' or 'en'. Unknown values read as
+  /// 'systeme'.
+  final String themeChoice;
+  final String accent;
+  final String language;
+
+  /// Added in schema 3: whether typing in "To" also searches the phone's
+  /// contacts. 'ask' until the user answers, then 'on' or 'off'.
+  final String contactSuggestions;
   const AppSettingsRow({
     required this.id,
     this.defaultDomainId,
@@ -3863,6 +3970,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.composeHtmlByDefault,
     required this.keepSentAttachments,
     this.defaultSignature,
+    required this.themeChoice,
+    required this.accent,
+    required this.language,
+    required this.contactSuggestions,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3882,6 +3993,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     if (!nullToAbsent || defaultSignature != null) {
       map['default_signature'] = Variable<String>(defaultSignature);
     }
+    map['theme_choice'] = Variable<String>(themeChoice);
+    map['accent'] = Variable<String>(accent);
+    map['language'] = Variable<String>(language);
+    map['contact_suggestions'] = Variable<String>(contactSuggestions);
     return map;
   }
 
@@ -3902,6 +4017,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       defaultSignature: defaultSignature == null && nullToAbsent
           ? const Value.absent()
           : Value(defaultSignature),
+      themeChoice: Value(themeChoice),
+      accent: Value(accent),
+      language: Value(language),
+      contactSuggestions: Value(contactSuggestions),
     );
   }
 
@@ -3930,6 +4049,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         json['keepSentAttachments'],
       ),
       defaultSignature: serializer.fromJson<String?>(json['defaultSignature']),
+      themeChoice: serializer.fromJson<String>(json['themeChoice']),
+      accent: serializer.fromJson<String>(json['accent']),
+      language: serializer.fromJson<String>(json['language']),
+      contactSuggestions: serializer.fromJson<String>(
+        json['contactSuggestions'],
+      ),
     );
   }
   @override
@@ -3945,6 +4070,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'composeHtmlByDefault': serializer.toJson<bool>(composeHtmlByDefault),
       'keepSentAttachments': serializer.toJson<bool>(keepSentAttachments),
       'defaultSignature': serializer.toJson<String?>(defaultSignature),
+      'themeChoice': serializer.toJson<String>(themeChoice),
+      'accent': serializer.toJson<String>(accent),
+      'language': serializer.toJson<String>(language),
+      'contactSuggestions': serializer.toJson<String>(contactSuggestions),
     };
   }
 
@@ -3958,6 +4087,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     bool? composeHtmlByDefault,
     bool? keepSentAttachments,
     Value<String?> defaultSignature = const Value.absent(),
+    String? themeChoice,
+    String? accent,
+    String? language,
+    String? contactSuggestions,
   }) => AppSettingsRow(
     id: id ?? this.id,
     defaultDomainId: defaultDomainId.present
@@ -3974,6 +4107,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     defaultSignature: defaultSignature.present
         ? defaultSignature.value
         : this.defaultSignature,
+    themeChoice: themeChoice ?? this.themeChoice,
+    accent: accent ?? this.accent,
+    language: language ?? this.language,
+    contactSuggestions: contactSuggestions ?? this.contactSuggestions,
   );
   AppSettingsRow copyWithCompanion(AppSettingsTableCompanion data) {
     return AppSettingsRow(
@@ -4002,6 +4139,14 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       defaultSignature: data.defaultSignature.present
           ? data.defaultSignature.value
           : this.defaultSignature,
+      themeChoice: data.themeChoice.present
+          ? data.themeChoice.value
+          : this.themeChoice,
+      accent: data.accent.present ? data.accent.value : this.accent,
+      language: data.language.present ? data.language.value : this.language,
+      contactSuggestions: data.contactSuggestions.present
+          ? data.contactSuggestions.value
+          : this.contactSuggestions,
     );
   }
 
@@ -4016,7 +4161,11 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('sentLogRetentionDays: $sentLogRetentionDays, ')
           ..write('composeHtmlByDefault: $composeHtmlByDefault, ')
           ..write('keepSentAttachments: $keepSentAttachments, ')
-          ..write('defaultSignature: $defaultSignature')
+          ..write('defaultSignature: $defaultSignature, ')
+          ..write('themeChoice: $themeChoice, ')
+          ..write('accent: $accent, ')
+          ..write('language: $language, ')
+          ..write('contactSuggestions: $contactSuggestions')
           ..write(')'))
         .toString();
   }
@@ -4032,6 +4181,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     composeHtmlByDefault,
     keepSentAttachments,
     defaultSignature,
+    themeChoice,
+    accent,
+    language,
+    contactSuggestions,
   );
   @override
   bool operator ==(Object other) =>
@@ -4045,7 +4198,11 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.sentLogRetentionDays == this.sentLogRetentionDays &&
           other.composeHtmlByDefault == this.composeHtmlByDefault &&
           other.keepSentAttachments == this.keepSentAttachments &&
-          other.defaultSignature == this.defaultSignature);
+          other.defaultSignature == this.defaultSignature &&
+          other.themeChoice == this.themeChoice &&
+          other.accent == this.accent &&
+          other.language == this.language &&
+          other.contactSuggestions == this.contactSuggestions);
 }
 
 class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -4058,6 +4215,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<bool> composeHtmlByDefault;
   final Value<bool> keepSentAttachments;
   final Value<String?> defaultSignature;
+  final Value<String> themeChoice;
+  final Value<String> accent;
+  final Value<String> language;
+  final Value<String> contactSuggestions;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
     this.defaultDomainId = const Value.absent(),
@@ -4068,6 +4229,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     this.composeHtmlByDefault = const Value.absent(),
     this.keepSentAttachments = const Value.absent(),
     this.defaultSignature = const Value.absent(),
+    this.themeChoice = const Value.absent(),
+    this.accent = const Value.absent(),
+    this.language = const Value.absent(),
+    this.contactSuggestions = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -4079,6 +4244,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     this.composeHtmlByDefault = const Value.absent(),
     this.keepSentAttachments = const Value.absent(),
     this.defaultSignature = const Value.absent(),
+    this.themeChoice = const Value.absent(),
+    this.accent = const Value.absent(),
+    this.language = const Value.absent(),
+    this.contactSuggestions = const Value.absent(),
   });
   static Insertable<AppSettingsRow> custom({
     Expression<int>? id,
@@ -4090,6 +4259,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<bool>? composeHtmlByDefault,
     Expression<bool>? keepSentAttachments,
     Expression<String>? defaultSignature,
+    Expression<String>? themeChoice,
+    Expression<String>? accent,
+    Expression<String>? language,
+    Expression<String>? contactSuggestions,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4106,6 +4279,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
       if (keepSentAttachments != null)
         'keep_sent_attachments': keepSentAttachments,
       if (defaultSignature != null) 'default_signature': defaultSignature,
+      if (themeChoice != null) 'theme_choice': themeChoice,
+      if (accent != null) 'accent': accent,
+      if (language != null) 'language': language,
+      if (contactSuggestions != null) 'contact_suggestions': contactSuggestions,
     });
   }
 
@@ -4119,6 +4296,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<bool>? composeHtmlByDefault,
     Value<bool>? keepSentAttachments,
     Value<String?>? defaultSignature,
+    Value<String>? themeChoice,
+    Value<String>? accent,
+    Value<String>? language,
+    Value<String>? contactSuggestions,
   }) {
     return AppSettingsTableCompanion(
       id: id ?? this.id,
@@ -4130,6 +4311,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
       composeHtmlByDefault: composeHtmlByDefault ?? this.composeHtmlByDefault,
       keepSentAttachments: keepSentAttachments ?? this.keepSentAttachments,
       defaultSignature: defaultSignature ?? this.defaultSignature,
+      themeChoice: themeChoice ?? this.themeChoice,
+      accent: accent ?? this.accent,
+      language: language ?? this.language,
+      contactSuggestions: contactSuggestions ?? this.contactSuggestions,
     );
   }
 
@@ -4169,6 +4354,18 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     if (defaultSignature.present) {
       map['default_signature'] = Variable<String>(defaultSignature.value);
     }
+    if (themeChoice.present) {
+      map['theme_choice'] = Variable<String>(themeChoice.value);
+    }
+    if (accent.present) {
+      map['accent'] = Variable<String>(accent.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (contactSuggestions.present) {
+      map['contact_suggestions'] = Variable<String>(contactSuggestions.value);
+    }
     return map;
   }
 
@@ -4183,7 +4380,11 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('sentLogRetentionDays: $sentLogRetentionDays, ')
           ..write('composeHtmlByDefault: $composeHtmlByDefault, ')
           ..write('keepSentAttachments: $keepSentAttachments, ')
-          ..write('defaultSignature: $defaultSignature')
+          ..write('defaultSignature: $defaultSignature, ')
+          ..write('themeChoice: $themeChoice, ')
+          ..write('accent: $accent, ')
+          ..write('language: $language, ')
+          ..write('contactSuggestions: $contactSuggestions')
           ..write(')'))
         .toString();
   }
@@ -6491,6 +6692,10 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<bool> composeHtmlByDefault,
       Value<bool> keepSentAttachments,
       Value<String?> defaultSignature,
+      Value<String> themeChoice,
+      Value<String> accent,
+      Value<String> language,
+      Value<String> contactSuggestions,
     });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder =
     AppSettingsTableCompanion Function({
@@ -6503,6 +6708,10 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<bool> composeHtmlByDefault,
       Value<bool> keepSentAttachments,
       Value<String?> defaultSignature,
+      Value<String> themeChoice,
+      Value<String> accent,
+      Value<String> language,
+      Value<String> contactSuggestions,
     });
 
 class $$AppSettingsTableTableFilterComposer
@@ -6556,6 +6765,26 @@ class $$AppSettingsTableTableFilterComposer
 
   ColumnFilters<String> get defaultSignature => $composableBuilder(
     column: $table.defaultSignature,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themeChoice => $composableBuilder(
+    column: $table.themeChoice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactSuggestions => $composableBuilder(
+    column: $table.contactSuggestions,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6613,6 +6842,26 @@ class $$AppSettingsTableTableOrderingComposer
     column: $table.defaultSignature,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get themeChoice => $composableBuilder(
+    column: $table.themeChoice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactSuggestions => $composableBuilder(
+    column: $table.contactSuggestions,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableTableAnnotationComposer
@@ -6666,6 +6915,22 @@ class $$AppSettingsTableTableAnnotationComposer
     column: $table.defaultSignature,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get themeChoice => $composableBuilder(
+    column: $table.themeChoice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accent =>
+      $composableBuilder(column: $table.accent, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get contactSuggestions => $composableBuilder(
+    column: $table.contactSuggestions,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableTableManager
@@ -6714,6 +6979,10 @@ class $$AppSettingsTableTableTableManager
                 Value<bool> composeHtmlByDefault = const Value.absent(),
                 Value<bool> keepSentAttachments = const Value.absent(),
                 Value<String?> defaultSignature = const Value.absent(),
+                Value<String> themeChoice = const Value.absent(),
+                Value<String> accent = const Value.absent(),
+                Value<String> language = const Value.absent(),
+                Value<String> contactSuggestions = const Value.absent(),
               }) => AppSettingsTableCompanion(
                 id: id,
                 defaultDomainId: defaultDomainId,
@@ -6724,6 +6993,10 @@ class $$AppSettingsTableTableTableManager
                 composeHtmlByDefault: composeHtmlByDefault,
                 keepSentAttachments: keepSentAttachments,
                 defaultSignature: defaultSignature,
+                themeChoice: themeChoice,
+                accent: accent,
+                language: language,
+                contactSuggestions: contactSuggestions,
               ),
           createCompanionCallback:
               ({
@@ -6736,6 +7009,10 @@ class $$AppSettingsTableTableTableManager
                 Value<bool> composeHtmlByDefault = const Value.absent(),
                 Value<bool> keepSentAttachments = const Value.absent(),
                 Value<String?> defaultSignature = const Value.absent(),
+                Value<String> themeChoice = const Value.absent(),
+                Value<String> accent = const Value.absent(),
+                Value<String> language = const Value.absent(),
+                Value<String> contactSuggestions = const Value.absent(),
               }) => AppSettingsTableCompanion.insert(
                 id: id,
                 defaultDomainId: defaultDomainId,
@@ -6746,6 +7023,10 @@ class $$AppSettingsTableTableTableManager
                 composeHtmlByDefault: composeHtmlByDefault,
                 keepSentAttachments: keepSentAttachments,
                 defaultSignature: defaultSignature,
+                themeChoice: themeChoice,
+                accent: accent,
+                language: language,
+                contactSuggestions: contactSuggestions,
               ),
           withReferenceMapper: (p0) => p0
               .map(

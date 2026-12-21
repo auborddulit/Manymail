@@ -15,6 +15,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Tone of a result banner.
 enum ResultTone { success, error, warning, info }
 
@@ -116,7 +118,7 @@ class TranscriptView extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: SelectableText(
-            text.isEmpty ? '(nothing captured)' : text,
+            text.isEmpty ? AppLocalizations.of(context).transcriptEmpty : text,
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
           ),
         ),
@@ -127,12 +129,14 @@ class TranscriptView extends StatelessWidget {
               await Clipboard.setData(ClipboardData(text: text));
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Transcript copied')),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).transcriptCopied),
+                  ),
                 );
               }
             },
             icon: const Icon(Icons.copy, size: 18),
-            label: const Text('Copy'),
+            label: Text(AppLocalizations.of(context).copy),
           ),
         ),
       ],
@@ -149,8 +153,8 @@ class TranscriptExpander extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpansionTile(
     tilePadding: EdgeInsets.zero,
-    title: const Text('Raw SMTP transcript'),
-    subtitle: const Text('Credentials are redacted'),
+    title: Text(AppLocalizations.of(context).transcriptTitle),
+    subtitle: Text(AppLocalizations.of(context).transcriptHelp),
     children: [TranscriptView(text: transcript)],
   );
 }

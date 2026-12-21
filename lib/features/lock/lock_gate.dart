@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 
 /// Optional lock in front of the app.
@@ -61,9 +62,10 @@ class _LockGateState extends ConsumerState<LockGate> {
       _error = null;
     });
 
+    final l = AppLocalizations.of(context);
     try {
       final ok = await LocalAuthentication().authenticate(
-        localizedReason: 'Unlock MailGyver',
+        localizedReason: l.unlockReason,
         // Device credential is accepted too, so the lock still works on a
         // phone with no enrolled biometrics.
         biometricOnly: false,
@@ -74,7 +76,7 @@ class _LockGateState extends ConsumerState<LockGate> {
       setState(() {
         _unlocked = ok;
         _prompting = false;
-        _error = ok ? null : 'Not unlocked.';
+        _error = ok ? null : l.notUnlocked;
       });
     } catch (error) {
       if (!mounted) return;
@@ -82,7 +84,7 @@ class _LockGateState extends ConsumerState<LockGate> {
       // mail: explain, and offer a way through.
       setState(() {
         _prompting = false;
-        _error = 'This device could not authenticate: $error';
+        _error = l.cannotAuthenticate;
       });
     }
   }
@@ -103,7 +105,7 @@ class _LockGateState extends ConsumerState<LockGate> {
             const Icon(Icons.lock_outline, size: 56),
             const SizedBox(height: 16),
             Text(
-              'MailGyver is locked',
+              AppLocalizations.of(context).locked,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             if (_error != null) ...[
@@ -118,7 +120,7 @@ class _LockGateState extends ConsumerState<LockGate> {
             FilledButton.icon(
               onPressed: _prompting ? null : _authenticate,
               icon: const Icon(Icons.fingerprint),
-              label: const Text('Unlock'),
+              label: Text(AppLocalizations.of(context).unlock),
             ),
           ],
         ),

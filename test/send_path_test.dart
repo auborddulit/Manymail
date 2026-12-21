@@ -95,6 +95,22 @@ void main() {
       expect(captured.header('Message-Id'), isNotNull);
     });
 
+    test('reports its steps in order', () async {
+      server = FakeSmtpServer();
+      await server.start();
+
+      final steps = <SendStep>[];
+      final outcome = await const SendService().send(
+        message: messageFrom('billing'),
+        domain: domainOn(server.port),
+        password: 'password',
+        onProgress: steps.add,
+      );
+
+      expect(outcome.success, isTrue, reason: outcome.failure?.summary);
+      expect(steps, SendStep.values);
+    });
+
     test('accepts a local part the SMTP account has nothing to do with',
         () async {
       server = FakeSmtpServer();

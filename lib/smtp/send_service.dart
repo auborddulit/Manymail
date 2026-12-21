@@ -16,6 +16,24 @@ import 'smtp_failure.dart';
 import 'smtp_session.dart';
 import 'smtp_transport.dart';
 
+/// The steps of a send, as the sending sheet shows them.
+enum SendStep {
+  /// Reaching the server and securing the connection.
+  connecting,
+
+  /// Logging in with the domain's account.
+  identifying,
+
+  /// Giving the envelope and the message to the server.
+  sending,
+
+  /// Waiting for the server to accept or refuse the message.
+  awaitingReply,
+}
+
+/// Called when a send moves on to the next [SendStep].
+typedef SendProgress = void Function(SendStep step);
+
 /// A recipient the server refused, with its own words.
 class RejectedRecipient {
   const RejectedRecipient({
@@ -78,6 +96,7 @@ class SendService {
     required MailDomain domain,
     String? password,
     List<MessageAttachment> attachments = const [],
+    SendProgress? onProgress,
   }) async {
     final transcript = SmtpTranscript();
     final built = await composer.build(message, attachments: attachments);
@@ -90,6 +109,7 @@ class SendService {
           kind: SmtpFailureKind.permanent,
           stage: SmtpStage.recipient,
           summary: 'This message has no recipients.',
+          problem: SendProblem.noRecipients,
         ),
       );
     }
@@ -111,17 +131,27 @@ class SendService {
           summary: 'This address contains characters that are not allowed: '
               '${unsafe.first.trim()}',
           rejectedAddress: unsafe.first,
+          problem: SendProblem.unsafeAddress,
         ),
       );
     }
 
     SmtpSession? session;
     try {
+      onProgress?.call(SendStep.connecting);
       session = await SmtpSession.open(
         SmtpConfig.fromDomain(domain),
         password: password,
         transcript: transcript,
+        onStep: (step) {
+          // Once the server has greeted us and the connection is secured,
+          // what is left of the handshake is the login.
+          if (step.stage == SmtpStage.ehlo || step.stage == SmtpStage.startTls) {
+            onProgress?.call(SendStep.identifying);
+          }
+        },
       );
+      onProgress?.call(SendStep.sending);
 
       final transport = session.transport;
 
@@ -192,6 +222,7 @@ class SendService {
       //    could deliver it twice, so the user decides instead.
       final SmtpReply result;
       try {
+        onProgress?.call(SendStep.awaitingReply);
         result = await transport.sendMessageData(built.mime);
       } on SmtpTransportException catch (error) {
         throw SmtpFailure(
@@ -202,6 +233,7 @@ class SendService {
               '(${error.message}). The server may have received it: check '
               'with a recipient before sending it again.',
           transcript: transcript.render(),
+          problem: SendProblem.maybeDelivered,
         );
       }
       if (!result.isPositive) {

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../../data/models/message_attachment.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Renders an inline image in the editor.
 ///
@@ -117,7 +118,7 @@ class _MissingImage extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Inline image · $reference',
+              AppLocalizations.of(context).inlineImage(reference),
               style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
               overflow: TextOverflow.ellipsis,
             ),

@@ -50,6 +50,7 @@ class SendCoordinator {
   Future<({SendOutcome outcome, OutgoingMessage message})> send(
     OutgoingMessage message, {
     bool reschedule = true,
+    SendProgress? onProgress,
   }) async {
     final domain = await domains.getById(message.domainId ?? -1);
 
@@ -63,7 +64,16 @@ class SendCoordinator {
       );
       final id = await messages.save(failed);
       return (
-        outcome: const SendOutcome(success: false, transcript: ''),
+        outcome: SendOutcome(
+          success: false,
+          transcript: '',
+          failure: SmtpFailure(
+            kind: SmtpFailureKind.permanent,
+            stage: SmtpStage.connect,
+            summary: 'The domain of this message no longer exists.',
+            problem: SendProblem.domainMissing,
+          ),
+        ),
         message: failed.copyWith(id: id),
       );
     }
@@ -93,6 +103,7 @@ class SendCoordinator {
       domain: domain,
       password: password,
       attachments: await attachments.forMessage(id),
+      onProgress: onProgress,
     );
 
     final settled = OutboxTransition.apply(
@@ -122,5 +133,6 @@ class SendCoordinator {
     kind: SmtpFailureKind.unknown,
     stage: SmtpStage.connect,
     summary: 'This message is already being sent, or has changed meanwhile.',
+    problem: SendProblem.alreadySending,
   );
 }

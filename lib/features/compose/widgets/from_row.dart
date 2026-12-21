@@ -13,6 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/validation/rfc5322.dart';
 import '../../../data/models/mail_domain.dart';
+import '../../../kit/kit_colors.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/labels.dart';
 import '../../../providers.dart';
 
 /// The sender identity editor: domain, saved-identity quick-pick, and the two
@@ -53,16 +56,17 @@ class FromRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final domain = selectedDomain;
     final validation = validateLocalPart(localPart);
+    final l = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('From', style: theme.textTheme.labelLarge),
+        Text(l.from, style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
 
         DropdownButtonFormField<int>(
           initialValue: domain?.id,
-          decoration: const InputDecoration(labelText: 'Domain'),
+          decoration: InputDecoration(labelText: l.domainField),
           items: [
             for (final d in domains)
               DropdownMenuItem(
@@ -122,12 +126,12 @@ class FromRow extends ConsumerWidget {
             final address = TextField(
               controller: localPartController,
               decoration: InputDecoration(
-                labelText: 'Address',
+                labelText: l.address,
                 suffixText: suffixBelow || domain == null ? null : suffix,
                 helperText: suffixBelow ? suffix : null,
                 helperMaxLines: 2,
                 // The hint is advisory — typing is never blocked.
-                errorText: localPart.isEmpty ? null : validation.hint,
+                errorText: localPart.isEmpty ? null : l.localPartHint(validation),
                 errorMaxLines: 2,
               ),
               autocorrect: false,
@@ -138,7 +142,7 @@ class FromRow extends ConsumerWidget {
 
             final displayName = TextField(
               controller: displayNameController,
-              decoration: const InputDecoration(labelText: 'Display name'),
+              decoration: InputDecoration(labelText: l.displayName),
               onChanged: onDisplayNameChanged,
             );
 
@@ -167,7 +171,7 @@ class FromRow extends ConsumerWidget {
         const SizedBox(height: 10),
         _Preview(
           text: domain == null
-              ? 'Choose a domain'
+              ? l.chooseDomain
               : formatMailbox(
                   displayName: displayName,
                   localPart: localPart,
@@ -231,7 +235,7 @@ class _Preview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Recipients will see',
+            AppLocalizations.of(context).recipientsWillSee,
             style: Theme.of(context).textTheme.labelSmall,
           ),
           const SizedBox(height: 2),
@@ -258,4 +262,79 @@ double _textWidth(String text, TextStyle? style, double maxWidth) {
     maxLines: 1,
   )..layout(maxWidth: maxWidth);
   return painter.width;
+}
+
+/// The "From" row of the composer's card: who the mail will come from, in
+/// one line. Tapping it opens the full editor.
+class FromSummary extends StatelessWidget {
+  const FromSummary({
+    required this.domain,
+    required this.localPart,
+    required this.displayName,
+    required this.onTap,
+    super.key,
+  });
+
+  final MailDomain? domain;
+  final String localPart;
+  final String displayName;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final kit = KitColors.of(context);
+    final theme = Theme.of(context);
+    final domain = this.domain;
+    final ready = domain != null && localPart.trim().isNotEmpty;
+    final address = ready ? '${localPart.trim()}@${domain.domain}' : '';
+    final name = displayName.trim();
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 56,
+              child: Text(
+                l.from,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: kit.textMuted,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text.rich(
+                !ready
+                    ? TextSpan(
+                        text: domain == null
+                            ? l.chooseDomain
+                            : l.chooseSenderAddress,
+                        style: TextStyle(color: kit.accent),
+                      )
+                    : name.isEmpty
+                    ? TextSpan(text: address)
+                    : TextSpan(
+                        children: [
+                          TextSpan(text: '$name '),
+                          TextSpan(
+                            text: '<$address>',
+                            style: TextStyle(color: kit.textSecondary),
+                          ),
+                        ],
+                      ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(color: kit.text),
+              ),
+            ),
+            Icon(Icons.chevron_right, color: kit.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
 }

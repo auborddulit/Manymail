@@ -13,205 +13,227 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/licensing.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/models/mail_domain.dart';
-import '../../data/models/message_attachment.dart';
+import '../../kit/kit_colors.dart';
+import '../../kit/kit_widgets.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import '../../routing/app_router.dart';
 import 'export_import/config_crypto.dart';
 import 'export_import/config_export.dart';
 
-/// Preferences, backup and the about page.
+/// The settings, in the kit's order: the app's own, then appearance,
+/// language, my data, and the app.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final settingsAsync = ref.watch(settingsProvider);
     final domains = ref.watch(domainsProvider).value ?? const <MailDomain>[];
+    final repository = ref.read(settingsRepositoryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: KitSecondaryHeader(title: l.settings),
       body: settingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('$error')),
+        error: (error, _) => Center(child: Text(l.problemDamaged)),
         data: (settings) => ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
-            const _Header('Composing'),
-
-            ListTile(
-              title: const Text('Default domain'),
-              subtitle: Text(
-                _defaultDomainLabel(settings, domains),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _chooseDefaultDomain(context, ref, domains),
+            KitSectionTitle(l.sectionSending),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.sendingDomains,
+                  subtitle: l.sendingDomainsHelp,
+                  value: domains.isEmpty ? null : '${domains.length}',
+                  chevron: true,
+                  onTap: () => context.push(Routes.domains),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.defaultDomain,
+                  value: _defaultDomainLabel(l, domains),
+                  chevron: domains.isNotEmpty,
+                  onTap: () => _chooseDefaultDomain(context, ref, domains),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.signature,
+                  subtitle: settings.defaultSignature?.isNotEmpty ?? false
+                      ? settings.defaultSignature!.split('\n').first
+                      : l.signatureHelp,
+                  chevron: true,
+                  onTap: () => _editSignature(context, ref, settings),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.startRich,
+                  subtitle: settings.composeHtmlByDefault
+                      ? null
+                      : l.startRichHelp,
+                  switchValue: settings.composeHtmlByDefault,
+                  onSwitch: (value) => repository.update(
+                    (s) => s.copyWith(composeHtmlByDefault: value),
+                  ),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.suggestContactsSetting,
+                  subtitle: l.suggestContactsSettingHelp,
+                  switchValue:
+                      settings.contactSuggestions == ContactSuggestions.on,
+                  onSwitch: (value) async {
+                    if (!value) {
+                      await repository.update(
+                        (s) => s.copyWith(
+                          contactSuggestions: ContactSuggestions.off,
+                        ),
+                      );
+                      return;
+                    }
+                    final messenger = ScaffoldMessenger.of(context);
+                    final allowed = await turnOnContactSuggestions(
+                      ref.read(phoneContactsProvider),
+                      repository,
+                    );
+                    if (!allowed) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l.contactsDenied)),
+                      );
+                    }
+                  },
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.warnAbove,
+                  value: l.megabytes(settings.attachmentWarnBytes ~/ _mb),
+                  chevron: true,
+                  onTap: () => _chooseThreshold(context, ref),
+                ),
+              ],
             ),
 
-            SwitchListTile(
-              title: const Text('Start new messages in rich text'),
-              subtitle: const Text(
-                'Off writes plain text only, with no HTML part',
-              ),
-              value: settings.composeHtmlByDefault,
-              onChanged: (value) => ref
-                  .read(settingsRepositoryProvider)
-                  .update((s) => s.copyWith(composeHtmlByDefault: value)),
+            KitSectionTitle(l.sectionHistory),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.keepSent,
+                  value: _retentionLabel(l, settings.sentLogRetentionDays),
+                  chevron: true,
+                  onTap: () => _chooseRetention(context, ref),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.keepAttachments,
+                  subtitle: l.keepAttachmentsHelp,
+                  switchValue: settings.keepSentAttachments,
+                  onSwitch: (value) => repository.update(
+                    (s) => s.copyWith(keepSentAttachments: value),
+                  ),
+                ),
+              ],
             ),
 
-            ListTile(
-              title: const Text('Signature'),
-              subtitle: Text(
-                settings.defaultSignature?.isNotEmpty ?? false
-                    ? settings.defaultSignature!.split('\n').first
-                    : 'None',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _editSignature(context, ref, settings),
+            KitSectionTitle(l.sectionSecurity),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.lockApp,
+                  subtitle: l.lockAppHelp,
+                  switchValue: settings.biometricLockEnabled,
+                  onSwitch: (value) => repository.update(
+                    (s) => s.copyWith(biometricLockEnabled: value),
+                  ),
+                ),
+              ],
             ),
 
-            const Divider(),
-            const _Header('Attachments and history'),
+            KitSectionTitle(l.sectionAppearance),
+            _Appearance(settings: settings),
 
-            ListTile(
-              title: const Text('Warn above'),
-              subtitle: Text(
-                '${formatBytes(settings.attachmentWarnBytes)} of attachments',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _chooseThreshold(context, ref, settings),
-            ),
-
-            SwitchListTile(
-              title: const Text('Keep attachment files after sending'),
-              subtitle: const Text(
-                'Off keeps only names, sizes and types in the sent log',
-              ),
-              value: settings.keepSentAttachments,
-              onChanged: (value) => ref
-                  .read(settingsRepositoryProvider)
-                  .update((s) => s.copyWith(keepSentAttachments: value)),
+            KitSectionTitle(l.sectionLanguage),
+            KitCard(
+              padding: const EdgeInsets.all(12),
+              children: [
+                KitSegmented<AppLanguage>(
+                  options: [
+                    (AppLanguage.system, l.languageSystem),
+                    (AppLanguage.french, l.languageFrench),
+                    (AppLanguage.english, l.languageEnglish),
+                  ],
+                  selected: settings.language,
+                  onChanged: (value) =>
+                      repository.update((s) => s.copyWith(language: value)),
+                ),
+              ],
             ),
 
-            ListTile(
-              title: const Text('Keep sent history'),
-              subtitle: Text(
-                settings.keepSentForever
-                    ? 'Forever'
-                    : 'For ${settings.sentLogRetentionDays} days',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _chooseRetention(context, ref, settings),
+            KitSectionTitle(l.sectionMyData),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.backup,
+                  subtitle: l.backupHelp,
+                  chevron: true,
+                  onTap: () => _exportEncrypted(context, ref),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.backupPlain,
+                  subtitle: l.backupPlainHelp,
+                  chevron: true,
+                  onTap: () => _exportPlain(context, ref),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.restore,
+                  subtitle: l.restoreHelp,
+                  chevron: true,
+                  onTap: () => _import(context, ref),
+                ),
+              ],
             ),
 
-            const Divider(),
-            const _Header('Security'),
-
-            SwitchListTile(
-              title: const Text('Lock the app'),
-              subtitle: const Text(
-                'Ask for biometrics or your device PIN when opening MailGyver',
-              ),
-              value: settings.biometricLockEnabled,
-              onChanged: (value) => ref
-                  .read(settingsRepositoryProvider)
-                  .update((s) => s.copyWith(biometricLockEnabled: value)),
+            KitSectionTitle(l.sectionTheApp),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.about,
+                  chevron: true,
+                  onTap: () => context.push(Routes.about),
+                ),
+              ],
             ),
 
-            const Divider(),
-            const _Header('Backup'),
-
-            ListTile(
-              leading: const Icon(Icons.lock_outline),
-              title: const Text('Export, encrypted'),
-              subtitle: const Text(
-                'Domains, identities and SMTP passwords, sealed with a '
-                'passphrase you choose',
-              ),
-              onTap: () => _exportEncrypted(context, ref),
-            ),
-            ListTile(
-              leading: const Icon(Icons.lock_open),
-              title: const Text('Export, unencrypted'),
-              subtitle: const Text(
-                'Readable file with passwords left out entirely',
-              ),
-              onTap: () => _exportPlain(context, ref),
-            ),
-            ListTile(
-              leading: const Icon(Icons.download_outlined),
-              title: const Text('Import configuration'),
-              onTap: () => _import(context, ref),
-            ),
-
-            const Divider(),
-            const _Header('About'),
-            const ListTile(
-              title: Text(Licensing.appName),
-              subtitle: Text(
-                '${Licensing.tagline} · version ${Licensing.version}',
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.balance_outlined),
-              title: const Text('Licence'),
-              subtitle: const Text(
-                '${Licensing.licenseName}\n${Licensing.copyright}\n\n'
-                'MailGyver comes with ABSOLUTELY NO WARRANTY. It is free '
-                'software, and you are welcome to redistribute it under '
-                'the terms of the GPL.',
-              ),
-              isThreeLine: true,
-              onTap: () => _showLicences(context),
-            ),
-            ListTile(
-              leading: const Icon(Icons.code),
-              title: const Text('Open source licences'),
-              subtitle: const Text(
-                'The full GPL text, and the licence of every bundled package',
-              ),
-              onTap: () => _showLicences(context),
-            ),
-            const ListTile(
-              leading: Icon(Icons.folder_open_outlined),
-              title: Text('Source code'),
-              subtitle: Text(
-                '${Licensing.sourceUrl}\n\n'
-                'The GPL entitles you to the complete source of the version '
-                'you are running. Build it yourself and compare.',
-              ),
-              isThreeLine: true,
-            ),
-            const ListTile(
-              title: Text('Privacy'),
-              subtitle: Text(
-                'No analytics, no telemetry, no crash reporting. The app '
-                'connects to the SMTP servers you configure and nothing else. '
-                'Everything it knows is stored on this device.',
-              ),
-            ),
-            const ListTile(
-              title: Text('Passwords'),
-              subtitle: Text(
-                'SMTP passwords are kept in the Android Keystore, never in the '
-                'app database, and are redacted from every protocol transcript.',
-              ),
-            ),
+            KitVersionFooter(l.versionFooter(Licensing.version)),
           ],
         ),
       ),
     );
   }
 
-  String _defaultDomainLabel(AppSettings settings, List<MailDomain> domains) {
-    if (domains.isEmpty) return 'No domains configured';
+  static const int _mb = 1024 * 1024;
+
+  String _defaultDomainLabel(AppLocalizations l, List<MailDomain> domains) {
+    if (domains.isEmpty) return l.defaultDomainNone;
     final marked = domains.where((d) => d.isDefault).firstOrNull;
     return marked == null
-        ? '${domains.first.label} (first configured)'
-        : '${marked.label} · @${marked.domain}';
+        ? l.defaultDomainFirst(domains.first.domain)
+        : marked.domain;
   }
+
+  String _retentionLabel(AppLocalizations l, int days) => switch (days) {
+    <= 0 => l.keepForever,
+    365 => l.keepOneYear,
+    _ => l.keepDays(days),
+  };
 
   Future<void> _chooseDefaultDomain(
     BuildContext context,
@@ -222,7 +244,7 @@ class SettingsScreen extends ConsumerWidget {
     final chosen = await showDialog<MailDomain>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Default domain'),
+        title: Text(AppLocalizations.of(context).defaultDomain),
         children: [
           for (final domain in domains)
             SimpleDialogOption(
@@ -241,30 +263,31 @@ class SettingsScreen extends ConsumerWidget {
     WidgetRef ref,
     AppSettings settings,
   ) async {
+    final l = AppLocalizations.of(context);
     final controller = TextEditingController(
       text: settings.defaultSignature ?? '',
     );
     final saved = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Signature'),
+        title: Text(l.signature),
         content: TextField(
           controller: controller,
           maxLines: 6,
-          decoration: const InputDecoration(
-            hintText: '—\nAlex',
-            helperText: 'Added to new messages, and editable there',
+          decoration: InputDecoration(
+            hintText: '—\nCamille',
+            helperText: l.signatureDialogHelp,
             helperMaxLines: 2,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Save'),
+            child: Text(l.save),
           ),
         ],
       ),
@@ -276,47 +299,40 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _chooseThreshold(
-    BuildContext context,
-    WidgetRef ref,
-    AppSettings settings,
-  ) async {
+  Future<void> _chooseThreshold(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
     const options = [5, 10, 20, 25, 50];
     final chosen = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Warn above'),
+        title: Text(l.warnAbove),
         children: [
           for (final mb in options)
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop(mb),
-              child: Text('$mb MB'),
+              child: Text(l.megabytes(mb)),
             ),
         ],
       ),
     );
     if (chosen == null) return;
     await ref.read(settingsRepositoryProvider).update(
-      (s) => s.copyWith(attachmentWarnBytes: chosen * 1024 * 1024),
+      (s) => s.copyWith(attachmentWarnBytes: chosen * _mb),
     );
   }
 
-  Future<void> _chooseRetention(
-    BuildContext context,
-    WidgetRef ref,
-    AppSettings settings,
-  ) async {
-    const options = {0: 'Keep forever', 30: '30 days', 90: '90 days',
-      365: 'One year'};
+  Future<void> _chooseRetention(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    const options = [0, 30, 90, 365];
     final chosen = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Keep sent history'),
+        title: Text(l.keepSent),
         children: [
-          for (final entry in options.entries)
+          for (final days in options)
             SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(entry.key),
-              child: Text(entry.value),
+              onPressed: () => Navigator.of(context).pop(days),
+              child: Text(_retentionLabel(l, days)),
             ),
         ],
       ),
@@ -330,63 +346,61 @@ class SettingsScreen extends ConsumerWidget {
     final pruned = await ref
         .read(messageRepositoryProvider)
         .pruneSentOlderThan(chosen);
-    if (context.mounted && pruned > 0) {
-      _snack(context, 'Removed $pruned older sent message'
-          '${pruned == 1 ? '' : 's'}');
-    }
+    if (context.mounted && pruned > 0) _banner(context, l.prunedBanner(pruned));
   }
 
   // ------------------------------------------------------------ export
 
   Future<void> _exportEncrypted(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
     final passphrase = await _askForPassphrase(
       context,
-      title: 'Choose a passphrase',
-      message:
-          'The export is encrypted with this passphrase. There is no way to '
-          'recover the file without it.',
+      title: l.passphraseChooseTitle,
+      message: l.passphraseChooseMessage,
       confirm: true,
     );
     if (passphrase == null || !context.mounted) return;
 
-    _snack(context, 'Encrypting…');
+    _banner(context, l.encrypting);
     try {
       final contents = await ConfigExport(
         domains: ref.read(domainRepositoryProvider),
         settings: ref.read(settingsRepositoryProvider),
       ).encryptedFile(passphrase);
 
-      final uri = await _save(contents, 'mailgyver-config', '.mmconfig.json');
+      if (!context.mounted) return;
+      final uri = await _save(
+        context,
+        contents,
+        'mailgyver-config',
+        '.mmconfig.json',
+      );
       if (!context.mounted) return;
       if (uri == null) {
-        _snack(context, 'Export cancelled. Nothing was written.');
+        _banner(context, l.backupCancelled);
         return;
       }
       _showWrittenTo(context, uri, encrypted: true);
-    } catch (error) {
-      if (context.mounted) _snack(context, 'Export failed: $error');
+    } catch (_) {
+      if (context.mounted) _banner(context, l.backupFailed);
     }
   }
 
   Future<void> _exportPlain(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Export without encryption?'),
-        content: const Text(
-          'The file will be readable by anything that can reach it, so SMTP '
-          'passwords are left out of it entirely. After importing you will '
-          'need to enter each password again.\n\n'
-          'The file says so too, in case you find it later.',
-        ),
+        title: Text(l.plainConfirmTitle),
+        content: Text(l.plainConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Export without passwords'),
+            child: Text(l.plainConfirmButton),
           ),
         ],
       ),
@@ -399,15 +413,21 @@ class SettingsScreen extends ConsumerWidget {
         settings: ref.read(settingsRepositoryProvider),
       ).plainFile();
 
-      final uri = await _save(contents, 'mailgyver-config-plain', '.json');
+      if (!context.mounted) return;
+      final uri = await _save(
+        context,
+        contents,
+        'mailgyver-config-plain',
+        '.json',
+      );
       if (!context.mounted) return;
       if (uri == null) {
-        _snack(context, 'Export cancelled. Nothing was written.');
+        _banner(context, l.backupCancelled);
         return;
       }
       _showWrittenTo(context, uri, encrypted: false);
-    } catch (error) {
-      if (context.mounted) _snack(context, 'Export failed: $error');
+    } catch (_) {
+      if (context.mounted) _banner(context, l.backupFailed);
     }
   }
 
@@ -432,7 +452,12 @@ class SettingsScreen extends ConsumerWidget {
   /// file landed.
   ///
   /// Returns the saved file's URI, or null if the user backed out.
-  Future<Uri?> _save(String contents, String baseName, String extension) {
+  Future<Uri?> _save(
+    BuildContext context,
+    String contents,
+    String baseName,
+    String extension,
+  ) {
     final now = DateTime.now();
     String two(int value) => value.toString().padLeft(2, '0');
     final stamp = '${now.year}${two(now.month)}${two(now.day)}'
@@ -442,7 +467,7 @@ class SettingsScreen extends ConsumerWidget {
       fileName: '$baseName-$stamp$extension',
       bytes: Uint8List.fromList(utf8.encode(contents)),
       mimeType: 'application/json',
-      dialogTitle: 'Save MailGyver configuration',
+      dialogTitle: AppLocalizations.of(context).saveSheetTitle,
       initialDirectory: _downloadsUri,
     );
   }
@@ -450,9 +475,9 @@ class SettingsScreen extends ConsumerWidget {
   /// Turns what the save sheet hands back into something a person can act on.
   ///
   /// Android returns only the document URI's *path*, not a full `content://`
-  /// URI — `/document/primary:Download/manymail-config-….json`. Everything
+  /// URI — `/document/primary:Download/mailgyver-config-….json`. Everything
   /// after the storage volume's colon is the path the user can navigate to,
-  /// so that is what gets shown: `Download/manymail-config-….json`.
+  /// so that is what gets shown: `Download/mailgyver-config-….json`.
   String _readableLocation(Uri uri) {
     if (uri.scheme == 'file') return uri.toFilePath();
 
@@ -470,18 +495,19 @@ class SettingsScreen extends ConsumerWidget {
     Uri uri, {
     required bool encrypted,
   }) {
+    final l = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(encrypted ? 'Encrypted export saved' : 'Export saved'),
+        title: Text(l.savedTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!encrypted)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text('Passwords were not included.'),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(l.savedPlainNote),
               ),
             SelectableText(
               _readableLocation(uri),
@@ -492,7 +518,7 @@ class SettingsScreen extends ConsumerWidget {
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
+            child: Text(l.close),
           ),
         ],
       ),
@@ -501,12 +527,27 @@ class SettingsScreen extends ConsumerWidget {
 
   // ------------------------------------------------------------ import
 
+  String _problem(AppLocalizations l, ConfigCryptoException error) =>
+      switch (error.problem) {
+        ConfigProblem.notMailGyver => l.problemNotMailGyver,
+        ConfigProblem.wrongPassphrase => l.problemWrongPassphrase,
+        ConfigProblem.needsPassphrase ||
+        ConfigProblem.damaged => l.problemDamaged,
+      };
+
   Future<void> _import(BuildContext context, WidgetRef ref) async {
-    final picked = await FilePicker.pickFile(dialogTitle: 'Import');
+    final l = AppLocalizations.of(context);
+    final picked = await FilePicker.pickFile(dialogTitle: l.restore);
     final path = picked?.path;
     if (path == null || !context.mounted) return;
 
-    final contents = await File(path).readAsString();
+    final String contents;
+    try {
+      contents = await File(path).readAsString();
+    } on Exception {
+      if (context.mounted) _banner(context, l.problemNotMailGyver);
+      return;
+    }
     final importer = ConfigImport(
       domains: ref.read(domainRepositoryProvider),
       settings: ref.read(settingsRepositoryProvider),
@@ -517,15 +558,15 @@ class SettingsScreen extends ConsumerWidget {
       preview = await importer.preview(fileContents: contents);
     } on ConfigCryptoException catch (error) {
       // An encrypted file needs its passphrase before it can be read at all.
-      if (!error.message.contains('encrypted')) {
-        if (context.mounted) _snack(context, error.message);
+      if (error.problem != ConfigProblem.needsPassphrase) {
+        if (context.mounted) _banner(context, _problem(l, error));
         return;
       }
       if (!context.mounted) return;
       final passphrase = await _askForPassphrase(
         context,
-        title: 'Passphrase',
-        message: 'This file is encrypted.',
+        title: l.passphrase,
+        message: l.passphraseAskMessage,
         confirm: false,
       );
       if (passphrase == null || !context.mounted) return;
@@ -535,7 +576,7 @@ class SettingsScreen extends ConsumerWidget {
           passphrase: passphrase,
         );
       } on ConfigCryptoException catch (error) {
-        if (context.mounted) _snack(context, error.message);
+        if (context.mounted) _banner(context, _problem(l, error));
         return;
       }
     }
@@ -544,25 +585,27 @@ class SettingsScreen extends ConsumerWidget {
     final mode = await showDialog<ImportMode>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Import ${preview.domains.length} domain'
-            '${preview.domains.length == 1 ? '' : 's'}?'),
+        title: Text(l.restoreTitle(preview.domains.length)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!preview.hasPasswords)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'This file has no passwords in it. You will need to enter '
-                  'each one after importing.',
-                ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(l.restoreNoPasswords),
               ),
             for (final mode in ImportMode.values)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(mode.label),
-                subtitle: Text(mode.description),
+                title: Text(switch (mode) {
+                  ImportMode.merge => l.restoreMerge,
+                  ImportMode.replace => l.restoreReplace,
+                }),
+                subtitle: Text(switch (mode) {
+                  ImportMode.merge => l.restoreMergeHelp,
+                  ImportMode.replace => l.restoreReplaceHelp,
+                }),
                 onTap: () => Navigator.of(context).pop(mode),
               ),
           ],
@@ -570,16 +613,18 @@ class SettingsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
         ],
       ),
     );
     if (mode == null) return;
 
-    final count = await importer.apply(preview, mode);
-    if (context.mounted) {
-      _snack(context, 'Imported $count domain${count == 1 ? '' : 's'}');
+    try {
+      final count = await importer.apply(preview, mode);
+      if (context.mounted) _banner(context, l.restoredBanner(count));
+    } on Exception {
+      if (context.mounted) _banner(context, l.problemDamaged);
     }
   }
 
@@ -590,6 +635,7 @@ class SettingsScreen extends ConsumerWidget {
     required String message,
     required bool confirm,
   }) async {
+    final l = AppLocalizations.of(context);
     final first = TextEditingController();
     final second = TextEditingController();
     // Declared outside the builder: a value set inside it would be reset on
@@ -611,16 +657,14 @@ class SettingsScreen extends ConsumerWidget {
                   controller: first,
                   obscureText: true,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Passphrase'),
+                  decoration: InputDecoration(labelText: l.passphrase),
                 ),
                 if (confirm) ...[
                   const SizedBox(height: 8),
                   TextField(
                     controller: second,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Repeat passphrase',
-                    ),
+                    decoration: InputDecoration(labelText: l.passphraseRepeat),
                   ),
                 ],
                 if (error != null)
@@ -638,21 +682,21 @@ class SettingsScreen extends ConsumerWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: Text(l.cancel),
               ),
               FilledButton(
                 onPressed: () {
                   if (first.text.isEmpty) {
-                    setState(() => error = 'Enter a passphrase.');
+                    setState(() => error = l.passphraseEmpty);
                     return;
                   }
                   if (confirm && first.text != second.text) {
-                    setState(() => error = 'The two do not match.');
+                    setState(() => error = l.passphraseMismatch);
                     return;
                   }
                   Navigator.of(context).pop(first.text);
                 },
-                child: const Text('Continue'),
+                child: Text(l.continueLabel),
               ),
             ],
           );
@@ -664,40 +708,75 @@ class SettingsScreen extends ConsumerWidget {
     return result;
   }
 
-  void _snack(BuildContext context, String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(text)),
-      );
+  /// The banner at the bottom of the screen: the kit's way to say what just
+  /// happened.
+  void _banner(BuildContext context, String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
 }
 
-class _Header extends StatelessWidget {
-  const _Header(this.title);
+/// Theme, then accent colour, both applied at once.
+class _Appearance extends ConsumerWidget {
+  const _Appearance({required this.settings});
 
-  final String title;
+  final AppSettings settings;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(
-      title,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-      ),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = KitColors.of(context);
+    final repository = ref.read(settingsRepositoryProvider);
+    final titleStyle = Theme.of(
+      context,
+    ).textTheme.titleMedium?.copyWith(color: c.text);
+    final accentHelp = settings.accent != Accent.system
+        ? accentName(l, settings.accent)
+        : PhoneColour.of(context)
+        ? l.accentHelpSystem
+        : l.accentHelpNoSystem;
+
+    return KitCard(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(l.theme, style: titleStyle),
+        const SizedBox(height: 10),
+        KitSegmented<ThemeChoice>(
+          options: [
+            (ThemeChoice.system, l.themeSystem),
+            (ThemeChoice.light, l.themeLight),
+            (ThemeChoice.dark, l.themeDark),
+          ],
+          selected: settings.theme,
+          onChanged: (value) =>
+              repository.update((s) => s.copyWith(theme: value)),
+        ),
+        const SizedBox(height: 8),
+        KitHelp(l.themeHelp),
+        const SizedBox(height: 20),
+        Text(l.accent, style: titleStyle),
+        const SizedBox(height: 8),
+        KitAccentChoice(
+          selected: settings.accent,
+          names: (a) => accentName(l, a),
+          onChanged: (value) =>
+              repository.update((s) => s.copyWith(accent: value)),
+        ),
+        const SizedBox(height: 8),
+        KitHelp(accentHelp),
+      ],
+    );
+  }
 }
 
-/// Flutter's built-in licences page, seeded with MailGyver's own identity so
-/// the GPL notice appears above the bundled packages' licences.
-void _showLicences(BuildContext context) {
-  showLicensePage(
-    context: context,
-    applicationName: Licensing.appName,
-    applicationVersion: 'Version ${Licensing.version}',
-    applicationLegalese: Licensing.legalese,
-    applicationIcon: const Padding(
-      padding: EdgeInsets.symmetric(vertical: 12),
-      child: Icon(Icons.mail_outline, size: 48),
-    ),
-  );
-}
+/// An accent's name in the app's language.
+String accentName(AppLocalizations l, Accent accent) => switch (accent) {
+  Accent.system => l.accentSystem,
+  Accent.teal => l.accentTeal,
+  Accent.blue => l.accentBlue,
+  Accent.plum => l.accentPlum,
+  Accent.copper => l.accentCopper,
+  Accent.ochre => l.accentOchre,
+  Accent.green => l.accentGreen,
+};

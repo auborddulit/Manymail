@@ -1,5 +1,33 @@
 # Journal des changements · Changelog
 
+## 0.3 — en cours · in progress
+
+### Français
+
+Un nouveau look, aux couleurs des autres applis d'auborddulit.
+
+- En-tête MailGyver avec la roue dentée des réglages, et quatre onglets en bas : Écrire, Brouillons, À envoyer, Envoyés.
+- Réglages rangés : Envoi, Historique, Sécurité, Apparence, Langue, Mes données, L'appli. Les domaines d'envoi s'y trouvent.
+- Choix du thème (Système, Clair, Sombre), de la couleur d'accent (celle du téléphone ou une des six), et de la langue (français ou anglais).
+- Nouvel écran « À propos », avec ce que l'appli envoie sur Internet et ce « Quoi de neuf ».
+- Plus d'écran rouge qui clignote quand tu ouvres un fichier avec « Ouvrir avec ».
+- **Envoi pas à pas** : on voit chaque étape (connexion, identification, envoi, réponse du serveur), puis une issue claire : « Lettre envoyée », « Pas encore partie » (elle attend dans « À envoyer » et partira toute seule), ou le refus du serveur avec sa réponse et ce que tu peux faire.
+- **Écran Écrire rangé** : De, À et Objet dans une même carte. « De » montre l'expéditeur en une ligne ; le toucher ouvre le choix du domaine, de l'adresse et du nom. Le texte et les pièces jointes ont chacun leur carte.
+- **Suggestions d'adresses** dans « À » : celles déjà utilisées d'abord, puis tes contacts si tu le permets. Le bouton 👤 choisit un contact sans aucune autorisation.
+
+### English
+
+A new look, matching auborddulit's other apps.
+
+- MailGyver header with the settings cog, and four tabs at the bottom: Write, Drafts, To send, Sent.
+- Tidier settings: Sending, History, Security, Appearance, Language, My data, The app. Sending domains are there now.
+- Choose the theme (System, Light, Dark), the accent colour (the phone's or one of six), and the language (French or English).
+- New About screen, with what the app sends over the Internet and this "What's new".
+- No more red screen flashing when you open a file with "Open with".
+- **Step-by-step sending**: each step is shown (connection, identification, sending, server's answer), then a clear ending: "Mail sent", "Not gone yet" (it waits in "To send" and will leave on its own), or the server's refusal with its answer and what you can do.
+- **Tidier Write screen**: From, To and Subject in one card. "From" shows the sender on one line; tapping it opens the domain, address and name. The text and the attachments each have their own card.
+- **Address suggestions** in "To": the ones already used first, then your contacts if you allow it. The 👤 button picks a contact with no permission at all.
+
 ## 0.2 — décembre 2026
 
 ### Français

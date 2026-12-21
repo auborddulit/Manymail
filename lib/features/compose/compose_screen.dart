@@ -16,18 +16,24 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/address_suggestions.dart';
 import '../../core/html_import.dart';
 import '../../core/rich_text/body_converter.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/models/mail_domain.dart';
 import '../../data/models/message_attachment.dart';
 import '../../data/models/outgoing_message.dart';
+import '../../data/phone_contacts.dart';
 import '../../data/repositories/message_repository.dart';
 import '../../data/share_intake.dart';
+import '../../kit/kit_colors.dart';
+import '../../kit/kit_widgets.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 import 'html_preview_screen.dart';
 import 'widgets/attachment_list.dart';
+import 'widgets/contacts_prompt.dart';
 import 'widgets/custom_headers_editor.dart';
 import 'widgets/from_row.dart';
 import 'widgets/html_body_card.dart';
@@ -52,6 +58,8 @@ class ComposeScreen extends ConsumerStatefulWidget {
 
 class _ComposeScreenState extends ConsumerState<ComposeScreen>
     with WidgetsBindingObserver {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   final _localPart = TextEditingController();
   final _displayName = TextEditingController();
   final _subject = TextEditingController();
@@ -158,11 +166,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     await _shares.markHandled();
     if (mounted) {
       if (others.isNotEmpty) {
-        _snack(
-          'Added ${others.length} shared file${others.length == 1 ? '' : 's'}',
-        );
+        _snack(_l.sharedFilesAdded(others.length));
       } else if (htmlFile == null) {
-        _snack('Shared text added');
+        _snack(_l.sharedTextAdded);
       }
     }
     _scheduleAutosave();
@@ -227,10 +233,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
     final reopened = await _messages.reopenAsDraft(message);
     if (reopened != null) {
-      if (mounted) _snack('Moved back to drafts while you edit it');
+      if (mounted) _snack(_l.movedBackToDrafts);
       return reopened;
     }
-    if (mounted) _snack('This message is being sent; changes will not be kept');
+    if (mounted) _snack(_l.beingSentNoChanges);
     return (await _messages.getById(message.id!)) ?? message;
   }
 
@@ -457,19 +463,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Switch to plain text?'),
-            content: const Text(
-              'Formatting, links and inline images will be dropped. The text '
-              'itself is kept.',
-            ),
+            title: Text(_l.toPlainTitle),
+            content: Text(_l.toPlainBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
+                child: Text(_l.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Switch'),
+                child: Text(_l.switchLabel),
               ),
             ],
           ),
@@ -496,19 +499,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           final confirmed = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Switch back to rich text?'),
-              content: const Text(
-                'Your edits are kept, but the earlier formatting, links and '
-                'inline images cannot be restored.',
-              ),
+              title: Text(_l.toRichTitle),
+              content: Text(_l.toRichBody),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(_l.cancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Switch'),
+                  child: Text(_l.switchLabel),
                 ),
               ],
             ),
@@ -527,7 +527,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Lets the user pick an HTML file to send as the email.
   Future<void> _pickHtmlFile() async {
     final picked = await FilePicker.pickFile(
-      dialogTitle: 'Use an HTML file',
+      dialogTitle: _l.useHtmlFile,
       type: FileType.custom,
       allowedExtensions: const ['html', 'htm'],
     );
@@ -544,11 +544,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final ImportedHtml imported;
     try {
       imported = ImportedHtml.parse(await file.readAsString());
-    } on FormatException catch (error) {
-      if (mounted) _snack(error.message);
+    } on HtmlImportException catch (error) {
+      if (mounted) {
+        _snack(switch (error.problem) {
+          HtmlImportProblem.tooLarge => _l.htmlTooLarge,
+          HtmlImportProblem.notHtml => _l.htmlNotHtml,
+        });
+      }
       return;
     } on FileSystemException {
-      if (mounted) _snack('This file could not be read.');
+      if (mounted) _snack(_l.fileUnreadable);
       return;
     }
     if (!mounted) return;
@@ -556,9 +561,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final typed = _imported == null && _hasTypedText();
     if (typed) {
       final confirmed = await _confirm(
-        title: 'Replace the text with this file?',
-        message: 'What you typed in the message is replaced by the HTML file.',
-        action: 'Replace',
+        title: _l.replaceTextTitle,
+        message: _l.replaceTextBody,
+        action: _l.replace,
       );
       if (!confirmed || !mounted) return;
     }
@@ -582,9 +587,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Goes back to writing the message by hand, with an empty editor.
   Future<void> _removeHtml() async {
     final confirmed = await _confirm(
-      title: 'Remove the HTML file?',
-      message: 'The message goes back to an empty text you write yourself.',
-      action: 'Remove',
+      title: _l.removeHtmlTitle,
+      message: _l.removeHtmlBody,
+      action: _l.remove,
     );
     if (!confirmed || !mounted) return;
     _imported = null;
@@ -632,7 +637,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -651,7 +656,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (messageId == null) return;
 
     final picked = await FilePicker.pickFiles(
-      dialogTitle: 'Attach files',
+      dialogTitle: _l.attachFiles,
     );
     if (picked.isEmpty) return;
 
@@ -676,7 +681,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (messageId == null) return;
 
     final picked = await FilePicker.pickFile(
-      dialogTitle: 'Insert image',
+      dialogTitle: _l.insertImage,
       type: FileType.image,
     );
     final path = picked?.path;
@@ -717,11 +722,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (message == null || _sending) return;
 
     if (message.domainId == null) {
-      _snack('Choose a domain to send from.');
+      _snack(_l.chooseDomainFirst);
       return;
     }
     if (!message.hasRecipients) {
-      _snack('Add at least one recipient.');
+      _snack(_l.addRecipientFirst);
       return;
     }
 
@@ -730,39 +735,52 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // instead of inserting a second copy of the message.
     await _saveQueue;
     if (!mounted) return;
-    final result = await ref
-        .read(sendCoordinatorProvider)
-        .send(_withBody(_message!).copyWith(id: _savedId));
 
-    _savedId = result.message.id ?? _savedId;
-    if (!mounted) return;
-    setState(() {
-      _sending = false;
-      _message = result.message;
-      _finished = result.outcome.success;
-    });
+    final host = ref
+        .read(domainsProvider)
+        .value
+        ?.where((d) => d.id == message.domainId)
+        .firstOrNull
+        ?.host;
+    final coordinator = ref.read(sendCoordinatorProvider);
 
-    await showSendResultSheet(
+    final choice = await showSendSheet(
       context: context,
-      outcome: result.outcome,
-      onDone: () {
-        if (!mounted) return;
-        if (result.outcome.success) context.go(Routes.sent);
+      host: host,
+      // A retry from the sheet sends the stored copy, which already knows its
+      // row and its attempts.
+      attempt: (onProgress) => coordinator.send(
+        _withBody(_message!).copyWith(id: _savedId),
+        onProgress: onProgress,
+      ),
+      onSettled: (result) {
+        _savedId = result.message.id ?? _savedId;
+        _message = result.message;
+        // Sent or waiting in "To send": either way this screen is done with it.
+        _finished =
+            result.outcome.success || result.outcome.isRetryable;
       },
-      onKeepInOutbox: result.outcome.isRetryable
-          ? () {
-              _finished = true;
-              if (mounted) context.go(Routes.outbox);
-            }
-          : null,
     );
+
+    if (!mounted) return;
+    setState(() => _sending = false);
+    switch (choice) {
+      case SendSheetChoice.writeNew:
+        context.go(Routes.freshCompose());
+      case SendSheetChoice.seeSent:
+        context.go(Routes.sent);
+      case SendSheetChoice.seeOutbox:
+        context.go(Routes.outbox);
+      case SendSheetChoice.edit:
+        break;
+    }
   }
 
   Future<void> _saveDraft() async {
     await _persistDraft();
     if (!mounted) return;
     _finished = true;
-    _snack('Saved to drafts');
+    _snack(_l.savedToDrafts);
     context.go(Routes.drafts);
   }
 
@@ -771,16 +789,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Discard this message?'),
-        content: const Text('It will not be saved.'),
+        title: Text(_l.discardTitle),
+        content: Text(_l.discardBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Discard'),
+            child: Text(_l.discard),
           ),
         ],
       ),
@@ -796,6 +814,107 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (mounted) context.go(Routes.freshCompose());
   }
 
+  /// Opens the sender editor: domain, saved identities, address and name.
+  Future<void> _editSender(List<MailDomain> domains) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheet) {
+        final message = _message!;
+        final selected = domains
+            .where((d) => d.id == message.domainId)
+            .firstOrNull;
+        void refresh(VoidCallback change) {
+          change();
+          setSheet(() {});
+        }
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _l.senderTitle,
+                  style: Theme.of(sheetContext).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 16),
+                FromRow(
+                  domains: domains,
+                  selectedDomain: selected,
+                  localPart: message.localPart,
+                  displayName: message.displayName,
+                  localPartController: _localPart,
+                  displayNameController: _displayName,
+                  onDomainChanged: (d) => refresh(() => _selectDomain(d)),
+                  onLocalPartChanged: (v) => refresh(
+                    () => _update((m) => m.copyWith(localPart: v)),
+                  ),
+                  onDisplayNameChanged: (v) => refresh(
+                    () => _update((m) => m.copyWith(displayName: v)),
+                  ),
+                  onPresetSelected: (p) => refresh(() => _applyPreset(p)),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                  child: Text(_l.ok),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  PhoneContacts get _contacts => ref.read(phoneContactsProvider);
+
+  /// Matching contacts, only once the user turned the suggestions on.
+  Future<List<AddressSuggestion>> _searchContacts(String query) async {
+    final choice = ref.read(settingsProvider).value?.contactSuggestions;
+    if (choice != ContactSuggestions.on) return const [];
+    return _contacts.search(query);
+  }
+
+  Future<void> _contactsLater() async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .update((s) => s.copyWith(contactSuggestions: ContactSuggestions.off));
+    _snack(_l.contactsLater);
+  }
+
+  Future<void> _allowContacts() async {
+    final allowed = await turnOnContactSuggestions(
+      _contacts,
+      ref.read(settingsRepositoryProvider),
+    );
+    if (!allowed && mounted) _snack(_l.contactsDenied);
+  }
+
+  /// Addresses already sent to that match [query], minus those in [current].
+  List<AddressSuggestion> _suggest(String query, List<String> current) {
+    final used = ref.read(usedAddressesProvider).value ?? const [];
+    return matchSuggestions(
+      query,
+      used.map(
+        (u) => AddressSuggestion(
+          address: u.address,
+          source: SuggestionSource.history,
+          lastSent: u.lastSent,
+        ),
+      ),
+      exclude: current,
+    );
+  }
+
   void _snack(String text) => ScaffoldMessenger.of(
     context,
   ).showSnackBar(SnackBar(content: Text(text)));
@@ -805,6 +924,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   @override
   Widget build(BuildContext context) {
     final domainsAsync = ref.watch(domainsProvider);
+    // Kept listening, so suggestions are ready by the first letter typed.
+    ref.watch(usedAddressesProvider);
+    final contactChoice = ref.watch(settingsProvider).value?.contactSuggestions;
     final message = _message;
 
     if (_loading || message == null) {
@@ -812,21 +934,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
 
     final domains = domainsAsync.value ?? const <MailDomain>[];
+    final l = AppLocalizations.of(context);
     final selected = domains
         .where((d) => d.id == message.domainId)
         .firstOrNull;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('New message'),
+      appBar: KitHomeHeader(
+        onSettings: () => context.push(Routes.settings),
         actions: [
           IconButton(
-            tooltip: 'Save as draft',
-            icon: const Icon(Icons.save_outlined),
+            tooltip: l.saveDraft,
+            icon: const Icon(Icons.drafts_outlined),
             onPressed: _saveDraft,
           ),
           IconButton(
-            tooltip: 'Discard',
+            tooltip: l.discard,
             icon: const Icon(Icons.delete_outline),
             onPressed: _discard,
           ),
@@ -837,54 +960,94 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
-                FromRow(
-                  domains: domains,
-                  selectedDomain: selected,
-                  localPart: message.localPart,
-                  displayName: message.displayName,
-                  localPartController: _localPart,
-                  displayNameController: _displayName,
-                  onDomainChanged: _selectDomain,
-                  onLocalPartChanged: (v) =>
-                      _update((m) => m.copyWith(localPart: v)),
-                  onDisplayNameChanged: (v) =>
-                      _update((m) => m.copyWith(displayName: v)),
-                  onPresetSelected: _applyPreset,
+                KitCard(
+                  children: [
+                    FromSummary(
+                      domain: selected,
+                      localPart: message.localPart,
+                      displayName: message.displayName,
+                      onTap: () => _editSender(domains),
+                    ),
+                    const KitDivider(),
+                    RecipientField(
+                      inline: true,
+                      label: l.to,
+                      addresses: message.to,
+                      onChanged: (v) => _update((m) => m.copyWith(to: v)),
+                      suggest: (q) => _suggest(q, message.to),
+                      pickContact: _contacts.pick,
+                      searchMore: _searchContacts,
+                      prompt: contactChoice == ContactSuggestions.ask
+                          ? ContactsPrompt(
+                              onLater: _contactsLater,
+                              onAllow: _allowContacts,
+                            )
+                          : null,
+                      trailing: TextButton(
+                        onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
+                        child: Text(_showCcBcc ? l.hideCcBcc : l.showCcBcc),
+                      ),
+                    ),
+                    if (_showCcBcc) ...[
+                      const KitDivider(),
+                      RecipientField(
+                        inline: true,
+                        label: l.cc,
+                        addresses: message.cc,
+                        onChanged: (v) => _update((m) => m.copyWith(cc: v)),
+                        suggest: (q) => _suggest(q, message.cc),
+                        pickContact: _contacts.pick,
+                        searchMore: _searchContacts,
+                      ),
+                      const KitDivider(),
+                      RecipientField(
+                        inline: true,
+                        label: l.bcc,
+                        addresses: message.bcc,
+                        onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
+                        suggest: (q) => _suggest(q, message.bcc),
+                        pickContact: _contacts.pick,
+                        searchMore: _searchContacts,
+                      ),
+                    ],
+                    const KitDivider(),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16, right: 16),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 56,
+                            child: Text(
+                              l.subject,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: KitColors.of(context).textMuted,
+                                  ),
+                            ),
+                          ),
+                          Expanded(
+                            child: TextField(
+                              controller: _subject,
+                              decoration: const InputDecoration(
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                                contentPadding: EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                              ),
+                              textCapitalization: TextCapitalization.sentences,
+                              onChanged: (v) =>
+                                  _update((m) => m.copyWith(subject: v)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 20),
-                RecipientField(
-                  label: 'To',
-                  addresses: message.to,
-                  onChanged: (v) => _update((m) => m.copyWith(to: v)),
-                  trailing: TextButton(
-                    onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
-                    child: Text(_showCcBcc ? 'Hide Cc/Bcc' : 'Cc/Bcc'),
-                  ),
-                ),
-                if (_showCcBcc) ...[
-                  RecipientField(
-                    label: 'Cc',
-                    addresses: message.cc,
-                    onChanged: (v) => _update((m) => m.copyWith(cc: v)),
-                  ),
-                  RecipientField(
-                    label: 'Bcc',
-                    addresses: message.bcc,
-                    onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
-                  ),
-                ],
-
-                TextField(
-                  controller: _subject,
-                  decoration: const InputDecoration(
-                    labelText: 'Subject',
-                    border: InputBorder.none,
-                  ),
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (v) => _update((m) => m.copyWith(subject: v)),
-                ),
-                const Divider(height: 16),
+                const SizedBox(height: 12),
 
                 if (_imported case final imported?)
                   HtmlBodyCard(
@@ -895,15 +1058,20 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     onRemove: _removeHtml,
                   )
                 else ...[
-                  RichBodyEditor(
-                    isHtml: message.isHtml,
-                    quillController: _quill,
-                    plainController: _plainBody,
-                    quillFocusNode: _quillFocus,
-                    onToggleMode: _toggleMode,
-                    // Inline images are stored as cid: references; the
-                    // editor needs the attachments to resolve them.
-                    attachments: _attachments,
+                  KitCard(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                    children: [
+                      RichBodyEditor(
+                        isHtml: message.isHtml,
+                        quillController: _quill,
+                        plainController: _plainBody,
+                        quillFocusNode: _quillFocus,
+                        onToggleMode: _toggleMode,
+                        // Inline images are stored as cid: references; the
+                        // editor needs the attachments to resolve them.
+                        attachments: _attachments,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Align(
@@ -911,24 +1079,29 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     child: OutlinedButton.icon(
                       onPressed: _pickHtmlFile,
                       icon: const Icon(Icons.html_outlined),
-                      label: const Text('Use an HTML file'),
+                      label: Text(l.useHtmlFile),
                     ),
                   ),
                 ],
 
                 const SizedBox(height: 16),
-                AttachmentList(
-                  attachments: _attachments,
-                  warnAboveBytes: ref
-                          .watch(settingsProvider)
-                          .value
-                          ?.attachmentWarnBytes ??
-                      AppSettings.defaultAttachmentWarnBytes,
-                  // An imported email cannot point at inline images.
-                  allowInlineImages: message.isHtml && _imported == null,
-                  onAddFiles: _pickFiles,
-                  onAddInlineImage: _insertInlineImage,
-                  onRemove: _removeAttachment,
+                KitCard(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                  children: [
+                    AttachmentList(
+                      attachments: _attachments,
+                      warnAboveBytes: ref
+                              .watch(settingsProvider)
+                              .value
+                              ?.attachmentWarnBytes ??
+                          AppSettings.defaultAttachmentWarnBytes,
+                      // An imported email cannot point at inline images.
+                      allowInlineImages: message.isHtml && _imported == null,
+                      onAddFiles: _pickFiles,
+                      onAddInlineImage: _insertInlineImage,
+                      onRemove: _removeAttachment,
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 8),
@@ -939,9 +1112,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   children: [
                     TextField(
                       controller: _replyTo,
-                      decoration: const InputDecoration(
-                        labelText: 'Reply-To',
-                        helperText: 'Where replies should go instead',
+                      decoration: InputDecoration(
+                        labelText: l.replyTo,
+                        helperText: l.replyToHelp,
                       ),
                       keyboardType: TextInputType.emailAddress,
                       autocorrect: false,
@@ -970,7 +1143,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.send),
-              label: Text(_sending ? 'Sending…' : 'Send'),
+              label: Text(_sending ? l.sending : l.send),
             ),
     );
   }
@@ -994,7 +1167,7 @@ class _Advanced extends StatelessWidget {
       TextButton.icon(
         onPressed: onToggle,
         icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-        label: const Text('Reply-To and custom headers'),
+        label: Text(AppLocalizations.of(context).replyToAndHeaders),
       ),
       if (expanded) ...children,
     ],
@@ -1005,7 +1178,9 @@ class _NoDomains extends StatelessWidget {
   const _NoDomains();
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Center(
     child: Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
@@ -1014,22 +1189,20 @@ class _NoDomains extends StatelessWidget {
           const Icon(Icons.dns_outlined, size: 56),
           const SizedBox(height: 16),
           Text(
-            'No domains configured',
+            l.noDomainsTitle,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Add a domain and its SMTP server before writing a message.',
-            textAlign: TextAlign.center,
-          ),
+          Text(l.noDomainsCompose, textAlign: TextAlign.center),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: () => context.go(Routes.domains),
+            onPressed: () => context.push(Routes.domains),
             icon: const Icon(Icons.add),
-            label: const Text('Add domain'),
+            label: Text(l.domainAdd),
           ),
         ],
       ),
     ),
   );
+  }
 }

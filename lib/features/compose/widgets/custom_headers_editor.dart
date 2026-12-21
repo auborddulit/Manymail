@@ -9,6 +9,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/header_policy.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/labels.dart';
 
 /// Arbitrary `Name: value` headers for this message.
 ///
@@ -48,11 +50,13 @@ class _CustomHeadersEditorState extends State<CustomHeadersEditor> {
     final verdict = checkHeaderName(name);
     if (verdict == HeaderVerdict.malformed ||
         verdict == HeaderVerdict.reserved) {
-      setState(() => _error = headerVerdictMessage(name, verdict));
+      setState(
+        () => _error = AppLocalizations.of(context).headerProblem(name, verdict),
+      );
       return;
     }
     if (value.isEmpty) {
-      setState(() => _error = 'Give the header a value.');
+      setState(() => _error = AppLocalizations.of(context).headerValueMissing);
       return;
     }
 
@@ -92,7 +96,7 @@ class _CustomHeadersEditorState extends State<CustomHeadersEditor> {
             ),
             trailing: IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Remove',
+              tooltip: AppLocalizations.of(context).remove,
               onPressed: () => _remove(entry.key),
             ),
           ),
@@ -104,8 +108,8 @@ class _CustomHeadersEditorState extends State<CustomHeadersEditor> {
               flex: 4,
               child: TextField(
                 controller: _name,
-                decoration: const InputDecoration(
-                  labelText: 'Header',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).headerName,
                   hintText: 'X-Something',
                 ),
                 autocorrect: false,
@@ -117,14 +121,16 @@ class _CustomHeadersEditorState extends State<CustomHeadersEditor> {
               flex: 5,
               child: TextField(
                 controller: _value,
-                decoration: const InputDecoration(labelText: 'Value'),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).headerValue,
+                ),
                 autocorrect: false,
                 onSubmitted: (_) => _add(),
               ),
             ),
             IconButton(
               icon: const Icon(Icons.add),
-              tooltip: 'Add header',
+              tooltip: AppLocalizations.of(context).headerAdd,
               onPressed: verdict == HeaderVerdict.reserved ? null : _add,
             ),
           ],
@@ -145,7 +151,7 @@ class _CustomHeadersEditorState extends State<CustomHeadersEditor> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              headerVerdictMessage(pendingName, verdict)!,
+              AppLocalizations.of(context).headerProblem(pendingName, verdict)!,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: verdict == HeaderVerdict.reserved
                     ? theme.colorScheme.error
@@ -157,9 +163,7 @@ class _CustomHeadersEditorState extends State<CustomHeadersEditor> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              'X-* headers, In-Reply-To, References, List-Unsubscribe and '
-              'Sender are all fine. From, To, Subject, Date and Content-* are '
-              'built by the mailer.',
+              AppLocalizations.of(context).headerHelp,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.outline,
               ),

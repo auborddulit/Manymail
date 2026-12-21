@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/html_import.dart';
-import '../../../data/models/message_attachment.dart' show formatBytes;
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/labels.dart';
 
 /// Stands in for the editor when the body is an imported HTML file.
 ///
@@ -37,10 +38,11 @@ class HtmlBodyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final images = imported.onlineImages;
     final details = [
-      formatBytes(imported.sizeBytes),
-      if (images > 0) '$images online image${images == 1 ? '' : 's'}',
+      l.size(imported.sizeBytes),
+      if (images > 0) l.onlineImages(images),
     ].join(' · ');
 
     return Card(
@@ -51,7 +53,7 @@ class HtmlBodyCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'HTML EMAIL',
+              l.htmlEmailKicker,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.primary,
                 letterSpacing: 0.4,
@@ -60,7 +62,7 @@ class HtmlBodyCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               fileName ??
-                  (imported.title.isEmpty ? 'HTML file' : imported.title),
+                  (imported.title.isEmpty ? l.htmlFile : imported.title),
               style: theme.textTheme.titleSmall,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -68,9 +70,7 @@ class HtmlBodyCard extends StatelessWidget {
             Text(details, style: theme.textTheme.bodySmall),
             if (imported.brokenImages > 0)
               Text(
-                '${imported.brokenImages} image'
-                '${imported.brokenImages == 1 ? '' : 's'} will not show: '
-                'only https:// links reach your readers.',
+                l.brokenImages(imported.brokenImages),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.error,
                 ),
@@ -86,24 +86,24 @@ class HtmlBodyCard extends StatelessWidget {
               children: [
                 FilledButton.tonal(
                   onPressed: onPreview,
-                  child: const Text('Preview'),
+                  child: Text(l.preview),
                 ),
                 OutlinedButton(
                   onPressed: onReplace,
-                  child: const Text('Replace'),
+                  child: Text(l.replace),
                 ),
                 TextButton(
                   onPressed: onRemove,
                   style: TextButton.styleFrom(
                     foregroundColor: theme.colorScheme.error,
                   ),
-                  child: const Text('Remove'),
+                  child: Text(l.remove),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
-              'The text cannot be edited here: fix the file, then Replace.',
+              l.htmlNotEditable,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.outline,
               ),

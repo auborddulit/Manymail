@@ -7,6 +7,7 @@
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 
+import '../../kit/kit_colors.dart';
 import '../db/database.dart';
 import '../models/app_settings.dart';
 
@@ -46,6 +47,10 @@ class SettingsRepository {
             composeHtmlByDefault: settings.composeHtmlByDefault,
             keepSentAttachments: settings.keepSentAttachments,
             defaultSignature: settings.defaultSignature,
+            themeChoice: settings.theme.key,
+            accent: settings.accent.key,
+            language: settings.language.key,
+            contactSuggestions: settings.contactSuggestions.key,
           ),
         );
   }
@@ -70,5 +75,11 @@ class SettingsRepository {
           composeHtmlByDefault: row.composeHtmlByDefault,
           keepSentAttachments: row.keepSentAttachments,
           defaultSignature: row.defaultSignature,
+          theme: ThemeChoice.fromKey(row.themeChoice),
+          accent: Accent.fromKey(row.accent),
+          language: AppLanguage.fromKey(row.language),
+          contactSuggestions: ContactSuggestions.fromKey(
+            row.contactSuggestions,
+          ),
         );
 }

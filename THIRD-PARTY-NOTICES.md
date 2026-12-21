@@ -9,10 +9,10 @@ Every one of the **187 packages** in the resolved dependency graph
 
 | Licence | Packages | GPL-3.0 compatible |
 |---|---:|---|
-| BSD-3-Clause | 115 | yes |
-| MIT | 54 | yes |
-| Apache-2.0 | 7 | yes — compatible with GPLv3 (not GPLv2) |
-| MPL-2.0 | 4 | yes — MPL-2.0 §3.3 permits distribution under a Secondary License |
+| BSD-3-Clause | 117 | yes |
+| MIT | 52 | yes |
+| Apache-2.0 | 8 | yes — compatible with GPLv3 (not GPLv2) |
+| MPL-2.0 | 3 | yes — MPL-2.0 §3.3 permits distribution under a Secondary License |
 | BSD-2-Clause | 2 | yes |
 | Bundled with the Flutter SDK | 5 | yes — BSD-3-Clause |
 
@@ -41,6 +41,8 @@ No package in the graph is under a GPL-incompatible licence.
 | `workmanager` | 0.10.10 | MIT | runtime |
 | `local_auth` | 3.0.2 | BSD-3-Clause | runtime |
 | `cryptography` | 2.9.0 | Apache-2.0 | runtime |
+| `dynamic_color` | 1.9.0 | Apache-2.0 | runtime — the phone's own colour (Material You) |
+| `url_launcher` | 6.3.2 | BSD-3-Clause | runtime — opens the source code link in the browser |
 | `go_router` | 18.0.1 | BSD-3-Clause | runtime |
 | `uuid` | 4.6.0 | MIT | runtime |
 | `intl` | 0.20.3 | BSD-3-Clause | runtime |
@@ -49,6 +51,15 @@ No package in the graph is under a GPL-incompatible licence.
 | `build_runner` | 2.16.1 | BSD-3-Clause | build/test only |
 
 `flutter_test` is part of the Flutter SDK and is test-only.
+
+## Bundled font: Outfit
+
+The app name in the home header is set in **Outfit** (light and bold), by The
+Outfit Project Authors, under the **SIL Open Font License 1.1**. The font files
+are in [`assets/fonts/`](assets/fonts/), with the licence text in
+[`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). They ship inside the app and are
+never downloaded. The OFL allows bundling a font with software under any
+licence, GPL-3.0 included, as long as the font itself is not sold on its own.
 
 ## A note on `enough_mail` (MPL-2.0)
 

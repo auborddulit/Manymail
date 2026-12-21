@@ -18,6 +18,11 @@
          USE_FINGERPRINT is the pre-API-29 counterpart, added by local_auth. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
+    <!-- Optional address suggestions from your contacts while typing "To".
+         Asked only when you tap "Allow" in the app; the 👤 contact picker
+         works without it. Nothing read from the contacts leaves the phone. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
     <!-- Permissions declared by androidx.work's own manifest that Manymail
          does not use, removed so the app ships the smallest honest permission
          set and the Play listing does not have to justify capabilities it
@@ -56,6 +61,13 @@
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
+              />
+            <!-- Flutter would hand a file opened with « Ouvrir avec » to the
+                 router as if it were a page of the app, and briefly show an
+                 error page. MainActivity reads those files itself. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
               />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -104,6 +116,11 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- About -> Source code opens the repository in the browser. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

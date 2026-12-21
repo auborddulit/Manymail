@@ -199,14 +199,19 @@ class DomainRepository {
   ///
   /// The copy gets its own credential key id and its own copy of the password,
   /// so deleting either domain later cannot strand the other.
-  Future<int> duplicate(int id) async {
+  /// [copyName] names the copy from the original's name, in the user's
+  /// language.
+  Future<int> duplicate(
+    int id, {
+    String Function(String name) copyName = _englishCopyName,
+  }) async {
     final source = await getById(id);
     if (source == null) throw StateError('Domain $id not found');
 
     final password = await _credentials.read(source.credentialKeyId);
     final newId = await create(
       DomainInput(
-        label: '${source.label} (copy)',
+        label: copyName(source.label),
         domain: source.domain,
         host: source.host,
         port: source.port,
@@ -402,3 +407,5 @@ class DomainRepository {
     sortOrder: row.sortOrder,
   );
 }
+
+String _englishCopyName(String name) => '$name (copy)';

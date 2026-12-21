@@ -9,6 +9,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/models/message_attachment.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/labels.dart';
 
 /// Files attached to the message, with a warning once they get large.
 class AttachmentList extends StatelessWidget {
@@ -43,17 +45,18 @@ class AttachmentList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text('Attachments', style: theme.textTheme.labelLarge),
+            Text(l.attachments, style: theme.textTheme.labelLarge),
             const Spacer(),
             if (attachments.isNotEmpty)
               Text(
-                formatBytes(_totalBytes),
+                l.size(_totalBytes),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: _isLarge
                       ? theme.colorScheme.error
@@ -75,14 +78,14 @@ class AttachmentList extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              '${attachment.readableSize} · ${attachment.mimeType}'
-              '${attachment.isInline ? ' · inline' : ''}',
+              '${l.size(attachment.sizeBytes)} · ${attachment.mimeType}'
+              '${attachment.isInline ? ' · ${l.inlineMark}' : ''}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             trailing: IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Remove',
+              tooltip: l.remove,
               onPressed: () => onRemove(attachment),
             ),
           ),
@@ -107,9 +110,10 @@ class AttachmentList extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'These attachments total ${formatBytes(_totalBytes)}. '
-                    'Many servers refuse messages above '
-                    '${formatBytes(warnAboveBytes)}, so this one may bounce.',
+                    l.attachmentsTooLarge(
+                      l.size(_totalBytes),
+                      l.size(warnAboveBytes),
+                    ),
                     style: TextStyle(
                       color: theme.colorScheme.onErrorContainer,
                     ),
@@ -125,13 +129,13 @@ class AttachmentList extends StatelessWidget {
             TextButton.icon(
               onPressed: onAddFiles,
               icon: const Icon(Icons.attach_file),
-              label: const Text('Attach files'),
+              label: Text(l.attachFiles),
             ),
             if (allowInlineImages)
               TextButton.icon(
                 onPressed: onAddInlineImage,
                 icon: const Icon(Icons.image_outlined),
-                label: const Text('Insert image'),
+                label: Text(l.insertImage),
               ),
           ],
         ),

@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/features/compose/widgets/recipient_field.dart';
+import 'package:mailgyver/l10n/app_localizations.dart';
 
 /// The recipient field is where a typo becomes a message sent to the wrong
 /// person, so its committing rules are worth pinning down.
@@ -19,6 +20,8 @@ void main() {
     addresses = [];
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => RecipientField(

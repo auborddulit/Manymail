@@ -182,6 +182,19 @@ class AppSettingsTable extends Table {
 
   TextColumn get defaultSignature => text().nullable()();
 
+  /// Added in schema 2. Stored keys, as in the auborddulit kit: 'systeme',
+  /// 'clair', 'sombre'; an accent's name; 'fr' or 'en'. Unknown values read as
+  /// 'systeme'.
+  TextColumn get themeChoice =>
+      text().withDefault(const Constant('systeme'))();
+  TextColumn get accent => text().withDefault(const Constant('systeme'))();
+  TextColumn get language => text().withDefault(const Constant('systeme'))();
+
+  /// Added in schema 3: whether typing in "To" also searches the phone's
+  /// contacts. 'ask' until the user answers, then 'on' or 'off'.
+  TextColumn get contactSuggestions =>
+      text().withDefault(const Constant('ask'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

@@ -36,6 +36,8 @@ class MainActivity : FlutterActivity() {
 
     private var events: EventChannel.EventSink? = null
 
+    private val contacts by lazy { Contacts(this, worker) }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -51,6 +53,8 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        MethodChannel(messenger, "mailgyver/contacts").setMethodCallHandler(contacts)
 
         EventChannel(messenger, "mailgyver/share/events").setStreamHandler(
             object : EventChannel.StreamHandler {
@@ -97,6 +101,23 @@ class MainActivity : FlutterActivity() {
         initialReady = true
         waitingForInitial.forEach { it.success(initial) }
         waitingForInitial.clear()
+    }
+
+    @Deprecated("Still how a FlutterActivity receives results.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!contacts.onActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (!contacts.onPermissionResult(requestCode, grantResults)) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
     }
 
     override fun onDestroy() {

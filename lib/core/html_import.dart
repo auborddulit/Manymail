@@ -25,10 +25,14 @@ class ImportedHtml {
     required this.brokenImages,
   });
 
-  /// Reads [html]. Throws [FormatException] when it is not an HTML document.
+  /// Reads [html]. Throws [HtmlImportException] when it is too large or
+  /// not an HTML document.
   factory ImportedHtml.parse(String html) {
     if (utf8.encode(html).length > maxBytes) {
-      throw const FormatException('This file is larger than 5 MB.');
+      throw const HtmlImportException(
+        'This file is larger than 5 MB.',
+        HtmlImportProblem.tooLarge,
+      );
     }
     final document = html_parser.parse(html);
     final body = document.body;
@@ -37,7 +41,10 @@ class ImportedHtml {
       caseSensitive: false,
     ).hasMatch(html);
     if (body == null || !looksLikeHtml) {
-      throw const FormatException('This file is not an HTML page.');
+      throw const HtmlImportException(
+        'This file is not an HTML page.',
+        HtmlImportProblem.notHtml,
+      );
     }
 
     var online = 0;
@@ -158,4 +165,15 @@ String htmlToPlainText(Document document) {
       .join('\n')
       .replaceAll(RegExp(r'\n{3,}'), '\n\n')
       .trim();
+}
+
+/// Why a file could not be used as an HTML email.
+enum HtmlImportProblem { tooLarge, notHtml }
+
+/// A file that cannot be used as an HTML email. Still a [FormatException],
+/// with an English [message] for logs; the screen says it from [problem].
+class HtmlImportException extends FormatException {
+  const HtmlImportException(super.message, this.problem);
+
+  final HtmlImportProblem problem;
 }

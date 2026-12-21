@@ -58,6 +58,27 @@ enum SmtpFailureKind {
       this == SmtpFailureKind.network || this == SmtpFailureKind.transient;
 }
 
+/// A failure the app itself detected, rather than one the server reported.
+///
+/// The screens use it to pick the right explanation in the user's language.
+enum SendProblem {
+  /// The message has no recipient at all.
+  noRecipients,
+
+  /// An address holds characters that would break the SMTP command.
+  unsafeAddress,
+
+  /// The connection dropped after the message data went out: the server may
+  /// have taken it.
+  maybeDelivered,
+
+  /// Another sender already holds this message.
+  alreadySending,
+
+  /// The domain the message was written for has been deleted.
+  domainMissing,
+}
+
 /// A failed SMTP operation, carrying the server's own words.
 ///
 /// [serverResponse] is reproduced verbatim and is what the UI shows. It is
@@ -72,6 +93,7 @@ class SmtpFailure implements Exception {
     this.serverResponse,
     this.transcript,
     this.rejectedAddress,
+    this.problem,
   });
 
   /// Builds a failure from a negative reply.
@@ -113,6 +135,9 @@ class SmtpFailure implements Exception {
 
   /// The address the server refused, when the failure was address-specific.
   final String? rejectedAddress;
+
+  /// Set when the app, not the server, found the problem.
+  final SendProblem? problem;
 
   bool get isRetryable => kind.isRetryable;
 
