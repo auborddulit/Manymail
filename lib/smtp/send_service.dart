@@ -106,10 +106,9 @@ class SendService {
       // 1. Envelope sender — the free-form address, unmodified. A server that
       //    restricts senders refuses here, and we stop and report it rather
       //    than pressing on to RCPT TO.
-      final from = await transport.mailFrom(
-        built.envelopeSender,
-        use8BitMime: session.capabilities.contains('8BITMIME'),
-      );
+      // Every part is 7-bit clean (quoted-printable or base64), so no
+      // BODY=8BITMIME parameter is ever needed.
+      final from = await transport.mailFrom(built.envelopeSender);
       if (!from.isPositive) {
         throw SmtpFailure.fromReply(
           from,

@@ -268,12 +268,8 @@ class SmtpTransport {
   /// MailGyver puts the free-form address here, the same one shown in the From
   /// header. Servers that restrict senders reject it at this step, and this
   /// method hands that reply straight back rather than pressing on.
-  Future<SmtpReply> mailFrom(String address, {bool use8BitMime = false}) =>
-      _command(
-        use8BitMime
-            ? 'MAIL FROM:<$address> BODY=8BITMIME'
-            : 'MAIL FROM:<$address>',
-      );
+  Future<SmtpReply> mailFrom(String address) =>
+      _command('MAIL FROM:<$address>');
 
   Future<SmtpReply> rcptTo(String address) => _command('RCPT TO:<$address>');
 

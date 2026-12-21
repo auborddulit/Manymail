@@ -9,6 +9,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/data/models/message_attachment.dart';
 import 'package:mailgyver/data/models/outgoing_message.dart';
@@ -107,6 +108,51 @@ void main() {
       expect(
         built.mime.indexOf('text/plain'),
         lessThan(built.mime.indexOf('text/html')),
+      );
+    });
+  });
+
+  group('long lines', () {
+    // A newsletter's HTML is often minified onto a few very long, pure-ASCII
+    // lines. RFC 5322 caps a line at 998 characters, so the text parts must be
+    // wrapped by their transfer encoding.
+    final longHtml =
+        '<table role="presentation"><tr><td style="padding:0">'
+        '${List.filled(300, '<a href="https://example.com/x">lien</a>').join()}'
+        '</td></tr></table>';
+    final longPlain = List.filled(400, 'mot').join(' ');
+
+    test('no line of the rendered message exceeds 78 characters', () async {
+      final built = await const MessageComposer().build(
+        message(isHtml: true, html: longHtml, plain: longPlain),
+      );
+
+      expect(longHtml.length, greaterThan(5000));
+      final lengths = built.mime.split('\r\n').map((l) => l.length);
+      expect(lengths.reduce((a, b) => a > b ? a : b), lessThanOrEqualTo(78));
+      expect(built.mime.toLowerCase(), contains('quoted-printable'));
+    });
+
+    test('the text parts decode back to exactly what was written', () async {
+      final built = await const MessageComposer().build(
+        message(isHtml: true, html: longHtml, plain: longPlain),
+      );
+
+      final parsed = MimeMessage.parseFromText(built.mime);
+      expect(parsed.decodeTextHtmlPart()?.trimRight(), longHtml);
+      expect(parsed.decodeTextPlainPart()?.trimRight(), longPlain);
+    });
+
+    test('a plain-only message is wrapped too', () async {
+      final built = await const MessageComposer().build(
+        message(plain: longPlain),
+      );
+
+      final lengths = built.mime.split('\r\n').map((l) => l.length);
+      expect(lengths.reduce((a, b) => a > b ? a : b), lessThanOrEqualTo(78));
+      expect(
+        MimeMessage.parseFromText(built.mime).decodeTextPlainPart()?.trimRight(),
+        longPlain,
       );
     });
   });
