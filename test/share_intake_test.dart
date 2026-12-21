@@ -6,6 +6,7 @@
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/data/share_intake.dart';
@@ -44,5 +45,28 @@ void main() {
     await pumpEventQueue();
 
     expect(intake.take()?.text, 'un\ndeux');
+  });
+
+  test('an HTML file opened with the app arrives as a file', () async {
+    final dir = await Directory.systemTemp.createTemp('share');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/1234')..writeAsStringSync('<html>');
+    ReceiveSharingIntent.setMockValues(
+      initialMedia: [
+        SharedMediaFile(
+          path: file.path,
+          type: SharedMediaType.text,
+          mimeType: 'text/html',
+        ),
+      ],
+      mediaStream: const Stream.empty(),
+    );
+    final intake = ShareIntake()..start();
+    await pumpEventQueue();
+
+    final content = intake.take()!;
+    expect(content.text, isNull, reason: 'the path is not the body text');
+    expect(content.files.single.path, file.path);
+    expect(content.isHtml(content.files.single), isTrue);
   });
 }

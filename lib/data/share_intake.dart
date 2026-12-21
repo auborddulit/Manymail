@@ -14,10 +14,21 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 /// Something shared into MailGyver from another app.
 class SharedContent {
-  const SharedContent({this.files = const [], this.text});
+  const SharedContent({
+    this.files = const [],
+    this.text,
+    this.htmlPaths = const {},
+  });
 
   /// Files to attach.
   final List<File> files;
+
+  /// Those of [files] that Android said are HTML, whatever their name.
+  final Set<String> htmlPaths;
+
+  /// Whether [file] is an HTML page, to be sent as the email rather than
+  /// attached to it.
+  bool isHtml(File file) => htmlPaths.contains(file.path) || isHtmlFile(file);
 
   /// Text shared instead of (or alongside) files, used as the body.
   final String? text;
@@ -28,12 +39,20 @@ class SharedContent {
   /// taken.
   SharedContent merge(SharedContent other) => SharedContent(
     files: [...files, ...other.files],
+    htmlPaths: {...htmlPaths, ...other.htmlPaths},
     text: [?text, ?other.text].join('\n').ifEmptyNull,
   );
 }
 
 extension on String {
   String? get ifEmptyNull => isEmpty ? null : this;
+}
+
+/// Whether [file] is an HTML page, to be sent as the email rather than
+/// attached to it.
+bool isHtmlFile(File file) {
+  final name = file.path.toLowerCase();
+  return name.endsWith('.html') || name.endsWith('.htm');
 }
 
 /// Receives share-sheet intents.
@@ -109,20 +128,32 @@ class ShareIntake {
   SharedContent _toContent(List<SharedMediaFile> media) {
     final files = <File>[];
     final texts = <String>[];
+    final htmlPaths = <String>{};
 
     for (final item in media) {
-      if (item.type == SharedMediaType.text ||
-          item.type == SharedMediaType.url) {
+      // A text *file* (an .html opened with the app, a shared .txt) arrives
+      // typed as text, with a file path where the text would be.
+      final isFile =
+          item.path.startsWith('/') && File(item.path).existsSync();
+      if (!isFile &&
+          (item.type == SharedMediaType.text ||
+              item.type == SharedMediaType.url)) {
         // For text and URL shares the "path" is the content itself.
         texts.add(item.path);
         continue;
       }
       final file = File(item.path);
-      if (file.existsSync()) files.add(file);
+      if (!file.existsSync()) continue;
+      files.add(file);
+      final type = item.mimeType ?? '';
+      if (type == 'text/html' || type == 'application/xhtml+xml') {
+        htmlPaths.add(file.path);
+      }
     }
 
     return SharedContent(
       files: files,
+      htmlPaths: htmlPaths,
       text: texts.isEmpty ? null : texts.join('\n'),
     );
   }
