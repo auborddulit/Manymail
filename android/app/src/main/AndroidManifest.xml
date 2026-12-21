@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Lets WorkManager hold off a retry until there is actually a network,
-         rather than waking up to fail. Added by connectivity_plus too. -->
+         rather than waking up to fail. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- WorkManager needs these to retry a queued message in the background
