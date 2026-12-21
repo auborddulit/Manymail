@@ -10,7 +10,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
+import 'package:flutter/services.dart';
 
 /// Something shared into MailGyver from another app.
 class SharedContent {
@@ -55,16 +55,57 @@ bool isHtmlFile(File file) {
   return name.endsWith('.html') || name.endsWith('.htm');
 }
 
-/// Receives share-sheet intents.
-///
-/// Android hands shared files over as paths in a temporary cache directory,
-/// which it is free to clear. The attachment repository copies them into app
-/// storage immediately, so a draft that sits overnight still has its files.
-class ShareIntake {
-  ShareIntake({ReceiveSharingIntent? intent})
-    : _intent = intent ?? ReceiveSharingIntent.instance;
+/// One shared item as Android describes it: `path`, `name` and `mimeType` for
+/// a file already copied into the app's cache, or `text`.
+typedef SharedItem = Map<String, String?>;
 
-  final ReceiveSharingIntent _intent;
+/// Where shares come from. The app's own Android code in normal use
+/// (`MainActivity.kt`); a stand-in in tests.
+abstract interface class ShareSource {
+  /// What the app was launched with, if anything.
+  Future<List<SharedItem>> initial();
+
+  /// What is shared while the app runs.
+  Stream<List<SharedItem>> events();
+
+  /// Forgets the launch share, so it is not taken twice.
+  Future<void> reset();
+}
+
+/// The channel to `MainActivity.kt`, which copies every shared file into the
+/// cache whatever app or storage it comes from.
+class PlatformShareSource implements ShareSource {
+  const PlatformShareSource();
+
+  static const _methods = MethodChannel('mailgyver/share');
+  static const _events = EventChannel('mailgyver/share/events');
+
+  @override
+  Future<List<SharedItem>> initial() async =>
+      _items(await _methods.invokeMethod<List<Object?>>('initial'));
+
+  @override
+  Stream<List<SharedItem>> events() =>
+      _events.receiveBroadcastStream().map((e) => _items(e as List<Object?>?));
+
+  @override
+  Future<void> reset() => _methods.invokeMethod<void>('reset');
+
+  static List<SharedItem> _items(List<Object?>? raw) => [
+    for (final item in raw ?? const <Object?>[])
+      if (item is Map) item.cast<String, String?>(),
+  ];
+}
+
+/// Receives share-sheet and "Open with" intents.
+///
+/// Android's own code has already copied shared files into the cache, which
+/// the system is free to clear. The attachment repository copies them into
+/// app storage at once, so a draft that sits overnight still has its files.
+class ShareIntake {
+  ShareIntake({this._source = const PlatformShareSource()});
+
+  final ShareSource _source;
 
   /// A share waiting for a composer to take it.
   ///
@@ -103,8 +144,7 @@ class ShareIntake {
   /// Content shared while the app was not running.
   Future<SharedContent?> initial() async {
     try {
-      final media = await _intent.getInitialMedia();
-      return _toContent(media);
+      return toContent(await _source.initial());
     } catch (_) {
       // A share that cannot be read is not worth crashing the app over.
       return null;
@@ -113,40 +153,37 @@ class ShareIntake {
 
   /// Content shared while the app is already open.
   Stream<SharedContent> stream() =>
-      _intent.getMediaStream().map(_toContent).where((c) => !c.isEmpty);
+      _source.events().map(toContent).where((c) => !c.isEmpty);
 
   /// Tells the platform the share has been consumed, so reopening the app
   /// does not attach the same files again.
   Future<void> markHandled() async {
     try {
-      await _intent.reset();
+      await _source.reset();
     } catch (_) {
       // Nothing useful to do if the platform refuses.
     }
   }
 
-  SharedContent _toContent(List<SharedMediaFile> media) {
+  /// Sorts shared items into files and text.
+  @visibleForTesting
+  static SharedContent toContent(List<SharedItem> items) {
     final files = <File>[];
     final texts = <String>[];
     final htmlPaths = <String>{};
 
-    for (final item in media) {
-      // A text *file* (an .html opened with the app, a shared .txt) arrives
-      // typed as text, with a file path where the text would be.
-      final isFile =
-          item.path.startsWith('/') && File(item.path).existsSync();
-      if (!isFile &&
-          (item.type == SharedMediaType.text ||
-              item.type == SharedMediaType.url)) {
-        // For text and URL shares the "path" is the content itself.
-        texts.add(item.path);
-        continue;
-      }
-      final file = File(item.path);
+    for (final item in items) {
+      final text = item['text'];
+      if (text != null && text.trim().isNotEmpty) texts.add(text);
+
+      final path = item['path'];
+      if (path == null) continue;
+      final file = File(path);
       if (!file.existsSync()) continue;
       files.add(file);
-      final type = item.mimeType ?? '';
-      if (type == 'text/html' || type == 'application/xhtml+xml') {
+      final type = item['mimeType'] ?? '';
+      if (type.startsWith('text/html') ||
+          type.startsWith('application/xhtml+xml')) {
         htmlPaths.add(file.path);
       }
     }

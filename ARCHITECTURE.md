@@ -133,9 +133,17 @@ notification. Keeping them would also oblige the Play listing to justify a
 foreground service that does not exist.
 
 The app also registers share-sheet intent filters (`SEND`, `SEND_MULTIPLE`) so
-other apps can share text and files into a new message. Intent filters need no
-permission. Files shared in are **copied** into app storage immediately, because
-Android is free to clear the cache directory it hands them over in.
+other apps can share text and files into a new message, and a `VIEW` filter for
+`text/html` so an HTML file can be opened with the app as a newsletter. Intent
+filters need no permission.
+
+Shares are read by the app's own Android code (`MainActivity.kt`,
+`SharedFiles.kt`), not a plugin. Every shared `content://` link is copied into
+the cache through `ContentResolver`, under its display name, on a background
+thread. Guessing a file path from the link, as share plugins do, fails for
+document providers such as Nextcloud, SD cards and cloud drives. The copies are
+then **copied** into app storage, because Android is free to clear the cache;
+copies older than a day are cleared from the cache at the next share.
 
 ---
 
@@ -382,8 +390,10 @@ Console uses it to flag known-vulnerable SDKs.
   here makes Gradle try to auto-install the NDK through the deprecated
   `sdkmanager` shim, which crashes on current cmdline-tools. Install the NDK
   through Android Studio instead.
-- `compileSdk` is 37 rather than 36, because `receive_sharing_intent` compiles
-  against 37. `targetSdk` stays at 36, so runtime behaviour is unchanged.
+- `compileSdk` is 37 rather than 36. `receive_sharing_intent` needed it; that
+  plugin has since been replaced by MailGyver's own share handling
+  (`MainActivity.kt`, `SharedFiles.kt`), and 37 is kept because it changes
+  nothing at runtime: `targetSdk` stays at 36.
 - `compileSdkMinor = 0` accompanies it. Android 17 ships as the platform
   package `android-37.0`, but AGP turns a bare `compileSdk = 37` into the
   lookup hash `android-37`. That resolves when the platform was installed
@@ -393,8 +403,8 @@ Console uses it to flag known-vulnerable SDKs.
   `android-37.0`. Verified by building against an SDK with API 37 absent:
   fails without it, passes with it.
 - The same fix is applied to **plugin** modules from `android/build.gradle.kts`,
-  because `receive_sharing_intent` sets a bare `compileSdk 37` in its own build
-  file, which lives in the pub cache and cannot be edited. A
+  for any plugin that sets a bare `compileSdk 37` in its own build file, which
+  lives in the pub cache and cannot be edited (`receive_sharing_intent` did). A
   `finalizeDsl` callback adds the minor level to any library module asking for
   a bare 37, after its script runs and before AGP locks the DSL. Checked by
   printing every module's resolved `compileSdkVersion`: no module requests
