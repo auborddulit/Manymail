@@ -685,9 +685,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This server accepted your password over a connection without TLS. Anyone on the way could read it.';
 
   @override
-  String get whatItMeans => 'What this usually means';
-
-  @override
   String get serverCapabilities => 'What the server can do';
 
   @override
@@ -718,10 +715,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String stageFailed(Object stage) {
     return 'Failed at: $stage';
   }
-
-  @override
-  String get unknownError =>
-      'Something went wrong, with no explanation from the server.';
 
   @override
   String milliseconds(Object count) {
@@ -1194,4 +1187,170 @@ class AppLocalizationsEn extends AppLocalizations {
   String copyName(Object name) {
     return '$name (copy)';
   }
+
+  @override
+  String get failNetworkTitle => 'No network, or the server cannot be reached';
+
+  @override
+  String get failNetworkAdvice =>
+      'Check that the phone is online. If it is, the server may be down for a while.';
+
+  @override
+  String get failBusyTitle => 'The server is busy for now';
+
+  @override
+  String get failBusyAdvice =>
+      'This kind of answer is temporary: the mail will try again on its own.';
+
+  @override
+  String get failTlsTitle => 'The secure connection failed';
+
+  @override
+  String get failTlsAdvice =>
+      'The server\'s certificate could not be checked. If it is your own server with a home-made certificate, you can allow it in the domain settings, knowing that it removes a protection.';
+
+  @override
+  String get failSenderTitle => 'The server refused the sending address';
+
+  @override
+  String get failLoginTitle => 'Username or password refused';
+
+  @override
+  String get failLoginAdvice =>
+      'Check them in the domain settings. Some providers ask for an app password instead of the usual one.';
+
+  @override
+  String get failRecipientsTitle => 'The server refused the recipients';
+
+  @override
+  String get failRecipientsAdvice => 'Check the addresses in “To”.';
+
+  @override
+  String get failMessageTitle => 'The server refused the mail';
+
+  @override
+  String get failMessageAdvice =>
+      'It may be too heavy, or seen as unwanted. Read the server\'s answer below.';
+
+  @override
+  String get failMaybeSentTitle => 'Not sure whether it left';
+
+  @override
+  String get failMaybeSentAdvice =>
+      'The connection dropped just after the mail went out. Ask a recipient before sending it again, so nobody gets it twice.';
+
+  @override
+  String get failAlreadySendingTitle => 'This mail is already leaving';
+
+  @override
+  String get failAlreadySendingAdvice =>
+      'Wait a moment, then look in “To send” or “Sent”.';
+
+  @override
+  String get failDomainMissingTitle => 'The sending domain no longer exists';
+
+  @override
+  String get failDomainMissingAdvice => 'Choose another domain in “From”.';
+
+  @override
+  String get failNoRecipientsTitle => 'No recipient';
+
+  @override
+  String get failUnsafeAddressTitle => 'An address holds forbidden characters';
+
+  @override
+  String failUnsafeAddressAdvice(Object address) {
+    return 'Remove spaces and angle brackets from: $address';
+  }
+
+  @override
+  String get failOtherTitle => 'The mail could not leave';
+
+  @override
+  String get failOtherAdvice =>
+      'Read the server\'s answer, or the technical details.';
+
+  @override
+  String get sheetSendingTitle => 'Sending…';
+
+  @override
+  String get stepConnecting => 'Connection';
+
+  @override
+  String get stepIdentifying => 'Identification';
+
+  @override
+  String get stepAwaitingReply => 'Server\'s answer';
+
+  @override
+  String get sheetCanLeave => 'You can leave the app: sending goes on.';
+
+  @override
+  String get sentTitle => 'Mail sent';
+
+  @override
+  String sentPartial(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count addresses were refused:',
+      one: '1 address was refused:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get writeNewMail => 'Write a new mail';
+
+  @override
+  String get seeInSent => 'See in Sent';
+
+  @override
+  String get notYetTitle => 'Not gone yet';
+
+  @override
+  String get notYetStopped =>
+      'It is kept in “To send”. Automatic attempts have stopped: try again yourself.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get whatToDo => 'What you can do';
+
+  @override
+  String get editMail => 'Edit the mail';
+
+  @override
+  String get technicalDetails => 'Technical details';
+
+  @override
+  String get hideDetails => 'Hide details';
+
+  @override
+  String get sentBody => 'The server accepted it.';
+
+  @override
+  String get sentListNote =>
+      'If it is a moderated mailing list (Sympa…), it will send you a mail to approve the distribution.';
+
+  @override
+  String get notYetBody =>
+      'It is kept in “To send” and will leave on its own. You have nothing to do.';
+
+  @override
+  String failSenderAdvice(Object address) {
+    return 'Check that $address is allowed to send with this account, or pick another address in “From”. The app sent it exactly as you typed it.';
+  }
+
+  @override
+  String stepConnectingTo(Object host) {
+    return 'Connection to $host';
+  }
+
+  @override
+  String get stepSending => 'Sending the mail';
+
+  @override
+  String get serverAnswered => 'What it answered:';
 }

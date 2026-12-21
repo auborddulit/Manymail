@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import '../../background/retry_policy.dart';
 import '../../data/models/outgoing_message.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/failure_text.dart';
 import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
@@ -203,7 +204,7 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
         content: Text(
           result.outcome.success
               ? l.sentBanner
-              : result.outcome.failure?.summary ?? l.stillFailing,
+              : '${l.stillFailing} · ${l.explain(result.outcome.failure).title}',
         ),
       ),
     );

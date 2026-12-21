@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/failure_text.dart';
 import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../smtp/connection_tester.dart';
@@ -138,13 +139,15 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
           ),
         ],
 
-        if (report?.failure?.hint != null) ...[
+        if (report != null &&
+            !report.success &&
+            l.explain(report.failure).advice != null) ...[
           const SizedBox(height: 12),
           ResultBanner(
             icon: Icons.info_outline,
             tone: ResultTone.info,
-            title: l.whatItMeans,
-            body: report!.failure!.hint!,
+            title: l.whatToDo,
+            body: l.explain(report.failure).advice!,
           ),
         ],
 
@@ -201,10 +204,10 @@ class _Summary extends StatelessWidget {
     return ResultBanner(
       icon: Icons.error_outline,
       tone: ResultTone.error,
-      title: l.stageFailed(l.stage(failure?.stage ?? SmtpStage.connect)),
+      title: l.explain(failure).title,
       body: failure?.serverResponse?.isNotEmpty ?? false
           ? failure!.serverResponse!
-          : failure?.summary ?? l.unknownError,
+          : l.stageFailed(l.stage(failure?.stage ?? SmtpStage.connect)),
       monospaceBody: failure?.serverResponse?.isNotEmpty ?? false,
     );
   }

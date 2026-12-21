@@ -1286,12 +1286,6 @@ abstract class AppLocalizations {
   /// **'This server accepted your password over a connection without TLS. Anyone on the way could read it.'**
   String get cleartextSentBody;
 
-  /// No description provided for @whatItMeans.
-  ///
-  /// In en, this message translates to:
-  /// **'What this usually means'**
-  String get whatItMeans;
-
   /// No description provided for @serverCapabilities.
   ///
   /// In en, this message translates to:
@@ -1333,12 +1327,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed at: {stage}'**
   String stageFailed(Object stage);
-
-  /// No description provided for @unknownError.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong, with no explanation from the server.'**
-  String get unknownError;
 
   /// No description provided for @milliseconds.
   ///
@@ -2107,6 +2095,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} (copy)'**
   String copyName(Object name);
+
+  /// No description provided for @failNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No network, or the server cannot be reached'**
+  String get failNetworkTitle;
+
+  /// No description provided for @failNetworkAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the phone is online. If it is, the server may be down for a while.'**
+  String get failNetworkAdvice;
+
+  /// No description provided for @failBusyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy for now'**
+  String get failBusyTitle;
+
+  /// No description provided for @failBusyAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of answer is temporary: the mail will try again on its own.'**
+  String get failBusyAdvice;
+
+  /// No description provided for @failTlsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The secure connection failed'**
+  String get failTlsTitle;
+
+  /// No description provided for @failTlsAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s certificate could not be checked. If it is your own server with a home-made certificate, you can allow it in the domain settings, knowing that it removes a protection.'**
+  String get failTlsAdvice;
+
+  /// No description provided for @failSenderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused the sending address'**
+  String get failSenderTitle;
+
+  /// No description provided for @failLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or password refused'**
+  String get failLoginTitle;
+
+  /// No description provided for @failLoginAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Check them in the domain settings. Some providers ask for an app password instead of the usual one.'**
+  String get failLoginAdvice;
+
+  /// No description provided for @failRecipientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused the recipients'**
+  String get failRecipientsTitle;
+
+  /// No description provided for @failRecipientsAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the addresses in “To”.'**
+  String get failRecipientsAdvice;
+
+  /// No description provided for @failMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused the mail'**
+  String get failMessageTitle;
+
+  /// No description provided for @failMessageAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'It may be too heavy, or seen as unwanted. Read the server\'s answer below.'**
+  String get failMessageAdvice;
+
+  /// No description provided for @failMaybeSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure whether it left'**
+  String get failMaybeSentTitle;
+
+  /// No description provided for @failMaybeSentAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped just after the mail went out. Ask a recipient before sending it again, so nobody gets it twice.'**
+  String get failMaybeSentAdvice;
+
+  /// No description provided for @failAlreadySendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This mail is already leaving'**
+  String get failAlreadySendingTitle;
+
+  /// No description provided for @failAlreadySendingAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a moment, then look in “To send” or “Sent”.'**
+  String get failAlreadySendingAdvice;
+
+  /// No description provided for @failDomainMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The sending domain no longer exists'**
+  String get failDomainMissingTitle;
+
+  /// No description provided for @failDomainMissingAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another domain in “From”.'**
+  String get failDomainMissingAdvice;
+
+  /// No description provided for @failNoRecipientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipient'**
+  String get failNoRecipientsTitle;
+
+  /// No description provided for @failUnsafeAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An address holds forbidden characters'**
+  String get failUnsafeAddressTitle;
+
+  /// No description provided for @failUnsafeAddressAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove spaces and angle brackets from: {address}'**
+  String failUnsafeAddressAdvice(Object address);
+
+  /// No description provided for @failOtherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The mail could not leave'**
+  String get failOtherTitle;
+
+  /// No description provided for @failOtherAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the server\'s answer, or the technical details.'**
+  String get failOtherAdvice;
+
+  /// No description provided for @sheetSendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sheetSendingTitle;
+
+  /// No description provided for @stepConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get stepConnecting;
+
+  /// No description provided for @stepIdentifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Identification'**
+  String get stepIdentifying;
+
+  /// No description provided for @stepAwaitingReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Server\'s answer'**
+  String get stepAwaitingReply;
+
+  /// No description provided for @sheetCanLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave the app: sending goes on.'**
+  String get sheetCanLeave;
+
+  /// No description provided for @sentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail sent'**
+  String get sentTitle;
+
+  /// No description provided for @sentPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 address was refused:} other{{count} addresses were refused:}}'**
+  String sentPartial(num count);
+
+  /// No description provided for @writeNewMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a new mail'**
+  String get writeNewMail;
+
+  /// No description provided for @seeInSent.
+  ///
+  /// In en, this message translates to:
+  /// **'See in Sent'**
+  String get seeInSent;
+
+  /// No description provided for @notYetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not gone yet'**
+  String get notYetTitle;
+
+  /// No description provided for @notYetStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'It is kept in “To send”. Automatic attempts have stopped: try again yourself.'**
+  String get notYetStopped;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @whatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can do'**
+  String get whatToDo;
+
+  /// No description provided for @editMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the mail'**
+  String get editMail;
+
+  /// No description provided for @technicalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get technicalDetails;
+
+  /// No description provided for @hideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get hideDetails;
+
+  /// No description provided for @sentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server accepted it.'**
+  String get sentBody;
+
+  /// No description provided for @sentListNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is a moderated mailing list (Sympa…), it will send you a mail to approve the distribution.'**
+  String get sentListNote;
+
+  /// No description provided for @notYetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is kept in “To send” and will leave on its own. You have nothing to do.'**
+  String get notYetBody;
+
+  /// No description provided for @failSenderAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that {address} is allowed to send with this account, or pick another address in “From”. The app sent it exactly as you typed it.'**
+  String failSenderAdvice(Object address);
+
+  /// No description provided for @stepConnectingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection to {host}'**
+  String stepConnectingTo(Object host);
+
+  /// No description provided for @stepSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the mail'**
+  String get stepSending;
+
+  /// No description provided for @serverAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'What it answered:'**
+  String get serverAnswered;
 }
 
 class _AppLocalizationsDelegate

@@ -731,32 +731,45 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // instead of inserting a second copy of the message.
     await _saveQueue;
     if (!mounted) return;
-    final result = await ref
-        .read(sendCoordinatorProvider)
-        .send(_withBody(_message!).copyWith(id: _savedId));
 
-    _savedId = result.message.id ?? _savedId;
-    if (!mounted) return;
-    setState(() {
-      _sending = false;
-      _message = result.message;
-      _finished = result.outcome.success;
-    });
+    final host = ref
+        .read(domainsProvider)
+        .value
+        ?.where((d) => d.id == message.domainId)
+        .firstOrNull
+        ?.host;
+    final coordinator = ref.read(sendCoordinatorProvider);
 
-    await showSendResultSheet(
+    final choice = await showSendSheet(
       context: context,
-      outcome: result.outcome,
-      onDone: () {
-        if (!mounted) return;
-        if (result.outcome.success) context.go(Routes.sent);
+      host: host,
+      // A retry from the sheet sends the stored copy, which already knows its
+      // row and its attempts.
+      attempt: (onProgress) => coordinator.send(
+        _withBody(_message!).copyWith(id: _savedId),
+        onProgress: onProgress,
+      ),
+      onSettled: (result) {
+        _savedId = result.message.id ?? _savedId;
+        _message = result.message;
+        // Sent or waiting in "To send": either way this screen is done with it.
+        _finished =
+            result.outcome.success || result.outcome.isRetryable;
       },
-      onKeepInOutbox: result.outcome.isRetryable
-          ? () {
-              _finished = true;
-              if (mounted) context.go(Routes.outbox);
-            }
-          : null,
     );
+
+    if (!mounted) return;
+    setState(() => _sending = false);
+    switch (choice) {
+      case SendSheetChoice.writeNew:
+        context.go(Routes.freshCompose());
+      case SendSheetChoice.seeSent:
+        context.go(Routes.sent);
+      case SendSheetChoice.seeOutbox:
+        context.go(Routes.outbox);
+      case SendSheetChoice.edit:
+        break;
+    }
   }
 
   Future<void> _saveDraft() async {

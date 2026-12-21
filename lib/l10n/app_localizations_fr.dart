@@ -691,9 +691,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce serveur a accepté ton mot de passe sur une connexion sans TLS. N\'importe qui en chemin pouvait le lire.';
 
   @override
-  String get whatItMeans => 'Ce que ça veut dire, en général';
-
-  @override
   String get serverCapabilities => 'Ce que sait faire le serveur';
 
   @override
@@ -724,10 +721,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String stageFailed(Object stage) {
     return 'Échec à l\'étape : $stage';
   }
-
-  @override
-  String get unknownError =>
-      'Quelque chose n\'a pas marché, sans explication du serveur.';
 
   @override
   String milliseconds(Object count) {
@@ -1201,4 +1194,171 @@ class AppLocalizationsFr extends AppLocalizations {
   String copyName(Object name) {
     return '$name (copie)';
   }
+
+  @override
+  String get failNetworkTitle => 'Pas de réseau, ou serveur injoignable';
+
+  @override
+  String get failNetworkAdvice =>
+      'Vérifie que le téléphone a du réseau. Si oui, le serveur est peut-être en panne un moment.';
+
+  @override
+  String get failBusyTitle => 'Le serveur est occupé pour l\'instant';
+
+  @override
+  String get failBusyAdvice =>
+      'Ce genre de réponse est passager : le mail réessaiera tout seul.';
+
+  @override
+  String get failTlsTitle => 'La connexion sécurisée a échoué';
+
+  @override
+  String get failTlsAdvice =>
+      'Le certificat du serveur n\'a pas pu être vérifié. Si c\'est ton propre serveur avec un certificat fait maison, tu peux l\'autoriser dans les réglages du domaine, en sachant que ça retire une protection.';
+
+  @override
+  String get failSenderTitle => 'Le serveur a refusé l\'adresse d\'envoi';
+
+  @override
+  String get failLoginTitle => 'Identifiant ou mot de passe refusé';
+
+  @override
+  String get failLoginAdvice =>
+      'Vérifie-les dans les réglages du domaine. Certains services demandent un mot de passe d\'application à la place du mot de passe habituel.';
+
+  @override
+  String get failRecipientsTitle => 'Le serveur a refusé les destinataires';
+
+  @override
+  String get failRecipientsAdvice => 'Vérifie les adresses dans « À ».';
+
+  @override
+  String get failMessageTitle => 'Le serveur a refusé la lettre';
+
+  @override
+  String get failMessageAdvice =>
+      'Elle est peut-être trop lourde, ou jugée indésirable. Lis la réponse du serveur ci-dessous.';
+
+  @override
+  String get failMaybeSentTitle => 'On ne sait pas si elle est partie';
+
+  @override
+  String get failMaybeSentAdvice =>
+      'La connexion a coupé juste après l\'envoi. Demande à un destinataire avant de la renvoyer, pour que personne ne la reçoive deux fois.';
+
+  @override
+  String get failAlreadySendingTitle => 'Ce mail est déjà en train de partir';
+
+  @override
+  String get failAlreadySendingAdvice =>
+      'Attends un instant, puis regarde dans « À envoyer » ou « Envoyés ».';
+
+  @override
+  String get failDomainMissingTitle => 'Le domaine d\'envoi n\'existe plus';
+
+  @override
+  String get failDomainMissingAdvice => 'Choisis un autre domaine dans « De ».';
+
+  @override
+  String get failNoRecipientsTitle => 'Aucun destinataire';
+
+  @override
+  String get failUnsafeAddressTitle =>
+      'Une adresse contient des caractères interdits';
+
+  @override
+  String failUnsafeAddressAdvice(Object address) {
+    return 'Enlève les espaces et les chevrons de : $address';
+  }
+
+  @override
+  String get failOtherTitle => 'La lettre n\'a pas pu partir';
+
+  @override
+  String get failOtherAdvice =>
+      'Lis la réponse du serveur, ou les détails techniques.';
+
+  @override
+  String get sheetSendingTitle => 'Envoi en cours…';
+
+  @override
+  String get stepConnecting => 'Connexion';
+
+  @override
+  String get stepIdentifying => 'Identification';
+
+  @override
+  String get stepAwaitingReply => 'Réponse du serveur';
+
+  @override
+  String get sheetCanLeave => 'Tu peux quitter l\'appli : l\'envoi continue.';
+
+  @override
+  String get sentTitle => 'Lettre envoyée';
+
+  @override
+  String sentPartial(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adresses ont été refusées :',
+      one: '1 adresse a été refusée :',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get writeNewMail => 'Écrire un nouveau mail';
+
+  @override
+  String get seeInSent => 'Voir dans Envoyés';
+
+  @override
+  String get notYetTitle => 'Pas encore partie';
+
+  @override
+  String get notYetStopped =>
+      'Elle est rangée dans « À envoyer ». Les essais automatiques sont arrêtés : réessaie toi-même.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get whatToDo => 'Ce que tu peux faire';
+
+  @override
+  String get editMail => 'Modifier le mail';
+
+  @override
+  String get technicalDetails => 'Détails techniques';
+
+  @override
+  String get hideDetails => 'Masquer les détails';
+
+  @override
+  String get sentBody => 'Le serveur l\'a acceptée.';
+
+  @override
+  String get sentListNote =>
+      'Si c\'est une liste de diffusion modérée (Sympa…), elle t\'enverra un mail pour valider la distribution.';
+
+  @override
+  String get notYetBody =>
+      'Elle est rangée dans « À envoyer » et partira toute seule. Tu n\'as rien à faire.';
+
+  @override
+  String failSenderAdvice(Object address) {
+    return 'Vérifie que $address a le droit d\'envoyer avec ce compte, ou choisis une autre adresse dans « De ». L\'appli l\'a envoyée telle que tu l\'as tapée.';
+  }
+
+  @override
+  String stepConnectingTo(Object host) {
+    return 'Connexion à $host';
+  }
+
+  @override
+  String get stepSending => 'Envoi de la lettre';
+
+  @override
+  String get serverAnswered => 'Ce qu\'il a répondu :';
 }
