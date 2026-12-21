@@ -79,11 +79,12 @@ class MailDomain {
   bool get requiresPassword => authMode != SmtpAuthMode.none;
 
   /// True when credentials would cross an unencrypted link in a recoverable
-  /// form. The domain editor and the send path both surface this.
+  /// form. Only an explicit PLAIN or LOGIN does that: on auto-detect the send
+  /// path refuses rather than expose the password.
   bool get sendsCredentialsInCleartext =>
       !security.isEncrypted &&
       requiresPassword &&
-      (authMode.exposesPasswordInCleartext || authMode == SmtpAuthMode.auto);
+      authMode.exposesPasswordInCleartext;
 
   MailDomain copyWith({
     int? id,
