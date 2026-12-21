@@ -49,6 +49,9 @@ final _shellKey = GlobalKey<NavigatorState>();
 final routerProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: Routes.compose,
+    // Any address the app does not know (an old link, a file handed over by
+    // another app) lands on the composer instead of an error page.
+    onException: (context, state, router) => router.go(Routes.compose),
     routes: [
       // Destinations inside the bottom navigation bar.
       ShellRoute(
