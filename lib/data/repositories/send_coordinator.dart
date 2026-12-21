@@ -10,6 +10,7 @@ import 'dart:math';
 
 import '../../background/outbox_scheduler.dart';
 import '../../smtp/send_service.dart';
+import '../../smtp/smtp_failure.dart';
 import '../models/outgoing_message.dart';
 import '../outbox_transition.dart';
 import 'attachment_repository.dart';
@@ -43,9 +44,13 @@ class SendCoordinator {
   ///
   /// Returns the outcome alongside the stored message, whose status is now
   /// `sent`, `queued` (retryable failure) or `failed` (refused).
+  ///
+  /// Set [reschedule] to false when the caller books the next wake-up itself
+  /// once it is done, as the background worker does.
   Future<({SendOutcome outcome, OutgoingMessage message})> send(
-    OutgoingMessage message,
-  ) async {
+    OutgoingMessage message, {
+    bool reschedule = true,
+  }) async {
     final domain = await domains.getById(message.domainId ?? -1);
 
     if (domain == null) {
@@ -63,10 +68,23 @@ class SendCoordinator {
       );
     }
 
-    // Mark in flight first, so an interrupted send leaves a recoverable record.
-    final id = await messages.save(
-      message.copyWith(status: MessageStatus.sending),
-    );
+    // Claim the message first: this both marks it in flight, so an interrupted
+    // send leaves a recoverable record, and stops a second sender from
+    // picking it up at the same time.
+    final id = await messages.claimForSending(message);
+    if (id == null) {
+      final current = message.id == null
+          ? null
+          : await messages.getById(message.id!);
+      return (
+        outcome: SendOutcome(
+          success: false,
+          transcript: '',
+          failure: _alreadyClaimed(),
+        ),
+        message: current ?? message,
+      );
+    }
     final inFlight = message.copyWith(id: id, status: MessageStatus.sending);
 
     final password = await domains.passwordFor(domain);
@@ -89,6 +107,7 @@ class SendCoordinator {
     // Keep the background schedule in step with what is actually waiting.
     // Scheduling is best-effort: on a platform without WorkManager, or when
     // the OS refuses, the message still sits in the outbox for a manual retry.
+    if (!reschedule) return (outcome: outcome, message: settled);
     try {
       await scheduler.scheduleNextFrom(messages);
     } catch (_) {
@@ -97,4 +116,11 @@ class SendCoordinator {
 
     return (outcome: outcome, message: settled);
   }
+
+  /// Why a send was skipped: another sender holds the message.
+  static SmtpFailure _alreadyClaimed() => SmtpFailure(
+    kind: SmtpFailureKind.unknown,
+    stage: SmtpStage.connect,
+    summary: 'This message is already being sent, or has changed meanwhile.',
+  );
 }

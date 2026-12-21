@@ -65,14 +65,22 @@ class OutboxWorker {
         attachments: AttachmentRepository(database),
       );
 
+      // Settle anything a killed run left "sending", so it does not sit in
+      // the outbox forever.
+      await messages.recoverInterruptedSends();
+
       for (final message in await _dueMessages(messages)) {
-        // The coordinator books the next attempt (or gives up) itself, so the
-        // worker does not duplicate that decision.
-        await coordinator.send(message);
+        // No rescheduling per message: replacing the unique work from inside
+        // it would cancel this very run halfway through the loop.
+        await coordinator.send(message, reschedule: false);
       }
 
-      // Line up the next wake-up for whatever is still waiting.
-      await const OutboxScheduler().scheduleNextFrom(messages);
+      // Line up the next wake-up for whatever is still waiting, once, after
+      // this run, without cancelling it.
+      await const OutboxScheduler().scheduleNextFrom(
+        messages,
+        fromRunningTask: true,
+      );
       return true;
     } catch (_) {
       // Never let an exception escape into the platform: an uncaught error

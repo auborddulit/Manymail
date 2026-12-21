@@ -43,9 +43,13 @@ final domainRepositoryProvider = Provider<DomainRepository>(
   ),
 );
 
-final messageRepositoryProvider = Provider<MessageRepository>(
-  (ref) => MessageRepository(ref.watch(databaseProvider)),
-);
+final messageRepositoryProvider = Provider<MessageRepository>((ref) {
+  final repository = MessageRepository(ref.watch(databaseProvider));
+  // Settle sends a killed app left "sending", so they do not stay stuck in
+  // the outbox. Best-effort: a failure here only leaves them as they were.
+  repository.recoverInterruptedSends().ignore();
+  return repository;
+});
 
 final attachmentRepositoryProvider = Provider<AttachmentRepository>(
   (ref) => AttachmentRepository(ref.watch(databaseProvider)),

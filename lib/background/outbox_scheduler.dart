@@ -30,14 +30,24 @@ class OutboxScheduler {
       Workmanager().initialize(callbackDispatcher);
 
   /// Asks WorkManager to run the outbox after [delay], once there is a network.
-  Future<void> scheduleIn(Duration delay) => Workmanager().registerOneOffTask(
+  ///
+  /// From the app, the newest computed time replaces the pending run. From
+  /// inside a running outbox task ([fromRunningTask]), the new run is chained
+  /// after the current one instead: replacing it would cancel the very task
+  /// that is asking.
+  Future<void> scheduleIn(
+    Duration delay, {
+    bool fromRunningTask = false,
+  }) => Workmanager().registerOneOffTask(
     uniqueName,
     outboxTaskName,
     initialDelay: delay.isNegative ? Duration.zero : delay,
     // No point waking without a network — this work is nothing but network.
     constraints: Constraints(networkType: NetworkType.connected),
-    // Replace, so the newest computed time wins.
-    existingWorkPolicy: ExistingWorkPolicy.replace,
+    // `update` maps to APPEND_OR_REPLACE on Android.
+    existingWorkPolicy: fromRunningTask
+        ? ExistingWorkPolicy.update
+        : ExistingWorkPolicy.replace,
     // Applies only if the task itself fails to complete, not to message retry.
     backoffPolicy: BackoffPolicy.exponential,
     backoffPolicyDelay: const Duration(minutes: 1),
@@ -47,14 +57,18 @@ class OutboxScheduler {
   ///
   /// Cancels the pending run when nothing is waiting, so an empty outbox does
   /// not keep waking the device.
-  Future<void> scheduleNextFrom(MessageRepository messages) async {
+  Future<void> scheduleNextFrom(
+    MessageRepository messages, {
+    bool fromRunningTask = false,
+  }) async {
     final outbox = await messages.watchOutbox().first;
     final waiting = outbox
         .where((m) => m.status == MessageStatus.queued)
         .toList();
 
     if (waiting.isEmpty) {
-      await cancel();
+      // A running task finishes on its own; cancelling would stop it.
+      if (!fromRunningTask) await cancel();
       return;
     }
 
@@ -67,10 +81,13 @@ class OutboxScheduler {
     }
 
     if (earliest == null) {
-      await cancel();
+      if (!fromRunningTask) await cancel();
       return;
     }
-    await scheduleIn(earliest.difference(now));
+    await scheduleIn(
+      earliest.difference(now),
+      fromRunningTask: fromRunningTask,
+    );
   }
 
   Future<void> cancel() => Workmanager().cancelByUniqueName(uniqueName);

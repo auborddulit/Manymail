@@ -106,6 +106,59 @@ class MessageRepository {
     return id;
   }
 
+  /// Marks [message] as in flight, but only if nobody else got there first.
+  ///
+  /// The row is switched to `sending` only while it still has the status the
+  /// caller read, in one UPDATE. Two senders racing for the same message (the
+  /// background worker and a tap on "Retry", say) cannot both win, so the
+  /// message cannot go out twice. Returns the id of the claimed row, or null
+  /// when the message was already taken or has changed under the caller.
+  Future<int?> claimForSending(OutgoingMessage message) async {
+    final claimed = message.copyWith(
+      status: MessageStatus.sending,
+      updatedAt: DateTime.now(),
+    );
+    final id = message.id;
+    if (id == null) return insert(claimed);
+    final changed =
+        await (_db.update(_db.messages)..where(
+              (m) => m.id.equals(id) & m.status.equalsValue(message.status),
+            ))
+            .write(_toCompanion(claimed));
+    return changed == 1 ? id : null;
+  }
+
+  /// Settles messages left "sending" by a run that never finished.
+  ///
+  /// A send can be cut short by the system killing the app or the background
+  /// task. Nobody can tell afterwards whether the server took the message, so
+  /// it is not retried on its own: it is marked failed with an explanation,
+  /// and the user decides whether to send it again. Only rows untouched for
+  /// [olderThan] are considered, so a send still running elsewhere is left
+  /// alone. Returns how many messages were settled.
+  Future<int> recoverInterruptedSends({
+    Duration olderThan = const Duration(minutes: 30),
+  }) {
+    final cutoff = DateTime.now().subtract(olderThan);
+    return (_db.update(_db.messages)..where(
+          (m) =>
+              m.status.equalsValue(MessageStatus.sending) &
+              m.updatedAt.isSmallerThanValue(cutoff),
+        ))
+        .write(
+          MessagesCompanion(
+            status: const Value(MessageStatus.failed),
+            updatedAt: Value(DateTime.now()),
+            nextRetryAt: const Value(null),
+            lastError: const Value(
+              'The send was interrupted and it is not known whether the '
+              'server received the message. Check with a recipient before '
+              'sending it again.',
+            ),
+          ),
+        );
+  }
+
   Future<void> delete(int id) =>
       (_db.delete(_db.messages)..where((m) => m.id.equals(id))).go();
 
