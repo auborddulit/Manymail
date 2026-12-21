@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/validation/rfc5322.dart';
 import '../../data/models/mail_domain.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 
@@ -30,10 +31,11 @@ class PresetListScreen extends ConsumerWidget {
         ref.watch(domainsProvider).value ?? const <MailDomain>[];
     final domain =
         domains.where((MailDomain d) => d.id == domainId).firstOrNull;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Identities'),
+        title: Text(l.identities),
         bottom: domain == null
             ? null
             : PreferredSize(
@@ -48,7 +50,7 @@ class PresetListScreen extends ConsumerWidget {
               ),
         actions: [
           IconButton(
-            tooltip: 'Add identity',
+            tooltip: l.identityAdd,
             icon: const Icon(Icons.add),
             onPressed: () => context.push(Routes.newPreset(domainId)),
           ),
@@ -56,7 +58,7 @@ class PresetListScreen extends ConsumerWidget {
       ),
       body: presets.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        error: (e, _) => Center(child: Text(l.loadFailed)),
         data: (items) => items.isEmpty
             ? const _Empty()
             : _PresetList(domainId: domainId, presets: items, domain: domain),
@@ -123,14 +125,11 @@ class _Empty extends StatelessWidget {
   const _Empty();
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: EdgeInsets.all(32),
+      padding: const EdgeInsets.all(32),
       child: Text(
-        'No saved identities.\n\n'
-        'Identities are shortcuts that fill in the address and display name '
-        'when you write a message. You can always type something different '
-        'instead.',
+        AppLocalizations.of(context).noIdentities,
         textAlign: TextAlign.center,
       ),
     ),

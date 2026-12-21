@@ -404,4 +404,342 @@ class AppLocalizationsFr extends AppLocalizations {
   String linkNotOpened(Object url) {
     return 'Aucune appli n\'a pu ouvrir ce lien : $url';
   }
+
+  @override
+  String get securityNone => 'Aucune (non chiffrée)';
+
+  @override
+  String get securityImplicitTls => 'TLS direct (SSL)';
+
+  @override
+  String get authAuto => 'Automatique';
+
+  @override
+  String get authNone => 'Sans identification';
+
+  @override
+  String get statusDraft => 'Brouillon';
+
+  @override
+  String get statusQueued => 'En attente';
+
+  @override
+  String get statusSending => 'En cours d\'envoi';
+
+  @override
+  String get statusSent => 'Envoyé';
+
+  @override
+  String get statusFailed => 'Pas parti';
+
+  @override
+  String get stageConnect => 'Connexion';
+
+  @override
+  String get stageGreeting => 'Accueil du serveur';
+
+  @override
+  String get stageAuthenticate => 'Identification';
+
+  @override
+  String get stageSender => 'Expéditeur (MAIL FROM)';
+
+  @override
+  String get stageRecipient => 'Destinataire (RCPT TO)';
+
+  @override
+  String get stageData => 'Envoi du mail';
+
+  @override
+  String get stageQuit => 'Déconnexion';
+
+  @override
+  String get domainAdd => 'Ajouter un domaine';
+
+  @override
+  String get domainEdit => 'Modifier le domaine';
+
+  @override
+  String get identities => 'Identités';
+
+  @override
+  String get sectionIdentity => 'Identité';
+
+  @override
+  String get domainLabel => 'Nom';
+
+  @override
+  String get domainLabelHelp =>
+      'Affiché quand tu écris, par exemple « lettre »';
+
+  @override
+  String get domainLabelMissing => 'Donne un nom à ce domaine.';
+
+  @override
+  String get domainField => 'Domaine';
+
+  @override
+  String get domainFieldHelp => 'Sert à former l\'adresse d\'envoi';
+
+  @override
+  String get domainMissing => 'Tape un domaine.';
+
+  @override
+  String get domainInvalid =>
+      'Ça ne ressemble pas à un domaine, comme exemple.fr.';
+
+  @override
+  String get sectionSmtpServer => 'Serveur d\'envoi (SMTP)';
+
+  @override
+  String get host => 'Serveur';
+
+  @override
+  String get hostMissing => 'Tape l\'adresse du serveur.';
+
+  @override
+  String get securityField => 'Chiffrement';
+
+  @override
+  String get port => 'Port';
+
+  @override
+  String portHelp(Object port, Object security) {
+    return 'Habituel pour $security : $port';
+  }
+
+  @override
+  String get portInvalid => 'Tape un port entre 1 et 65535.';
+
+  @override
+  String get unencryptedWarning =>
+      'Cette connexion n\'est pas chiffrée. Tout ce qui y passe, ton mot de passe compris, peut être lu en chemin.';
+
+  @override
+  String get sectionAuthentication => 'Identification';
+
+  @override
+  String get authHelp =>
+      'Ces informations ouvrent seulement la connexion. Elles ne limitent pas l\'adresse d\'où tu peux envoyer.';
+
+  @override
+  String get authMethod => 'Méthode';
+
+  @override
+  String get username => 'Identifiant';
+
+  @override
+  String get password => 'Mot de passe';
+
+  @override
+  String get passwordHelpNew =>
+      'Gardé dans le coffre-fort d\'Android, jamais dans la base de l\'appli';
+
+  @override
+  String get passwordHelpReplace => 'Sera remplacé à l\'enregistrement';
+
+  @override
+  String get passwordHelpKeep =>
+      'Laisse vide pour garder le mot de passe enregistré';
+
+  @override
+  String get domainIsDefault => 'Domaine par défaut';
+
+  @override
+  String get domainIsDefaultHelp => 'Choisi d\'office quand tu écris un mail';
+
+  @override
+  String get advanced => 'Avancé';
+
+  @override
+  String get defaultAlias => 'Alias par défaut';
+
+  @override
+  String get defaultAliasHelp =>
+      'Rempli quand tu écris ; tu peux encore le changer';
+
+  @override
+  String get defaultDisplayName => 'Nom affiché par défaut';
+
+  @override
+  String get defaultReplyTo => 'Adresse de réponse par défaut (Reply-To)';
+
+  @override
+  String get timeoutSeconds => 'Délai de connexion (secondes)';
+
+  @override
+  String get allowBadCertificates => 'Accepter les certificats invalides';
+
+  @override
+  String get allowBadCertificatesHelp =>
+      'Accepte les certificats expirés, auto-signés ou pour un autre nom. Ça retire la protection de TLS contre une connexion détournée.';
+
+  @override
+  String get allowBadCertificatesWarning =>
+      'Avec ceci activé, l\'appli ne peut pas distinguer le vrai serveur d\'un imposteur.';
+
+  @override
+  String get testConnection => 'Tester la connexion';
+
+  @override
+  String get domains => 'Domaines d\'envoi';
+
+  @override
+  String get defaultChip => 'Par défaut';
+
+  @override
+  String get cleartextWarning => 'Le mot de passe passerait sans chiffrement';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get duplicate => 'Dupliquer';
+
+  @override
+  String get makeDefault => 'Mettre par défaut';
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String deleteDomainTitle(Object name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String get deleteDomainBody =>
+      'Ses identités et son mot de passe enregistré seront effacés aussi.';
+
+  @override
+  String deleteDomainUsed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count mails (brouillons, en attente ou envoyés) utilisent ce domaine. Ils seront gardés, mais ne pourront plus partir.',
+      one: '1 mail (brouillon, en attente ou envoyé) utilise ce domaine. Il sera gardé, mais ne pourra plus partir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noDomainsTitle => 'Aucun domaine pour l\'instant';
+
+  @override
+  String get noDomainsBody =>
+      'Ajoute un domaine et son serveur d\'envoi. Tu choisis la partie avant le @ à chaque mail que tu écris.';
+
+  @override
+  String get domainsNotLoaded =>
+      'Les domaines n\'ont pas pu être chargés. Ferme l\'appli et rouvre-la.';
+
+  @override
+  String get identityAdd => 'Ajouter une identité';
+
+  @override
+  String get identityNew => 'Nouvelle identité';
+
+  @override
+  String get identityEdit => 'Modifier l\'identité';
+
+  @override
+  String get noIdentities =>
+      'Aucune identité enregistrée.\n\nUne identité est un raccourci qui remplit l\'adresse et le nom quand tu écris un mail. Tu peux toujours taper autre chose.';
+
+  @override
+  String get identityName => 'Nom de l\'identité';
+
+  @override
+  String get identityNameHelp =>
+      'Affiché sur le raccourci, par exemple « Factures »';
+
+  @override
+  String get identityNameMissing => 'Donne un nom à cette identité.';
+
+  @override
+  String get alias => 'Alias';
+
+  @override
+  String get aliasMissing => 'Tape un alias.';
+
+  @override
+  String get displayName => 'Nom affiché';
+
+  @override
+  String get replyToOptional => 'Adresse de réponse, Reply-To (facultatif)';
+
+  @override
+  String get signatureOverride => 'Signature propre (facultatif)';
+
+  @override
+  String get signatureOverrideHelp =>
+      'Remplace la signature habituelle pour cette identité';
+
+  @override
+  String get fromPreview => 'L\'expéditeur s\'affichera ainsi';
+
+  @override
+  String get loadFailed =>
+      'Ceci n\'a pas pu être chargé. Ferme l\'appli et rouvre-la.';
+
+  @override
+  String get cleartextSentTitle => 'Mot de passe envoyé sans chiffrement';
+
+  @override
+  String get cleartextSentBody =>
+      'Ce serveur a accepté ton mot de passe sur une connexion sans TLS. N\'importe qui en chemin pouvait le lire.';
+
+  @override
+  String get whatItMeans => 'Ce que ça veut dire, en général';
+
+  @override
+  String get serverCapabilities => 'Ce que sait faire le serveur';
+
+  @override
+  String capabilitiesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count capacités',
+      one: '1 capacité',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transcriptTitle => 'Détails techniques (échange SMTP)';
+
+  @override
+  String get transcriptHelp => 'Les mots de passe sont masqués';
+
+  @override
+  String get testSucceeded => 'La connexion marche';
+
+  @override
+  String get testSucceededBody =>
+      'Le serveur a accepté la connexion et ces informations. Aucun mail n\'est parti.';
+
+  @override
+  String stageFailed(Object stage) {
+    return 'Échec à l\'étape : $stage';
+  }
+
+  @override
+  String get unknownError =>
+      'Quelque chose n\'a pas marché, sans explication du serveur.';
+
+  @override
+  String milliseconds(Object count) {
+    return '$count ms';
+  }
+
+  @override
+  String get transcriptEmpty => '(rien d\'enregistré)';
+
+  @override
+  String get transcriptCopied => 'Détails copiés';
+
+  @override
+  String get copy => 'Copier';
 }

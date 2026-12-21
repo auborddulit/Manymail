@@ -775,6 +775,594 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No app could open this link: {url}'**
   String linkNotOpened(Object url);
+
+  /// No description provided for @securityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None (not encrypted)'**
+  String get securityNone;
+
+  /// No description provided for @securityImplicitTls.
+  ///
+  /// In en, this message translates to:
+  /// **'Implicit TLS (SSL)'**
+  String get securityImplicitTls;
+
+  /// No description provided for @authAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get authAuto;
+
+  /// No description provided for @authNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-in'**
+  String get authNone;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get statusDraft;
+
+  /// No description provided for @statusQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get statusQueued;
+
+  /// No description provided for @statusSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get statusSending;
+
+  /// No description provided for @statusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get statusSent;
+
+  /// No description provided for @statusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get statusFailed;
+
+  /// No description provided for @stageConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get stageConnect;
+
+  /// No description provided for @stageGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Server greeting'**
+  String get stageGreeting;
+
+  /// No description provided for @stageAuthenticate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in'**
+  String get stageAuthenticate;
+
+  /// No description provided for @stageSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender (MAIL FROM)'**
+  String get stageSender;
+
+  /// No description provided for @stageRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient (RCPT TO)'**
+  String get stageRecipient;
+
+  /// No description provided for @stageData.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get stageData;
+
+  /// No description provided for @stageQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get stageQuit;
+
+  /// No description provided for @domainAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a domain'**
+  String get domainAdd;
+
+  /// No description provided for @domainEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the domain'**
+  String get domainEdit;
+
+  /// No description provided for @identities.
+  ///
+  /// In en, this message translates to:
+  /// **'Identities'**
+  String get identities;
+
+  /// No description provided for @sectionIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get sectionIdentity;
+
+  /// No description provided for @domainLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get domainLabel;
+
+  /// No description provided for @domainLabelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown when writing, e.g. “newsletter”'**
+  String get domainLabelHelp;
+
+  /// No description provided for @domainLabelMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this domain a name.'**
+  String get domainLabelMissing;
+
+  /// No description provided for @domainField.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain'**
+  String get domainField;
+
+  /// No description provided for @domainFieldHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to build the From address'**
+  String get domainFieldHelp;
+
+  /// No description provided for @domainMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a domain.'**
+  String get domainMissing;
+
+  /// No description provided for @domainInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not look like a domain, such as example.org.'**
+  String get domainInvalid;
+
+  /// No description provided for @sectionSmtpServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending server (SMTP)'**
+  String get sectionSmtpServer;
+
+  /// No description provided for @host.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get host;
+
+  /// No description provided for @hostMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the server\'s address.'**
+  String get hostMissing;
+
+  /// No description provided for @securityField.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption'**
+  String get securityField;
+
+  /// No description provided for @port.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get port;
+
+  /// No description provided for @portHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual for {security}: {port}'**
+  String portHelp(Object port, Object security);
+
+  /// No description provided for @portInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a port between 1 and 65535.'**
+  String get portInvalid;
+
+  /// No description provided for @unencryptedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is not encrypted. Everything sent over it, your password included, can be read on the way.'**
+  String get unencryptedWarning;
+
+  /// No description provided for @sectionAuthentication.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in'**
+  String get sectionAuthentication;
+
+  /// No description provided for @authHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These details only open the connection. They do not limit which address you can send from.'**
+  String get authHelp;
+
+  /// No description provided for @authMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get authMethod;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @passwordHelpNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in Android\'s vault, never in the app\'s database'**
+  String get passwordHelpNew;
+
+  /// No description provided for @passwordHelpReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be replaced when you save'**
+  String get passwordHelpReplace;
+
+  /// No description provided for @passwordHelpKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the saved password'**
+  String get passwordHelpKeep;
+
+  /// No description provided for @domainIsDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default domain'**
+  String get domainIsDefault;
+
+  /// No description provided for @domainIsDefaultHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen first when you write a mail'**
+  String get domainIsDefaultHelp;
+
+  /// No description provided for @advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advanced;
+
+  /// No description provided for @defaultAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'Default alias'**
+  String get defaultAlias;
+
+  /// No description provided for @defaultAliasHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in when you write; you can still change it there'**
+  String get defaultAliasHelp;
+
+  /// No description provided for @defaultDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Default display name'**
+  String get defaultDisplayName;
+
+  /// No description provided for @defaultReplyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Default reply address (Reply-To)'**
+  String get defaultReplyTo;
+
+  /// No description provided for @timeoutSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection timeout (seconds)'**
+  String get timeoutSeconds;
+
+  /// No description provided for @allowBadCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept invalid certificates'**
+  String get allowBadCertificates;
+
+  /// No description provided for @allowBadCertificatesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepts expired, self-signed or mismatched certificates. This removes TLS\'s protection against a hijacked connection.'**
+  String get allowBadCertificatesHelp;
+
+  /// No description provided for @allowBadCertificatesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'With this on, the app cannot tell the real server from one pretending to be it.'**
+  String get allowBadCertificatesWarning;
+
+  /// No description provided for @testConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the connection'**
+  String get testConnection;
+
+  /// No description provided for @domains.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending domains'**
+  String get domains;
+
+  /// No description provided for @defaultChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultChip;
+
+  /// No description provided for @cleartextWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The password would travel unencrypted'**
+  String get cleartextWarning;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @makeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Make default'**
+  String get makeDefault;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleteDomainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String deleteDomainTitle(Object name);
+
+  /// No description provided for @deleteDomainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its identities and its saved password will be erased too.'**
+  String get deleteDomainBody;
+
+  /// No description provided for @deleteDomainUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mail (draft, waiting or sent) uses this domain. It will be kept, but can no longer be sent.} other{{count} mails (drafts, waiting or sent) use this domain. They will be kept, but can no longer be sent.}}'**
+  String deleteDomainUsed(num count);
+
+  /// No description provided for @noDomainsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No domain yet'**
+  String get noDomainsTitle;
+
+  /// No description provided for @noDomainsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a domain and its sending server. You choose the part before the @ each time you write a mail.'**
+  String get noDomainsBody;
+
+  /// No description provided for @domainsNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The domains could not be loaded. Close the app and open it again.'**
+  String get domainsNotLoaded;
+
+  /// No description provided for @identityAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an identity'**
+  String get identityAdd;
+
+  /// No description provided for @identityNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New identity'**
+  String get identityNew;
+
+  /// No description provided for @identityEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the identity'**
+  String get identityEdit;
+
+  /// No description provided for @noIdentities.
+  ///
+  /// In en, this message translates to:
+  /// **'No identity saved.\n\nAn identity is a shortcut that fills in the address and the name when you write a mail. You can always type something else.'**
+  String get noIdentities;
+
+  /// No description provided for @identityName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the identity'**
+  String get identityName;
+
+  /// No description provided for @identityNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the shortcut, e.g. “Invoices”'**
+  String get identityNameHelp;
+
+  /// No description provided for @identityNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this identity a name.'**
+  String get identityNameMissing;
+
+  /// No description provided for @alias.
+  ///
+  /// In en, this message translates to:
+  /// **'Alias'**
+  String get alias;
+
+  /// No description provided for @aliasMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an alias.'**
+  String get aliasMissing;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayName;
+
+  /// No description provided for @replyToOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply address, Reply-To (optional)'**
+  String get replyToOptional;
+
+  /// No description provided for @signatureOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Own signature (optional)'**
+  String get signatureOverride;
+
+  /// No description provided for @signatureOverrideHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the usual signature for this identity'**
+  String get signatureOverrideHelp;
+
+  /// No description provided for @fromPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'The sender will read'**
+  String get fromPreview;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be loaded. Close the app and open it again.'**
+  String get loadFailed;
+
+  /// No description provided for @cleartextSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password sent unencrypted'**
+  String get cleartextSentTitle;
+
+  /// No description provided for @cleartextSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This server accepted your password over a connection without TLS. Anyone on the way could read it.'**
+  String get cleartextSentBody;
+
+  /// No description provided for @whatItMeans.
+  ///
+  /// In en, this message translates to:
+  /// **'What this usually means'**
+  String get whatItMeans;
+
+  /// No description provided for @serverCapabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'What the server can do'**
+  String get serverCapabilities;
+
+  /// No description provided for @capabilitiesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 capability} other{{count} capabilities}}'**
+  String capabilitiesCount(num count);
+
+  /// No description provided for @transcriptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details (SMTP exchange)'**
+  String get transcriptTitle;
+
+  /// No description provided for @transcriptHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords are hidden'**
+  String get transcriptHelp;
+
+  /// No description provided for @testSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection works'**
+  String get testSucceeded;
+
+  /// No description provided for @testSucceededBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server accepted the connection and these details. No mail was sent.'**
+  String get testSucceededBody;
+
+  /// No description provided for @stageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed at: {stage}'**
+  String stageFailed(Object stage);
+
+  /// No description provided for @unknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, with no explanation from the server.'**
+  String get unknownError;
+
+  /// No description provided for @milliseconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ms'**
+  String milliseconds(Object count);
+
+  /// No description provided for @transcriptEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'(nothing recorded)'**
+  String get transcriptEmpty;
+
+  /// No description provided for @transcriptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Details copied'**
+  String get transcriptCopied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
 }
 
 class _AppLocalizationsDelegate

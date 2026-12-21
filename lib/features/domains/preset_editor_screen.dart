@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/validation/rfc5322.dart';
 import '../../data/models/mail_domain.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 
 /// Creates or edits one saved identity.
@@ -124,11 +125,12 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
             domain: domain.domain,
           );
 
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isNew ? 'New identity' : 'Edit identity'),
+        title: Text(_isNew ? l.identityNew : l.identityEdit),
         actions: [
-          TextButton(onPressed: _save, child: const Text('Save')),
+          TextButton(onPressed: _save, child: Text(l.save)),
         ],
       ),
       body: Form(
@@ -138,31 +140,31 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
           children: [
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(
-                labelText: 'Preset name',
-                helperText: 'Shown on the quick-pick chip, e.g. "Billing"',
+              decoration: InputDecoration(
+                labelText: l.identityName,
+                helperText: l.identityNameHelp,
               ),
               validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'Give the preset a name' : null,
+                  (v ?? '').trim().isEmpty ? l.identityNameMissing : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _localPart,
               decoration: InputDecoration(
-                labelText: 'Alias',
+                labelText: l.alias,
                 suffixText: domain == null ? null : '@${domain.domain}',
               ),
               autocorrect: false,
               onChanged: (_) => setState(() {}),
               validator: (v) {
-                if ((v ?? '').trim().isEmpty) return 'Enter an alias';
+                if ((v ?? '').trim().isEmpty) return l.aliasMissing;
                 return null;
               },
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _displayName,
-              decoration: const InputDecoration(labelText: 'Display name'),
+              decoration: InputDecoration(labelText: l.displayName),
               onChanged: (_) => setState(() {}),
             ),
             if (preview != null) ...[
@@ -172,18 +174,16 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _replyTo,
-              decoration: const InputDecoration(
-                labelText: 'Reply-To (optional)',
-              ),
+              decoration: InputDecoration(labelText: l.replyToOptional),
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _signature,
-              decoration: const InputDecoration(
-                labelText: 'Signature override (optional)',
-                helperText: 'Replaces the default signature for this identity',
+              decoration: InputDecoration(
+                labelText: l.signatureOverride,
+                helperText: l.signatureOverrideHelp,
               ),
               maxLines: 4,
             ),
@@ -212,7 +212,10 @@ class _Preview extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('From will read', style: Theme.of(context).textTheme.labelSmall),
+          Text(
+            AppLocalizations.of(context).fromPreview,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
           const SizedBox(height: 4),
           SelectableText(
             text,

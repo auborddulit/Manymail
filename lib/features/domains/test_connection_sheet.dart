@@ -9,9 +9,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../smtp/connection_tester.dart';
 import '../../smtp/smtp_config.dart';
+import '../../smtp/smtp_failure.dart';
 import '../../smtp/smtp_session.dart';
 import '../common/protocol_widgets.dart';
 
@@ -91,6 +94,7 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final report = _report;
+    final l = AppLocalizations.of(context);
 
     return ListView(
       controller: widget.scrollController,
@@ -100,7 +104,7 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
           children: [
             Expanded(
               child: Text(
-                'Test connection',
+                l.testConnection,
                 style: theme.textTheme.titleLarge,
               ),
             ),
@@ -115,7 +119,7 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
         const SizedBox(height: 4),
         Text(
           '${widget.config.host}:${widget.config.port} · '
-          '${widget.config.security.label}',
+          '${l.security(widget.config.security)}',
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
@@ -126,12 +130,11 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
 
         if (report != null && report.cleartextCredentialWarning) ...[
           const SizedBox(height: 12),
-          const ResultBanner(
+          ResultBanner(
             icon: Icons.lock_open,
             tone: ResultTone.warning,
-            title: 'Password sent unencrypted',
-            body: 'This server accepted credentials over a connection with no '
-                'TLS. Anyone on the network path could read them.',
+            title: l.cleartextSentTitle,
+            body: l.cleartextSentBody,
           ),
         ],
 
@@ -140,7 +143,7 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
           ResultBanner(
             icon: Icons.info_outline,
             tone: ResultTone.info,
-            title: 'What this usually means',
+            title: l.whatItMeans,
             body: report!.failure!.hint!,
           ),
         ],
@@ -149,8 +152,8 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
           const SizedBox(height: 8),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: const Text('Server capabilities'),
-            subtitle: Text('${report.capabilities.length} advertised'),
+            title: Text(l.serverCapabilities),
+            subtitle: Text(l.capabilitiesCount(report.capabilities.length)),
             children: [
               for (final capability in report.capabilities)
                 ListTile(
@@ -168,8 +171,8 @@ class _TestConnectionViewState extends ConsumerState<_TestConnectionView> {
         if (report != null) ...[
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: const Text('Raw SMTP transcript'),
-            subtitle: const Text('Credentials are redacted'),
+            title: Text(l.transcriptTitle),
+            subtitle: Text(l.transcriptHelp),
             children: [TranscriptView(text: report.transcript)],
           ),
         ],
@@ -185,23 +188,23 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (report.success) {
-      return const ResultBanner(
+      return ResultBanner(
         icon: Icons.check_circle_outline,
         tone: ResultTone.success,
-        title: 'Connection succeeded',
-        body: 'The server accepted the connection and these credentials. '
-            'No message was sent.',
+        title: l.testSucceeded,
+        body: l.testSucceededBody,
       );
     }
     final failure = report.failure;
     return ResultBanner(
       icon: Icons.error_outline,
       tone: ResultTone.error,
-      title: '${failure?.stage.label ?? 'Connection'} failed',
+      title: l.stageFailed(l.stage(failure?.stage ?? SmtpStage.connect)),
       body: failure?.serverResponse?.isNotEmpty ?? false
           ? failure!.serverResponse!
-          : failure?.summary ?? 'Unknown error.',
+          : failure?.summary ?? l.unknownError,
       monospaceBody: failure?.serverResponse?.isNotEmpty ?? false,
     );
   }
@@ -235,12 +238,14 @@ class _StepTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        step.stage.label,
+                        AppLocalizations.of(context).stage(step.stage),
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
                     Text(
-                      '${step.elapsed.inMilliseconds} ms',
+                      AppLocalizations.of(
+                        context,
+                      ).milliseconds(step.elapsed.inMilliseconds),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

@@ -14,6 +14,8 @@ import '../../core/validation/rfc5322.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/mail_domain.dart';
 import '../../data/repositories/domain_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 import '../../smtp/smtp_config.dart';
@@ -222,17 +224,18 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
       );
     }
 
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isNew ? 'Add domain' : 'Edit domain'),
+        title: Text(_isNew ? l.domainAdd : l.domainEdit),
         actions: [
           if (!_isNew)
             IconButton(
-              tooltip: 'Identities',
+              tooltip: l.identities,
               icon: const Icon(Icons.badge_outlined),
               onPressed: () => context.push(Routes.presets(widget.domainId!)),
             ),
-          TextButton(onPressed: _save, child: const Text('Save')),
+          TextButton(onPressed: _save, child: Text(l.save)),
         ],
       ),
       body: Form(
@@ -240,59 +243,59 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            _section('Identity'),
+            _section(l.sectionIdentity),
             TextFormField(
               controller: _label,
-              decoration: const InputDecoration(
-                labelText: 'Label',
-                helperText: 'Shown in the composer, e.g. "example main"',
+              decoration: InputDecoration(
+                labelText: l.domainLabel,
+                helperText: l.domainLabelHelp,
               ),
               textInputAction: TextInputAction.next,
               validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'Give this domain a name' : null,
+                  (v ?? '').trim().isEmpty ? l.domainLabelMissing : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _domain,
-              decoration: const InputDecoration(
-                labelText: 'Domain',
+              decoration: InputDecoration(
+                labelText: l.domainField,
                 prefixText: '@',
-                helperText: 'Used to build the From address',
+                helperText: l.domainFieldHelp,
               ),
               keyboardType: TextInputType.url,
               autocorrect: false,
               textInputAction: TextInputAction.next,
               validator: (v) {
                 final value = (v ?? '').trim();
-                if (value.isEmpty) return 'Enter a domain';
+                if (value.isEmpty) return l.domainMissing;
                 if (!isPlausibleDomain(value)) {
-                  return 'That does not look like a domain';
+                  return l.domainInvalid;
                 }
                 return null;
               },
             ),
 
             const SizedBox(height: 24),
-            _section('SMTP server'),
+            _section(l.sectionSmtpServer),
             TextFormField(
               controller: _host,
-              decoration: const InputDecoration(
-                labelText: 'Host',
-                hintText: 'smtp.example.com',
+              decoration: InputDecoration(
+                labelText: l.host,
+                hintText: 'smtp.exemple.fr',
               ),
               keyboardType: TextInputType.url,
               autocorrect: false,
               textInputAction: TextInputAction.next,
               validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'Enter the SMTP host' : null,
+                  (v ?? '').trim().isEmpty ? l.hostMissing : null,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<SmtpSecurity>(
               initialValue: _security,
-              decoration: const InputDecoration(labelText: 'Security'),
+              decoration: InputDecoration(labelText: l.securityField),
               items: [
                 for (final s in SmtpSecurity.values)
-                  DropdownMenuItem(value: s, child: Text(s.label)),
+                  DropdownMenuItem(value: s, child: Text(l.security(s))),
               ],
               onChanged: _onSecurityChanged,
             ),
@@ -300,42 +303,40 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
             TextFormField(
               controller: _port,
               decoration: InputDecoration(
-                labelText: 'Port',
-                helperText: 'Default for ${_security.label}: '
-                    '${_security.defaultPort}',
+                labelText: l.port,
+                helperText: l.portHelp(
+                  l.security(_security),
+                  '${_security.defaultPort}',
+                ),
               ),
               keyboardType: TextInputType.number,
               onChanged: (_) => _portTouched = true,
               validator: (v) {
                 final port = int.tryParse((v ?? '').trim());
                 if (port == null || port < 1 || port > 65535) {
-                  return 'Enter a port between 1 and 65535';
+                  return l.portInvalid;
                 }
                 return null;
               },
             ),
             if (_security == SmtpSecurity.none) ...[
               const SizedBox(height: 8),
-              const _Warning(
-                'This connection is not encrypted. Anything sent over it, '
-                'including your password, travels in the clear.',
-              ),
+              _Warning(l.unencryptedWarning),
             ],
 
             const SizedBox(height: 24),
-            _section('Authentication'),
+            _section(l.sectionAuthentication),
             Text(
-              'These credentials authenticate the connection only. They do not '
-              'limit which address you can send from.',
+              l.authHelp,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<SmtpAuthMode>(
               initialValue: _authMode,
-              decoration: const InputDecoration(labelText: 'Method'),
+              decoration: InputDecoration(labelText: l.authMethod),
               items: [
                 for (final a in SmtpAuthMode.values)
-                  DropdownMenuItem(value: a, child: Text(a.label)),
+                  DropdownMenuItem(value: a, child: Text(l.authMode(a))),
               ],
               onChanged: (v) => setState(() => _authMode = v ?? _authMode),
             ),
@@ -343,7 +344,7 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _username,
-                decoration: const InputDecoration(labelText: 'Username'),
+                decoration: InputDecoration(labelText: l.username),
                 autocorrect: false,
                 autofillHints: const [AutofillHints.username],
                 textInputAction: TextInputAction.next,
@@ -352,12 +353,12 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
               TextFormField(
                 controller: _password,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: l.password,
                   helperText: _isNew
-                      ? 'Stored in the Android Keystore, never in the database'
+                      ? l.passwordHelpNew
                       : (_passwordChanged
-                            ? 'Will be replaced on save'
-                            : 'Leave blank to keep the saved password'),
+                            ? l.passwordHelpReplace
+                            : l.passwordHelpKeep),
                 ),
                 obscureText: true,
                 autocorrect: false,
@@ -370,36 +371,36 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
               contentPadding: EdgeInsets.zero,
               value: _isDefault,
               onChanged: (v) => setState(() => _isDefault = v),
-              title: const Text('Default domain'),
-              subtitle: const Text('Preselected when writing a message'),
+              title: Text(l.domainIsDefault),
+              subtitle: Text(l.domainIsDefaultHelp),
             ),
 
             const SizedBox(height: 8),
             _AdvancedSection(
+              label: l.advanced,
               expanded: _showAdvanced,
               onToggle: () => setState(() => _showAdvanced = !_showAdvanced),
               children: [
                 TextFormField(
                   controller: _defaultLocalPart,
-                  decoration: const InputDecoration(
-                    labelText: 'Default alias',
-                    helperText:
-                        'Prefilled into the composer; always editable there',
+                  decoration: InputDecoration(
+                    labelText: l.defaultAlias,
+                    helperText: l.defaultAliasHelp,
                   ),
                   autocorrect: false,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _defaultDisplayName,
-                  decoration: const InputDecoration(
-                    labelText: 'Default display name',
+                  decoration: InputDecoration(
+                    labelText: l.defaultDisplayName,
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _defaultReplyTo,
-                  decoration: const InputDecoration(
-                    labelText: 'Default Reply-To',
+                  decoration: InputDecoration(
+                    labelText: l.defaultReplyTo,
                   ),
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
@@ -407,8 +408,8 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _timeout,
-                  decoration: const InputDecoration(
-                    labelText: 'Connection timeout (seconds)',
+                  decoration: InputDecoration(
+                    labelText: l.timeoutSeconds,
                   ),
                   keyboardType: TextInputType.number,
                 ),
@@ -418,18 +419,11 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
                   value: _allowInsecureCertificate,
                   onChanged: (v) =>
                       setState(() => _allowInsecureCertificate = v),
-                  title: const Text('Allow invalid certificates'),
-                  subtitle: const Text(
-                    'Accepts expired, self-signed or mismatched certificates. '
-                    'This removes the protection TLS provides against an '
-                    'intercepted connection.',
-                  ),
+                  title: Text(l.allowBadCertificates),
+                  subtitle: Text(l.allowBadCertificatesHelp),
                 ),
                 if (_allowInsecureCertificate)
-                  const _Warning(
-                    'With this on, the app cannot tell the real server from '
-                    'one impersonating it.',
-                  ),
+                  _Warning(l.allowBadCertificatesWarning),
               ],
             ),
           ],
@@ -438,7 +432,7 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _test,
         icon: const Icon(Icons.network_check),
-        label: const Text('Test connection'),
+        label: Text(l.testConnection),
       ),
     );
   }
@@ -456,11 +450,13 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
 
 class _AdvancedSection extends StatelessWidget {
   const _AdvancedSection({
+    required this.label,
     required this.expanded,
     required this.onToggle,
     required this.children,
   });
 
+  final String label;
   final bool expanded;
   final VoidCallback onToggle;
   final List<Widget> children;
@@ -472,7 +468,7 @@ class _AdvancedSection extends StatelessWidget {
       TextButton.icon(
         onPressed: onToggle,
         icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-        label: const Text('Advanced'),
+        label: Text(label),
       ),
       if (expanded) ...children,
     ],
