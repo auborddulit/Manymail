@@ -170,6 +170,23 @@ class DomainRepository {
   }
 
   /// Deletes a domain, its presets (by cascade) and its stored password.
+  /// Runs [action] as one database transaction: all of it, or none of it.
+  Future<T> inTransaction<T>(Future<T> Function() action) =>
+      _db.transaction(action);
+
+  /// Deletes the domain row but leaves its stored password, returning the
+  /// password's key so the caller can forget it once the whole operation has
+  /// succeeded. Used where a deletion may still be rolled back.
+  Future<String?> deleteKeepingCredential(int id) async {
+    final existing = await getById(id);
+    await (_db.delete(_db.domains)..where((d) => d.id.equals(id))).go();
+    return existing?.credentialKeyId;
+  }
+
+  /// Forgets a stored password by its key.
+  Future<void> forgetCredential(String credentialKeyId) =>
+      _credentials.delete(credentialKeyId);
+
   Future<void> delete(int id) async {
     final existing = await getById(id);
     await (_db.delete(_db.domains)..where((d) => d.id.equals(id))).go();

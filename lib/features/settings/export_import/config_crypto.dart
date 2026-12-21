@@ -36,6 +36,15 @@ abstract final class ConfigCrypto {
   static const int defaultParallelism = 1;
   static const int keyLengthBytes = 32;
 
+  /// What a file may ask for, beyond which it is refused rather than run.
+  ///
+  /// The cost settings come from the file, so a doctored file could ask for
+  /// gigabytes of memory or hours of work and freeze the phone. These bounds
+  /// leave plenty of room above what MailGyver itself writes.
+  static const int maxMemoryKiB = 262144; // 256 MiB
+  static const int maxIterations = 10;
+  static const int maxParallelism = 4;
+
   static const int _saltBytes = 16;
   static const int _nonceBytes = 12;
 
@@ -116,15 +125,32 @@ abstract final class ConfigCrypto {
       throw const ConfigCryptoException('The file is missing its header.');
     }
 
+    // Read the cost from the file, not from today's defaults, so an older
+    // export still opens; but only within sane bounds.
+    final memoryKiB = kdf['memoryKiB'] ?? defaultMemoryKiB;
+    final iterations = kdf['iterations'] ?? defaultIterations;
+    final parallelism = kdf['parallelism'] ?? defaultParallelism;
+    if (memoryKiB is! int ||
+        iterations is! int ||
+        parallelism is! int ||
+        memoryKiB < 8 ||
+        memoryKiB > maxMemoryKiB ||
+        iterations < 1 ||
+        iterations > maxIterations ||
+        parallelism < 1 ||
+        parallelism > maxParallelism) {
+      throw const ConfigCryptoException(
+        'This file asks for unusual decryption settings and was not opened.',
+      );
+    }
+
     try {
       final key = await _deriveKey(
         passphrase: passphrase,
         salt: base64Decode(kdf['salt'] as String),
-        // Read the cost from the file, not from today's defaults, so an older
-        // export still opens.
-        memoryKiB: kdf['memoryKiB'] as int? ?? defaultMemoryKiB,
-        iterations: kdf['iterations'] as int? ?? defaultIterations,
-        parallelism: kdf['parallelism'] as int? ?? defaultParallelism,
+        memoryKiB: memoryKiB,
+        iterations: iterations,
+        parallelism: parallelism,
       );
 
       final plaintext = await AesGcm.with256bits().decrypt(
