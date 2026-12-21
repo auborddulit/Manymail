@@ -11,6 +11,8 @@ Un nouveau look, aux couleurs des autres applis d'auborddulit.
 - Choix du thème (Système, Clair, Sombre), de la couleur d'accent (celle du téléphone ou une des six), et de la langue (français ou anglais).
 - Nouvel écran « À propos », avec ce que l'appli envoie sur Internet et ce « Quoi de neuf ».
 - Plus d'écran rouge qui clignote quand tu ouvres un fichier avec « Ouvrir avec ».
+- **Envoi pas à pas** : on voit chaque étape (connexion, identification, envoi, réponse du serveur), puis une issue claire : « Lettre envoyée », « Pas encore partie » (elle attend dans « À envoyer » et partira toute seule), ou le refus du serveur avec sa réponse et ce que tu peux faire.
+- **Suggestions d'adresses** dans « À » : celles déjà utilisées d'abord, puis tes contacts si tu le permets. Le bouton 👤 choisit un contact sans aucune autorisation.
 
 ### English
 
@@ -21,6 +23,8 @@ A new look, matching auborddulit's other apps.
 - Choose the theme (System, Light, Dark), the accent colour (the phone's or one of six), and the language (French or English).
 - New About screen, with what the app sends over the Internet and this "What's new".
 - No more red screen flashing when you open a file with "Open with".
+- **Step-by-step sending**: each step is shown (connection, identification, sending, server's answer), then a clear ending: "Mail sent", "Not gone yet" (it waits in "To send" and will leave on its own), or the server's refusal with its answer and what you can do.
+- **Address suggestions** in "To": the ones already used first, then your contacts if you allow it. The 👤 button picks a contact with no permission at all.
 
 ## 0.2 — décembre 2026
 

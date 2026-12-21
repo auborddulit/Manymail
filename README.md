@@ -54,11 +54,13 @@ Depuis le téléphone, télécharge [MailGyver.apk](https://github.com/auborddul
 - **Ce qui sort du téléphone :** uniquement les mails que tu envoies, vers le serveur SMTP que tu as réglé, avec ton identifiant et ton mot de passe pour t'y connecter. Rien d'autre : ni statistiques, ni rapport de plantage, ni publicité, ni vérification de mise à jour.
 - **Les mots de passe** sont chiffrés par le coffre-fort du téléphone (Android Keystore). Ils ne vont jamais dans la base de données, dans un journal ou dans une sauvegarde non chiffrée.
 - **Tout le reste** (domaines, identités, brouillons, historique) reste dans l'espace privé de l'app. Désinstaller l'app efface tout.
-- **Autorisations**, toutes accordées à l'installation, sans aucune question :
+- **Tes contacts** ne sont lus que si tu le permets (« Autoriser » en tapant une adresse, ou Réglages › Envoi › Proposer mes contacts), et seulement pour proposer des adresses pendant que tu tapes. Le bouton 👤 ouvre le choix de contacts d'Android, qui ne prête à l'appli que l'adresse touchée, sans autorisation. Rien de tes contacts ne quitte le téléphone.
+- **Autorisations** accordées à l'installation, sans aucune question :
   - `INTERNET`, pour joindre tes serveurs SMTP ;
   - `ACCESS_NETWORK_STATE`, pour attendre le réseau avant de réessayer ;
   - `WAKE_LOCK` et `RECEIVE_BOOT_COMPLETED`, pour réessayer en arrière-plan, même après un redémarrage ;
   - `USE_BIOMETRIC` et `USE_FINGERPRINT`, seulement pour le verrouillage facultatif.
+- **Autorisation demandée seulement si tu acceptes :** `READ_CONTACTS`, pour les suggestions tirées de tes contacts.
 
 ## Fabriquer l'app soi-même
 
