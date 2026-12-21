@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/db/database.dart';
 import 'data/models/app_settings.dart';
 import 'data/models/mail_domain.dart';
-import 'data/models/message_attachment.dart';
 import 'data/models/outgoing_message.dart';
 import 'data/repositories/attachment_repository.dart';
 import 'data/repositories/domain_repository.dart';
@@ -93,13 +92,6 @@ final presetsProvider = StreamProvider.family<List<IdentityPreset>, int>(
       ref.watch(domainRepositoryProvider).watchPresets(domainId),
 );
 
-/// The domain to preselect in the composer.
-final defaultDomainProvider = FutureProvider<MailDomain?>((ref) async {
-  // Depend on the list so this refreshes whenever domains change.
-  await ref.watch(domainsProvider.future);
-  return ref.watch(domainRepositoryProvider).getDefault();
-});
-
 /// Saved drafts, newest first.
 final draftsProvider = StreamProvider<List<OutgoingMessage>>(
   (ref) =>
@@ -110,13 +102,6 @@ final draftsProvider = StreamProvider<List<OutgoingMessage>>(
 final outboxProvider = StreamProvider<List<OutgoingMessage>>(
   (ref) => ref.watch(messageRepositoryProvider).watchOutbox(),
 );
-
-/// Attachments on one message.
-final messageAttachmentsProvider =
-    StreamProvider.family<List<MessageAttachment>, int>(
-      (ref, messageId) =>
-          ref.watch(attachmentRepositoryProvider).watchForMessage(messageId),
-    );
 
 /// The sent log, filtered by the given search term ('' for everything).
 final sentMessagesProvider =

@@ -72,13 +72,5 @@ class OutboxScheduler {
     await scheduleIn(earliest.difference(now));
   }
 
-  /// Convenience for the moment a message is queued by the composer.
-  Future<void> scheduleFor(OutgoingMessage message) {
-    final at = message.nextRetryAt;
-    return scheduleIn(
-      at == null ? Duration.zero : at.difference(DateTime.now()),
-    );
-  }
-
   Future<void> cancel() => Workmanager().cancelByUniqueName(uniqueName);
 }

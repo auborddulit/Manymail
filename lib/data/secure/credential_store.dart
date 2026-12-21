@@ -77,21 +77,4 @@ class CredentialStore {
     aOptions: _androidOptions,
     iOptions: _iosOptions,
   );
-
-  /// Deletes every Manymail credential. Used by "replace" on config import.
-  Future<void> deleteAll() async {
-    final all = await _storage.readAll(
-      aOptions: _androidOptions,
-      iOptions: _iosOptions,
-    );
-    for (final key in all.keys) {
-      if (key.startsWith(_keyPrefix)) {
-        await _storage.delete(
-          key: key,
-          aOptions: _androidOptions,
-          iOptions: _iosOptions,
-        );
-      }
-    }
-  }
 }

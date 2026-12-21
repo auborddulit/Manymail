@@ -290,8 +290,6 @@ class SmtpTransport {
     return _readReply();
   }
 
-  Future<SmtpReply> rset() => _command('RSET');
-
   Future<SmtpReply> quit() => _command('QUIT');
 
   /// Closes the socket. Safe to call more than once.

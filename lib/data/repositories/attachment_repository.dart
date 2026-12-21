@@ -36,13 +36,6 @@ class AttachmentRepository {
     return rows.map(_toModel).toList();
   }
 
-  Stream<List<MessageAttachment>> watchForMessage(int messageId) =>
-      (_db.select(
-        _db.attachments,
-      )..where((a) => a.messageId.equals(messageId))).watch().map(
-        (rows) => rows.map(_toModel).toList(),
-      );
-
   /// Copies [source] into app storage and records it against [messageId].
   ///
   /// [inline] marks an image the HTML body references; it gets a `Content-ID`
@@ -133,12 +126,6 @@ class AttachmentRepository {
         inline: attachment.isInline,
       );
     }
-  }
-
-  /// Total size of a message's attachments, for the size warning.
-  Future<int> totalSize(int messageId) async {
-    final attachments = await forMessage(messageId);
-    return attachments.fold<int>(0, (sum, a) => sum + a.sizeBytes);
   }
 
   Future<Directory> _attachmentDirectory() async {

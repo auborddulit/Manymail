@@ -88,16 +88,6 @@ class MessageRepository {
     return row == null ? null : _toModel(row);
   }
 
-  Future<int> countByStatus(MessageStatus status) async {
-    final count = _db.messages.id.count();
-    final row =
-        await (_db.selectOnly(_db.messages)
-              ..addColumns([count])
-              ..where(_db.messages.status.equalsValue(status)))
-            .getSingle();
-    return row.read(count) ?? 0;
-  }
-
   // ------------------------------------------------------------------ writes
 
   /// Inserts a new message, returning its id.
