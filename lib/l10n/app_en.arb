@@ -387,5 +387,8 @@
   "failSenderAdvice": "Check that {address} is allowed to send with this account, or pick another address in “From”. The app sent it exactly as you typed it.",
   "stepConnectingTo": "Connection to {host}",
   "stepSending": "Sending the mail",
-  "serverAnswered": "What it answered:"
+  "serverAnswered": "What it answered:",
+  "suggestUsed": "Already used",
+  "suggestContacts": "Contacts",
+  "lastSentOn": "Last sent on {date}"
 }

@@ -242,12 +242,6 @@ abstract class AppLocalizations {
   /// **'Added at the bottom of new mails'**
   String get signatureHelp;
 
-  /// No description provided for @signatureNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get signatureNone;
-
   /// No description provided for @signatureDialogHelp.
   ///
   /// In en, this message translates to:
@@ -2377,6 +2371,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What it answered:'**
   String get serverAnswered;
+
+  /// No description provided for @suggestUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already used'**
+  String get suggestUsed;
+
+  /// No description provided for @suggestContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get suggestContacts;
+
+  /// No description provided for @lastSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sent on {date}'**
+  String lastSentOn(Object date);
 }
 
 class _AppLocalizationsDelegate

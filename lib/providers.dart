@@ -126,3 +126,8 @@ final sentMessagesProvider =
       (ref, query) =>
           ref.watch(messageRepositoryProvider).watchSent(query: query),
     );
+
+/// Addresses already sent to, newest first, for the suggestions under "To".
+final usedAddressesProvider = StreamProvider<List<UsedAddress>>(
+  (ref) => ref.watch(messageRepositoryProvider).watchUsedAddresses(),
+);

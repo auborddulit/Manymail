@@ -378,5 +378,8 @@
   "failSenderAdvice": "Vérifie que {address} a le droit d'envoyer avec ce compte, ou choisis une autre adresse dans « De ». L'appli l'a envoyée telle que tu l'as tapée.",
   "stepConnectingTo": "Connexion à {host}",
   "stepSending": "Envoi de la lettre",
-  "serverAnswered": "Ce qu'il a répondu :"
+  "serverAnswered": "Ce qu'il a répondu :",
+  "suggestUsed": "Déjà utilisées",
+  "suggestContacts": "Contacts",
+  "lastSentOn": "Dernier envoi le {date}"
 }

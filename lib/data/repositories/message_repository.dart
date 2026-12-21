@@ -74,6 +74,44 @@ class MessageRepository {
     );
   }
 
+  /// Every address this phone has sent to, most recent first, with when.
+  ///
+  /// Reads only the recipient columns, so a long history of heavy newsletters
+  /// stays cheap to search while typing.
+  Stream<List<UsedAddress>> watchUsedAddresses() {
+    final query = _db.selectOnly(_db.messages)
+      ..addColumns([
+        _db.messages.toAddresses,
+        _db.messages.ccAddresses,
+        _db.messages.bccAddresses,
+        _db.messages.sentAt,
+      ])
+      ..where(_db.messages.status.equalsValue(MessageStatus.sent))
+      ..orderBy([
+        OrderingTerm(expression: _db.messages.sentAt, mode: OrderingMode.desc),
+      ]);
+
+    return query.watch().map((rows) {
+      final seen = <String>{};
+      final used = <UsedAddress>[];
+      for (final row in rows) {
+        final when = row.read(_db.messages.sentAt);
+        for (final column in [
+          _db.messages.toAddresses,
+          _db.messages.ccAddresses,
+          _db.messages.bccAddresses,
+        ]) {
+          for (final address in _decodeList(row.read(column) ?? '[]')) {
+            if (seen.add(address.toLowerCase())) {
+              used.add(UsedAddress(address: address, lastSent: when));
+            }
+          }
+        }
+      }
+      return used;
+    });
+  }
+
   List<OutgoingMessage> _mapRows(List<MessageRow> rows) =>
       rows.map(_toModel).toList();
 
@@ -316,4 +354,12 @@ class MessageRepository {
       return const {};
     }
   }
+}
+
+/// An address already sent to, for the suggestions under "To".
+class UsedAddress {
+  const UsedAddress({required this.address, this.lastSent});
+
+  final String address;
+  final DateTime? lastSent;
 }

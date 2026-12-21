@@ -8,8 +8,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
+import '../../../core/address_suggestions.dart';
 import '../../../core/validation/rfc5322.dart';
+import '../../../kit/kit_colors.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Chip-style recipient entry.
@@ -25,6 +28,7 @@ class RecipientField extends StatefulWidget {
     required this.onChanged,
     this.autofocus = false,
     this.trailing,
+    this.suggest,
     super.key,
   });
 
@@ -35,6 +39,9 @@ class RecipientField extends StatefulWidget {
 
   /// Extra control shown beside the label, e.g. the Cc/Bcc toggle.
   final Widget? trailing;
+
+  /// Offers addresses matching what is being typed, best first.
+  final List<AddressSuggestion> Function(String query)? suggest;
 
   @override
   State<RecipientField> createState() => _RecipientFieldState();
@@ -47,10 +54,12 @@ class _RecipientFieldState extends State<RecipientField> {
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_refresh);
     // Committing on blur means a half-typed address is not silently lost when
     // the user taps straight into the subject.
     _focusNode.addListener(() {
       if (!_focusNode.hasFocus) _commit(_controller.text);
+      _refresh();
     });
   }
 
@@ -59,6 +68,20 @@ class _RecipientFieldState extends State<RecipientField> {
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  /// Adds a suggestion in place of what was typed, and stays in the field
+  /// for the next address.
+  void _choose(AddressSuggestion suggestion) {
+    _controller.clear();
+    final next = [...widget.addresses];
+    if (!next.contains(suggestion.address)) next.add(suggestion.address);
+    widget.onChanged(next);
+    _focusNode.requestFocus();
   }
 
   void _onChanged(String value) {
@@ -190,8 +213,187 @@ class _RecipientFieldState extends State<RecipientField> {
           ),
         ),
         const Divider(height: 12),
+        if (_suggestions().isNotEmpty)
+          // Counts as part of the field, so tapping a suggestion does not
+          // blur it and turn the half-typed text into a chip first.
+          TextFieldTapRegion(
+            child: _SuggestionList(
+              query: _controller.text,
+              suggestions: _suggestions(),
+              onChoose: _choose,
+            ),
+          ),
       ],
     );
+  }
+
+  List<AddressSuggestion> _suggestions() {
+    final suggest = widget.suggest;
+    if (suggest == null || !_focusNode.hasFocus) return const [];
+    if (_controller.text.trim().isEmpty) return const [];
+    return suggest(_controller.text);
+  }
+}
+
+/// The matches under the field, grouped by where they come from.
+class _SuggestionList extends StatelessWidget {
+  const _SuggestionList({
+    required this.query,
+    required this.suggestions,
+    required this.onChoose,
+  });
+
+  final String query;
+  final List<AddressSuggestion> suggestions;
+  final ValueChanged<AddressSuggestion> onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final kit = KitColors.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+
+    Widget header(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+      child: Text(
+        text.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: kit.textMuted,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+
+    final children = <Widget>[];
+    SuggestionSource? group;
+    for (final suggestion in suggestions) {
+      if (suggestion.source != group) {
+        group = suggestion.source;
+        children.add(
+          header(
+            group == SuggestionSource.history
+                ? l.suggestUsed
+                : l.suggestContacts,
+          ),
+        );
+      }
+      final when = suggestion.lastSent;
+      children.add(
+        _SuggestionRow(
+          query: query,
+          suggestion: suggestion,
+          subtitle: suggestion.name != null
+              ? suggestion.address
+              : when == null
+              ? null
+              : l.lastSentOn(DateFormat.MMMMd(locale).format(when)),
+          onTap: () => onChoose(suggestion),
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      decoration: BoxDecoration(
+        color: kit.card,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+}
+
+class _SuggestionRow extends StatelessWidget {
+  const _SuggestionRow({
+    required this.query,
+    required this.suggestion,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String query;
+  final AddressSuggestion suggestion;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = KitColors.of(context);
+    final theme = Theme.of(context);
+    final title = suggestion.name ?? suggestion.address;
+    final (before, match, after) = splitOnMatch(title, query);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: kit.accentSoft,
+              foregroundColor: kit.onAccentSoft,
+              child: Text(
+                _initials(title),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: before),
+                        TextSpan(
+                          text: match,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(text: after),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge?.copyWith(color: kit.text),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: kit.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// "Léa Letellier" → "LL", "lettre@…" → "L".
+  static String _initials(String text) {
+    final words = text
+        .split(RegExp(r'[\s@.]+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (words.isEmpty) return '?';
+    final isName = !text.contains('@');
+    final letters = isName && words.length > 1
+        ? '${words.first[0]}${words.last[0]}'
+        : words.first[0];
+    return letters.toUpperCase();
   }
 }
 

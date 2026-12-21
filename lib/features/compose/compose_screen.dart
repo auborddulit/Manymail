@@ -16,6 +16,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/address_suggestions.dart';
 import '../../core/html_import.dart';
 import '../../core/rich_text/body_converter.dart';
 import '../../data/models/app_settings.dart';
@@ -810,6 +811,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (mounted) context.go(Routes.freshCompose());
   }
 
+  /// Addresses already sent to that match [query], minus those in [current].
+  List<AddressSuggestion> _suggest(String query, List<String> current) {
+    final used = ref.read(usedAddressesProvider).value ?? const [];
+    return matchSuggestions(
+      query,
+      used.map(
+        (u) => AddressSuggestion(
+          address: u.address,
+          source: SuggestionSource.history,
+          lastSent: u.lastSent,
+        ),
+      ),
+      exclude: current,
+    );
+  }
+
   void _snack(String text) => ScaffoldMessenger.of(
     context,
   ).showSnackBar(SnackBar(content: Text(text)));
@@ -819,6 +836,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   @override
   Widget build(BuildContext context) {
     final domainsAsync = ref.watch(domainsProvider);
+    // Kept listening, so suggestions are ready by the first letter typed.
+    ref.watch(usedAddressesProvider);
     final message = _message;
 
     if (_loading || message == null) {
@@ -872,6 +891,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   label: l.to,
                   addresses: message.to,
                   onChanged: (v) => _update((m) => m.copyWith(to: v)),
+                  suggest: (q) => _suggest(q, message.to),
                   trailing: TextButton(
                     onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
                     child: Text(_showCcBcc ? l.hideCcBcc : l.showCcBcc),
@@ -882,11 +902,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     label: l.cc,
                     addresses: message.cc,
                     onChanged: (v) => _update((m) => m.copyWith(cc: v)),
+                    suggest: (q) => _suggest(q, message.cc),
                   ),
                   RecipientField(
                     label: l.bcc,
                     addresses: message.bcc,
                     onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
+                    suggest: (q) => _suggest(q, message.bcc),
                   ),
                 ],
 

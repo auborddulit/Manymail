@@ -84,9 +84,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signatureHelp => 'Ajoutée en bas des nouveaux mails';
 
   @override
-  String get signatureNone => 'Aucune';
-
-  @override
   String get signatureDialogHelp =>
       'Ajoutée à chaque nouveau mail, où tu peux encore la modifier';
 
@@ -1361,4 +1358,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverAnswered => 'Ce qu\'il a répondu :';
+
+  @override
+  String get suggestUsed => 'Déjà utilisées';
+
+  @override
+  String get suggestContacts => 'Contacts';
+
+  @override
+  String lastSentOn(Object date) {
+    return 'Dernier envoi le $date';
+  }
 }
