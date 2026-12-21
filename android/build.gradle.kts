@@ -20,8 +20,9 @@ subprojects {
 // bare `compileSdk 37` into the lookup hash "android-37", which is not found
 // when Gradle installs the platform mid-build (fresh CI, F-Droid's server).
 // app/build.gradle.kts fixes its own module; this does the same for every
-// plugin module, since receive_sharing_intent asks for a bare 37 and plugin
-// build files live in the pub cache where we cannot edit them.
+// plugin module that asks for a bare 37 (receive_sharing_intent did, before
+// MailGyver replaced it), since plugin build files live in the pub cache
+// where we cannot edit them.
 //
 // finalizeDsl runs after a module's own build script and before AGP locks
 // the DSL, so it sees the plugin's value and can still change it. Only a bare

@@ -58,6 +58,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Garde les téléchargements de Gradle d'une fabrication à l'autre :
+          # moins de dépendance aux serveurs publics, qui refusent parfois
+          # (erreur 429 « trop de demandes »).
+          cache: gradle
 
       - name: Installer Flutter et le SDK Android
         run: |
@@ -138,6 +142,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Garde les téléchargements de Gradle d'une fabrication à l'autre :
+          # moins de dépendance aux serveurs publics, qui refusent parfois
+          # (erreur 429 « trop de demandes »).
+          cache: gradle
 
       - name: Clé de signature
         env:

@@ -8,6 +8,7 @@ Nouveau : envoyer une newsletter faite ailleurs, et une version plus fiable.
 
 - **Newsletter HTML** : « Utiliser un fichier HTML » sous le texte du mail, ou « Ouvrir avec » MailGyver depuis Android. Le fichier part tel quel, l'objet est rempli avec son titre, une version texte est faite automatiquement. Une carte montre la lettre en petit, avec « Aperçu », « Remplacer » et « Retirer ». L'appli prévient si des images ne s'afficheront pas.
 - Un fichier texte partagé vers l'appli est bien joint, au lieu de mettre son chemin dans le mail.
+- Un fichier venant de Nextcloud, d'une carte SD ou d'un autre stockage en ligne est bien reçu, par partage comme par « Ouvrir avec ».
 - Les mails aux lignes très longues, comme les newsletters en HTML, ne sont plus refusés par les serveurs.
 - Un mail ne peut plus partir deux fois, ni rester bloqué « en cours d'envoi ».
 - Si la connexion coupe juste après l'envoi, le mail n'est plus renvoyé tout seul : tu décides.
@@ -24,6 +25,7 @@ New: send a newsletter made elsewhere, plus a more reliable app.
 
 - **HTML newsletter**: "Use an HTML file" below the message, or "Open with" MailGyver from Android. The file is sent as is, the subject is filled from its title, and a text version is made automatically. A card shows the letter in small, with Preview, Replace and Remove. The app warns when images will not show.
 - A text file shared to the app is attached, instead of its path ending up in the message.
+- Files from Nextcloud, an SD card or another cloud storage are received properly, whether shared or opened with the app.
 - Mail with very long lines, such as HTML newsletters, is no longer refused by servers.
 - A message can no longer go out twice, or stay stuck "sending".
 - If the connection drops right after sending, the message is not resent on its own: you decide.

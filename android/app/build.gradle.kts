@@ -62,7 +62,8 @@ if (storeFileSetting != null && !hasReleaseKeystore) {
 
 android {
     namespace = "io.github.auborddulit.mailgyver"
-    // 37 because receive_sharing_intent compiles against it. Android 17 is
+    // 37 since receive_sharing_intent needed it; kept after replacing that
+    // plugin, as it changes nothing at runtime (targetSdk). Android 17 is
     // published as the platform package "android-37.0", but AGP turns a bare
     // `compileSdk = 37` into the lookup hash "android-37". Where the platform
     // was installed beforehand that still resolves; where Gradle installs it
