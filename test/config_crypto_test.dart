@@ -159,7 +159,7 @@ void main() {
           isA<ConfigCryptoException>().having(
             (e) => e.message,
             'message',
-            contains('not a Manymail configuration file'),
+            contains('not a MailGyver configuration file'),
           ),
         ),
       );

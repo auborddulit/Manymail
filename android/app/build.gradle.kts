@@ -63,7 +63,7 @@ if (storeFileProperty != null && !hasReleaseKeystore) {
 }
 
 android {
-    namespace = "com.bunnypranav.manymail"
+    namespace = "io.github.auborddulit.mailgyver"
     // 37 because receive_sharing_intent compiles against it. Android 17 is
     // published as the platform package "android-37.0", but AGP turns a bare
     // `compileSdk = 37` into the lookup hash "android-37". Where the platform
@@ -98,7 +98,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bunnypranav.manymail"
+        applicationId = "io.github.auborddulit.mailgyver"
         // flutter.minSdkVersion is 24, above this app's floor of 23
         // (flutter_secure_storage's Keystore backend and local_auth).
         minSdk = flutter.minSdkVersion

@@ -19,29 +19,33 @@ import 'package:flutter/services.dart';
 abstract final class Licensing {
   const Licensing._();
 
-  static const appName = 'Manymail';
-  static const tagline = 'Many addresses, one app';
+  static const appName = 'MailGyver';
+  static const tagline = 'A paperclip, a rubber band, and off it goes.';
 
   /// Kept in step with `version:` in pubspec.yaml.
   static const version = '1.0.0';
 
-  static const copyright = 'Copyright (C) 2026 Bunny Pranav';
+  /// MailGyver is a fork of Manymail: the original copyright stays, as the
+  /// GPL requires, and the fork's own is added after it.
+  static const copyright =
+      'Copyright (C) 2026 Bunny Pranav (Manymail)\n'
+      'Copyright (C) 2026 auborddulit (MailGyver)';
 
   static const spdx = 'GPL-3.0-or-later';
 
   static const licenseName = 'GNU General Public License v3.0 or later';
 
-  static const sourceUrl = 'https://github.com/bunnypranav/Manymail';
+  static const sourceUrl = 'https://github.com/auborddulit/Manymail';
 
   /// The short notice GPL-3.0 section 0 calls "Appropriate Legal Notices":
   /// copyright, no warranty, and how to get the source.
   static const legalese =
       '$copyright\n\n'
-      'Manymail is free software: you can redistribute it and/or modify it '
+      'MailGyver is free software: you can redistribute it and/or modify it '
       'under the terms of the GNU General Public License as published by the '
       'Free Software Foundation, either version 3 of the License, or (at your '
       'option) any later version.\n\n'
-      'Manymail is distributed in the hope that it will be useful, but '
+      'MailGyver is distributed in the hope that it will be useful, but '
       'WITHOUT ANY WARRANTY; without even the implied warranty of '
       'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU '
       'General Public License for more details.';
@@ -59,13 +63,13 @@ abstract final class Licensing {
     LicenseRegistry.addLicense(() async* {
       try {
         final text = await rootBundle.loadString('LICENSE');
-        yield LicenseEntryWithLineBreaks(const ['Manymail'], text);
+        yield LicenseEntryWithLineBreaks(const ['MailGyver'], text);
       } catch (error) {
         // A missing asset must never crash the licences page. Fall back to the
         // short notice, which is the part that legally matters most.
         debugPrint('Could not load bundled LICENSE: $error');
         yield const LicenseEntryWithLineBreaks(
-          ['Manymail'],
+          ['MailGyver'],
           '$legalese\n\n'
           'The full licence text could not be loaded from this build. '
           'It is available at https://www.gnu.org/licenses/gpl-3.0.txt',

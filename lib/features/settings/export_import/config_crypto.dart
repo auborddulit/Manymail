@@ -100,7 +100,7 @@ abstract final class ConfigCrypto {
   }) async {
     if (envelope['format'] != formatMarker) {
       throw const ConfigCryptoException(
-        'This is not a Manymail configuration file.',
+        'This is not a MailGyver configuration file.',
       );
     }
     if (envelope['encrypted'] != true) {

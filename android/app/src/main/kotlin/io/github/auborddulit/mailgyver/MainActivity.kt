@@ -1,4 +1,4 @@
-package com.bunnypranav.manymail
+package io.github.auborddulit.mailgyver
 
 import io.flutter.embedding.android.FlutterActivity
 

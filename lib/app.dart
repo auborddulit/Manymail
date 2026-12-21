@@ -30,7 +30,7 @@ class ManymailApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
-      title: 'Manymail',
+      title: 'MailGyver',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       // The rich-text toolbar looks up its button tooltips here.
