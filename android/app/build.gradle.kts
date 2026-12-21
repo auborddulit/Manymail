@@ -6,24 +6,22 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing is opt-in: drop a `key.properties` next to this module's
-// parent (android/key.properties) and the release build picks it up with no
-// code change. Without it, release builds are UNSIGNED.
+// Release signing, in this order:
 //
-// Unsigned, not debug-signed, because that is what F-Droid requires: its build
-// server has no key.properties, and the `output` of an F-Droid recipe must be
-// an unsigned APK that F-Droid then signs itself. The same unsigned build is
-// what a reproducible-build check compares against. For a quick local install
-// without a keystore, use `flutter run` or `flutter build apk --debug`.
+// 1. Environment variables, set by the GitHub Actions build
+//    (.github/workflows/fabrication.yml) from the repository's Secrets:
+//    MAILGYVER_KEYSTORE (path), MAILGYVER_KEYSTORE_PASSWORD,
+//    MAILGYVER_KEY_ALIAS, MAILGYVER_KEY_PASSWORD (optional if the same).
+// 2. android/key.properties (gitignored), for a local signed build:
+//      storeFile=/path/to/mailgyver.jks   <- forward slashes, see below
+//      storePassword=...
+//      keyAlias=...
+//      keyPassword=...                    <- optional if the same
+// 3. Neither: the release build is signed with the debug key, so a trial
+//    APK still installs. It cannot replace an app signed with the real key.
 //
-// MANYMAIL_UNSIGNED=true forces an unsigned build even when key.properties is
-// present, so you can produce exactly what F-Droid produces and diff the two.
-//
-// android/key.properties (gitignored):
-//   storeFile=D:/path/to/manymail-upload.jks   <- forward slashes, see below
-//   storePassword=...
-//   keyAlias=manymail
-//   keyPassword=...                            <- optional if the same
+// MAILGYVER_UNSIGNED=true produces an unsigned APK instead, which is what an
+// F-Droid recipe needs: F-Droid signs the APK itself.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -31,34 +29,34 @@ val keystoreProperties = Properties().apply {
     }
 }
 // A .properties file treats a backslash as an escape character, so a Windows
-// path written as D:\Coding\ManyMail\x.jks loads as D:CodingManyMailx.jks with
-// no error at all. That then resolved relative to this module and failed deep
-// inside signReleaseBundle with a baffling message. Normalise the separators,
-// and resolve anything relative against the repository root rather than app/.
+// path written as D:\Keys\x.jks loads as D:Keysx.jks with no error at all.
+// Normalise the separators, and resolve anything relative against the
+// repository root rather than app/.
 fun resolveKeystore(raw: String): File {
     val path = raw.trim().replace('\\', '/')
     val file = File(path)
     return if (file.isAbsolute) file else rootProject.file("../$path")
 }
 
-val storeFileProperty: String? = keystoreProperties.getProperty("storeFile")
-val releaseKeystore: File? = storeFileProperty
-    ?.takeIf { it.isNotBlank() }
-    ?.let { resolveKeystore(it) }
+fun setting(env: String, property: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() }
+        ?: keystoreProperties.getProperty(property)?.takeIf { it.isNotBlank() }
+
+val storeFileSetting: String? = setting("MAILGYVER_KEYSTORE", "storeFile")
+val storePasswordSetting: String? = setting("MAILGYVER_KEYSTORE_PASSWORD", "storePassword")
+val releaseKeystore: File? = storeFileSetting?.let { resolveKeystore(it) }
 val hasReleaseKeystore = releaseKeystore?.exists() == true
-val forceUnsigned = System.getenv("MANYMAIL_UNSIGNED")?.lowercase() == "true"
-val signRelease = hasReleaseKeystore && !forceUnsigned
+val forceUnsigned = System.getenv("MAILGYVER_UNSIGNED")?.lowercase() == "true"
 
 // Naming a keystore that is not there is always a mistake worth stopping for.
 // Falling through to the debug key would produce something that looks like a
-// release build and that Play rejects on upload.
-if (storeFileProperty != null && !hasReleaseKeystore) {
+// release build.
+if (storeFileSetting != null && !hasReleaseKeystore) {
     throw GradleException(
-        "Manymail: android/key.properties points at a keystore that does not exist.\n" +
-            "  storeFile = $storeFileProperty\n" +
+        "MailGyver: the release keystore does not exist.\n" +
+            "  storeFile = $storeFileSetting\n" +
             "  resolved  = ${releaseKeystore?.absolutePath}\n" +
-            "Use forward slashes: storeFile=D:/path/to/manymail-upload.jks\n" +
-            "A backslash is an escape character in a .properties file."
+            "In key.properties, use forward slashes: a backslash is an escape character."
     )
 }
 
@@ -111,23 +109,22 @@ android {
         if (hasReleaseKeystore) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                // A PKCS12 keystore cannot hold a separate key password, and
-                // keytool's JKS prompt defaults to "same as keystore password",
-                // so an absent keyPassword nearly always means "the same one"
-                // rather than "no password".
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                    ?: keystoreProperties.getProperty("storePassword")
+                storePassword = storePasswordSetting
+                keyAlias = setting("MAILGYVER_KEY_ALIAS", "keyAlias")
+                // A PKCS12 keystore cannot hold a separate key password, so an
+                // absent key password means "the same as the keystore's".
+                keyPassword = setting("MAILGYVER_KEY_PASSWORD", "keyPassword")
+                    ?: storePasswordSetting
             }
         }
     }
 
     buildTypes {
         release {
-            // Left unset otherwise, which AGP builds as an unsigned APK.
-            if (signRelease) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = when {
+                forceUnsigned -> null
+                hasReleaseKeystore -> signingConfigs.getByName("release")
+                else -> signingConfigs.getByName("debug")
             }
 
             // Shrink and obfuscate. The rules file keeps the reflective bits
@@ -142,43 +139,14 @@ android {
     }
 }
 
-// Say which one this is, so an unsigned build is never mistaken for a signed one.
-if (!signRelease) {
-    logger.lifecycle(
-        if (forceUnsigned) {
-            "Manymail: MANYMAIL_UNSIGNED=true — release builds are UNSIGNED."
-        } else {
-            "Manymail: android/key.properties not found — release builds are " +
-                "UNSIGNED, as F-Droid requires. They will not install until signed."
-        }
-    )
-}
-
-// F-Droid publishes one APK per ABI, each with its own version code, and needs
-// them ordered so that every build of a newer release outranks every build of
-// an older one. Flutter's own scheme (abi * 1000 + versionCode) gets that
-// backwards; it is switched off in gradle.properties and replaced with
-// versionCode * 10 + abi, the scheme fdroiddata's Flutter template expects:
-//
-//   1.0.0+1  ->  armeabi-v7a 11, arm64-v8a 12, x86_64 13
-//   1.0.1+2  ->  armeabi-v7a 21, arm64-v8a 22, x86_64 23
-//
-// Only outputs carrying an ABI filter are touched. A universal APK and the Play
-// App Bundle keep the plain pubspec version code.
-val abiDigits = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
-
-androidComponents {
-    onVariants { variant ->
-        variant.outputs.forEach { output ->
-            val abi = output.filters.firstOrNull {
-                it.filterType ==
-                    com.android.build.api.variant.FilterConfiguration.FilterType.ABI
-            }?.identifier ?: return@forEach
-            val digit = abiDigits[abi] ?: return@forEach
-            output.versionCode.set(flutter.versionCode * 10 + digit)
-        }
+// Say which one this is, so a trial build is never mistaken for a release.
+logger.lifecycle(
+    when {
+        forceUnsigned -> "MailGyver: MAILGYVER_UNSIGNED=true — the release APK is UNSIGNED."
+        hasReleaseKeystore -> "MailGyver: the release APK is signed with the release key."
+        else -> "MailGyver: no release key — the release APK is signed with the debug key."
     }
-}
+)
 
 kotlin {
     compilerOptions {

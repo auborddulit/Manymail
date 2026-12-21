@@ -336,37 +336,36 @@ build server needs only the NDK.
 
 ### Release signing
 
-`android/key.properties` present → release builds are signed with the upload
-key. Absent → release builds are **unsigned**, because F-Droid's recipe output
-must be an unsigned APK. Setting `MANYMAIL_UNSIGNED=true` forces an unsigned
-build even with a keystore present, to reproduce F-Droid's output locally.
+`android/app/build.gradle.kts` looks for the release key in this order:
 
-If `key.properties` names a keystore that does not exist, the build **fails**
-rather than falling back to an unsigned or debug build. `storeFile` separators
-are normalised, because a `.properties` file treats a backslash as an escape
-and silently mangles `D:\path\to\key.jks`.
+1. the `MAILGYVER_KEYSTORE`, `MAILGYVER_KEYSTORE_PASSWORD`,
+   `MAILGYVER_KEY_ALIAS` and `MAILGYVER_KEY_PASSWORD` environment variables,
+   which the GitHub Actions build sets from the repository's Secrets;
+2. `android/key.properties`, for a local signed build.
 
-### Version codes per ABI
+With neither, the release APK is signed with the **debug** key, so a trial APK
+still installs; it cannot replace an app signed with the real key.
+`MAILGYVER_UNSIGNED=true` produces an unsigned APK instead, which is what an
+F-Droid recipe needs.
 
-`flutter build apk --split-per-abi` produces one APK per CPU architecture, and
-each needs its own version code:
+If a keystore is named but does not exist, the build **fails** rather than
+falling back. `storeFile` separators are normalised, because a `.properties`
+file treats a backslash as an escape and silently mangles `D:\path\to\key.jks`.
 
-| pubspec | armeabi-v7a | arm64-v8a | x86_64 |
-|---|---|---|---|
-| `1.0.0+1` | 11 | 12 | 13 |
+### Versions and the GitHub Actions build
 
-That is `versionCode × 10 + abi`, the scheme fdroiddata's Flutter template
-expects. Flutter's own scheme, `abi × 1000 + versionCode`, is switched off with
-`force-version-code-ignoring-abi=true` in `android/gradle.properties`: it puts
-the ABI in the highest digits, so an old arm64 build would outrank every later
-armeabi-v7a build and block updates.
+`.github/workflows/fabrication.yml` follows the rules of the shared build of
+the owner's apps (kit-graphisme-app, style guide § 13), rewritten for Flutter:
 
-The override in `build.gradle.kts` touches only outputs that carry an ABI
-filter. The Play App Bundle and a universal APK keep the plain pubspec version
-code.
+- every pull request: analysis, tests, licence audit, and a trial APK
+  (artifact `apk-essai`), built without the release key;
+- every merge into `main`: a signed `MailGyver.apk` and its `.sha256`,
+  published as release `vX.Y.N` and under the fixed tag `latest`.
 
-`tool/fdroid_changelogs.py` writes the matching F-Droid changelogs, one per
-ABI version code, from a single notes file.
+`X.Y` is the start of `version:` in `pubspec.yaml`; `N` is the workflow run
+number, passed as `--build-name=X.Y.N --build-number=N`. The app reads the same
+string from `--dart-define=APP_VERSION`. One universal APK is built, so the
+version code is simply `N`.
 
 ### No dependency-info block in APKs
 

@@ -66,9 +66,8 @@ the host.
 
 `build_runner` generates the drift database code; nothing compiles without it.
 
-Without `android/key.properties`, `flutter build apk --release` produces
-**unsigned** APKs, which will not install. Use `flutter run` or
-`flutter build apk --debug` to try a change on a device.
+Without a release key, `flutter build apk --release` signs with the debug key,
+so the APK installs for testing. See ARCHITECTURE.md, "Release signing".
 
 ## Things that must stay true for F-Droid
 

@@ -23,8 +23,13 @@ abstract final class Licensing {
   static const appName = 'MailGyver';
   static const tagline = 'A paperclip, a rubber band, and off it goes.';
 
-  /// Kept in step with `version:` in pubspec.yaml.
-  static const version = '1.0.0';
+  /// The version shown in the app: `X.Y.N`, where the GitHub Actions build
+  /// passes N (its run number) with `--dart-define=APP_VERSION=…`. A local
+  /// build without it shows `0.1.0-dev`.
+  static const version = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '0.1.0-dev',
+  );
 
   /// MailGyver is a fork of Manymail: the original copyright stays, as the
   /// GPL requires, and the fork's own is added after it.
