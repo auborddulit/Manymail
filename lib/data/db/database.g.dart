@@ -4189,9 +4189,9 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
   }
 }
 
-abstract class _$ManymailDatabase extends GeneratedDatabase {
-  _$ManymailDatabase(QueryExecutor e) : super(e);
-  $ManymailDatabaseManager get managers => $ManymailDatabaseManager(this);
+abstract class _$MailGyverDatabase extends GeneratedDatabase {
+  _$MailGyverDatabase(QueryExecutor e) : super(e);
+  $MailGyverDatabaseManager get managers => $MailGyverDatabaseManager(this);
   late final $DomainsTable domains = $DomainsTable(this);
   late final $IdentityPresetsTable identityPresets = $IdentityPresetsTable(
     this,
@@ -4280,11 +4280,11 @@ typedef $$DomainsTableUpdateCompanionBuilder = DomainsCompanion Function({
 });
 
 final class $$DomainsTableReferences
-    extends BaseReferences<_$ManymailDatabase, $DomainsTable, DomainRow> {
+    extends BaseReferences<_$MailGyverDatabase, $DomainsTable, DomainRow> {
   $$DomainsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$IdentityPresetsTable, List<IdentityPresetRow>>
-  _identityPresetsRefsTable(_$ManymailDatabase db) =>
+  _identityPresetsRefsTable(_$MailGyverDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.identityPresets,
         aliasName: 'domains__id__identity_presets__domain_id',
@@ -4305,7 +4305,7 @@ final class $$DomainsTableReferences
   }
 
   static MultiTypedResultKey<$MessagesTable, List<MessageRow>>
-  _messagesRefsTable(_$ManymailDatabase db) => MultiTypedResultKey.fromTable(
+  _messagesRefsTable(_$MailGyverDatabase db) => MultiTypedResultKey.fromTable(
     db.messages,
     aliasName: 'domains__id__messages__domain_id',
   );
@@ -4324,7 +4324,7 @@ final class $$DomainsTableReferences
 }
 
 class $$DomainsTableFilterComposer
-    extends Composer<_$ManymailDatabase, $DomainsTable> {
+    extends Composer<_$MailGyverDatabase, $DomainsTable> {
   $$DomainsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4476,7 +4476,7 @@ class $$DomainsTableFilterComposer
 }
 
 class $$DomainsTableOrderingComposer
-    extends Composer<_$ManymailDatabase, $DomainsTable> {
+    extends Composer<_$MailGyverDatabase, $DomainsTable> {
   $$DomainsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4576,7 +4576,7 @@ class $$DomainsTableOrderingComposer
 }
 
 class $$DomainsTableAnnotationComposer
-    extends Composer<_$ManymailDatabase, $DomainsTable> {
+    extends Composer<_$MailGyverDatabase, $DomainsTable> {
   $$DomainsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4704,7 +4704,7 @@ class $$DomainsTableAnnotationComposer
 class $$DomainsTableTableManager
     extends
         RootTableManager<
-          _$ManymailDatabase,
+          _$MailGyverDatabase,
           $DomainsTable,
           DomainRow,
           $$DomainsTableFilterComposer,
@@ -4716,7 +4716,7 @@ class $$DomainsTableTableManager
           DomainRow,
           PrefetchHooks Function({bool identityPresetsRefs, bool messagesRefs})
         > {
-  $$DomainsTableTableManager(_$ManymailDatabase db, $DomainsTable table)
+  $$DomainsTableTableManager(_$MailGyverDatabase db, $DomainsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -4878,7 +4878,7 @@ class $$DomainsTableTableManager
 
 typedef $$DomainsTableProcessedTableManager =
     ProcessedTableManager<
-      _$ManymailDatabase,
+      _$MailGyverDatabase,
       $DomainsTable,
       DomainRow,
       $$DomainsTableFilterComposer,
@@ -4916,7 +4916,7 @@ typedef $$IdentityPresetsTableUpdateCompanionBuilder =
 final class $$IdentityPresetsTableReferences
     extends
         BaseReferences<
-          _$ManymailDatabase,
+          _$MailGyverDatabase,
           $IdentityPresetsTable,
           IdentityPresetRow
         > {
@@ -4926,7 +4926,7 @@ final class $$IdentityPresetsTableReferences
     super.$_typedResult,
   );
 
-  static $DomainsTable _domainIdTable(_$ManymailDatabase db) =>
+  static $DomainsTable _domainIdTable(_$MailGyverDatabase db) =>
       db.domains.createAlias('identity_presets__domain_id__domains__id');
 
   $$DomainsTableProcessedTableManager get domainId {
@@ -4945,7 +4945,7 @@ final class $$IdentityPresetsTableReferences
 }
 
 class $$IdentityPresetsTableFilterComposer
-    extends Composer<_$ManymailDatabase, $IdentityPresetsTable> {
+    extends Composer<_$MailGyverDatabase, $IdentityPresetsTable> {
   $$IdentityPresetsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5013,7 +5013,7 @@ class $$IdentityPresetsTableFilterComposer
 }
 
 class $$IdentityPresetsTableOrderingComposer
-    extends Composer<_$ManymailDatabase, $IdentityPresetsTable> {
+    extends Composer<_$MailGyverDatabase, $IdentityPresetsTable> {
   $$IdentityPresetsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5081,7 +5081,7 @@ class $$IdentityPresetsTableOrderingComposer
 }
 
 class $$IdentityPresetsTableAnnotationComposer
-    extends Composer<_$ManymailDatabase, $IdentityPresetsTable> {
+    extends Composer<_$MailGyverDatabase, $IdentityPresetsTable> {
   $$IdentityPresetsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5139,7 +5139,7 @@ class $$IdentityPresetsTableAnnotationComposer
 class $$IdentityPresetsTableTableManager
     extends
         RootTableManager<
-          _$ManymailDatabase,
+          _$MailGyverDatabase,
           $IdentityPresetsTable,
           IdentityPresetRow,
           $$IdentityPresetsTableFilterComposer,
@@ -5152,7 +5152,7 @@ class $$IdentityPresetsTableTableManager
           PrefetchHooks Function({bool domainId})
         > {
   $$IdentityPresetsTableTableManager(
-    _$ManymailDatabase db,
+    _$MailGyverDatabase db,
     $IdentityPresetsTable table,
   ) : super(
         TableManagerState(
@@ -5257,7 +5257,7 @@ class $$IdentityPresetsTableTableManager
 
 typedef $$IdentityPresetsTableProcessedTableManager =
     ProcessedTableManager<
-      _$ManymailDatabase,
+      _$MailGyverDatabase,
       $IdentityPresetsTable,
       IdentityPresetRow,
       $$IdentityPresetsTableFilterComposer,
@@ -5329,10 +5329,10 @@ typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
 });
 
 final class $$MessagesTableReferences
-    extends BaseReferences<_$ManymailDatabase, $MessagesTable, MessageRow> {
+    extends BaseReferences<_$MailGyverDatabase, $MessagesTable, MessageRow> {
   $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $DomainsTable _domainIdTable(_$ManymailDatabase db) =>
+  static $DomainsTable _domainIdTable(_$MailGyverDatabase db) =>
       db.domains.createAlias('messages__domain_id__domains__id');
 
   $$DomainsTableProcessedTableManager? get domainId {
@@ -5350,10 +5350,11 @@ final class $$MessagesTableReferences
   }
 
   static MultiTypedResultKey<$AttachmentsTable, List<AttachmentRow>>
-  _attachmentsRefsTable(_$ManymailDatabase db) => MultiTypedResultKey.fromTable(
-    db.attachments,
-    aliasName: 'messages__id__attachments__message_id',
-  );
+  _attachmentsRefsTable(_$MailGyverDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.attachments,
+        aliasName: 'messages__id__attachments__message_id',
+      );
 
   $$AttachmentsTableProcessedTableManager get attachmentsRefs {
     final manager = $$AttachmentsTableTableManager(
@@ -5369,7 +5370,7 @@ final class $$MessagesTableReferences
 }
 
 class $$MessagesTableFilterComposer
-    extends Composer<_$ManymailDatabase, $MessagesTable> {
+    extends Composer<_$MailGyverDatabase, $MessagesTable> {
   $$MessagesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5558,7 +5559,7 @@ class $$MessagesTableFilterComposer
 }
 
 class $$MessagesTableOrderingComposer
-    extends Composer<_$ManymailDatabase, $MessagesTable> {
+    extends Composer<_$MailGyverDatabase, $MessagesTable> {
   $$MessagesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5721,7 +5722,7 @@ class $$MessagesTableOrderingComposer
 }
 
 class $$MessagesTableAnnotationComposer
-    extends Composer<_$ManymailDatabase, $MessagesTable> {
+    extends Composer<_$MailGyverDatabase, $MessagesTable> {
   $$MessagesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5885,7 +5886,7 @@ class $$MessagesTableAnnotationComposer
 class $$MessagesTableTableManager
     extends
         RootTableManager<
-          _$ManymailDatabase,
+          _$MailGyverDatabase,
           $MessagesTable,
           MessageRow,
           $$MessagesTableFilterComposer,
@@ -5897,7 +5898,7 @@ class $$MessagesTableTableManager
           MessageRow,
           PrefetchHooks Function({bool domainId, bool attachmentsRefs})
         > {
-  $$MessagesTableTableManager(_$ManymailDatabase db, $MessagesTable table)
+  $$MessagesTableTableManager(_$MailGyverDatabase db, $MessagesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -6096,7 +6097,7 @@ class $$MessagesTableTableManager
 
 typedef $$MessagesTableProcessedTableManager =
     ProcessedTableManager<
-      _$ManymailDatabase,
+      _$MailGyverDatabase,
       $MessagesTable,
       MessageRow,
       $$MessagesTableFilterComposer,
@@ -6133,10 +6134,10 @@ typedef $$AttachmentsTableUpdateCompanionBuilder =
 
 final class $$AttachmentsTableReferences
     extends
-        BaseReferences<_$ManymailDatabase, $AttachmentsTable, AttachmentRow> {
+        BaseReferences<_$MailGyverDatabase, $AttachmentsTable, AttachmentRow> {
   $$AttachmentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $MessagesTable _messageIdTable(_$ManymailDatabase db) =>
+  static $MessagesTable _messageIdTable(_$MailGyverDatabase db) =>
       db.messages.createAlias('attachments__message_id__messages__id');
 
   $$MessagesTableProcessedTableManager get messageId {
@@ -6155,7 +6156,7 @@ final class $$AttachmentsTableReferences
 }
 
 class $$AttachmentsTableFilterComposer
-    extends Composer<_$ManymailDatabase, $AttachmentsTable> {
+    extends Composer<_$MailGyverDatabase, $AttachmentsTable> {
   $$AttachmentsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6223,7 +6224,7 @@ class $$AttachmentsTableFilterComposer
 }
 
 class $$AttachmentsTableOrderingComposer
-    extends Composer<_$ManymailDatabase, $AttachmentsTable> {
+    extends Composer<_$MailGyverDatabase, $AttachmentsTable> {
   $$AttachmentsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6291,7 +6292,7 @@ class $$AttachmentsTableOrderingComposer
 }
 
 class $$AttachmentsTableAnnotationComposer
-    extends Composer<_$ManymailDatabase, $AttachmentsTable> {
+    extends Composer<_$MailGyverDatabase, $AttachmentsTable> {
   $$AttachmentsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6349,7 +6350,7 @@ class $$AttachmentsTableAnnotationComposer
 class $$AttachmentsTableTableManager
     extends
         RootTableManager<
-          _$ManymailDatabase,
+          _$MailGyverDatabase,
           $AttachmentsTable,
           AttachmentRow,
           $$AttachmentsTableFilterComposer,
@@ -6361,8 +6362,10 @@ class $$AttachmentsTableTableManager
           AttachmentRow,
           PrefetchHooks Function({bool messageId})
         > {
-  $$AttachmentsTableTableManager(_$ManymailDatabase db, $AttachmentsTable table)
-    : super(
+  $$AttachmentsTableTableManager(
+    _$MailGyverDatabase db,
+    $AttachmentsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -6465,7 +6468,7 @@ class $$AttachmentsTableTableManager
 
 typedef $$AttachmentsTableProcessedTableManager =
     ProcessedTableManager<
-      _$ManymailDatabase,
+      _$MailGyverDatabase,
       $AttachmentsTable,
       AttachmentRow,
       $$AttachmentsTableFilterComposer,
@@ -6503,7 +6506,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
     });
 
 class $$AppSettingsTableTableFilterComposer
-    extends Composer<_$ManymailDatabase, $AppSettingsTableTable> {
+    extends Composer<_$MailGyverDatabase, $AppSettingsTableTable> {
   $$AppSettingsTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6558,7 +6561,7 @@ class $$AppSettingsTableTableFilterComposer
 }
 
 class $$AppSettingsTableTableOrderingComposer
-    extends Composer<_$ManymailDatabase, $AppSettingsTableTable> {
+    extends Composer<_$MailGyverDatabase, $AppSettingsTableTable> {
   $$AppSettingsTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6613,7 +6616,7 @@ class $$AppSettingsTableTableOrderingComposer
 }
 
 class $$AppSettingsTableTableAnnotationComposer
-    extends Composer<_$ManymailDatabase, $AppSettingsTableTable> {
+    extends Composer<_$MailGyverDatabase, $AppSettingsTableTable> {
   $$AppSettingsTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6668,7 +6671,7 @@ class $$AppSettingsTableTableAnnotationComposer
 class $$AppSettingsTableTableTableManager
     extends
         RootTableManager<
-          _$ManymailDatabase,
+          _$MailGyverDatabase,
           $AppSettingsTableTable,
           AppSettingsRow,
           $$AppSettingsTableTableFilterComposer,
@@ -6679,7 +6682,7 @@ class $$AppSettingsTableTableTableManager
           (
             AppSettingsRow,
             BaseReferences<
-              _$ManymailDatabase,
+              _$MailGyverDatabase,
               $AppSettingsTableTable,
               AppSettingsRow
             >,
@@ -6688,7 +6691,7 @@ class $$AppSettingsTableTableTableManager
           PrefetchHooks Function()
         > {
   $$AppSettingsTableTableTableManager(
-    _$ManymailDatabase db,
+    _$MailGyverDatabase db,
     $AppSettingsTableTable table,
   ) : super(
         TableManagerState(
@@ -6749,7 +6752,7 @@ class $$AppSettingsTableTableTableManager
                 (e) => (
                   e.readTable<$AppSettingsTableTable, AppSettingsRow>(table),
                   BaseReferences<
-                    _$ManymailDatabase,
+                    _$MailGyverDatabase,
                     $AppSettingsTableTable,
                     AppSettingsRow
                   >(db, table, e),
@@ -6763,7 +6766,7 @@ class $$AppSettingsTableTableTableManager
 
 typedef $$AppSettingsTableTableProcessedTableManager =
     ProcessedTableManager<
-      _$ManymailDatabase,
+      _$MailGyverDatabase,
       $AppSettingsTableTable,
       AppSettingsRow,
       $$AppSettingsTableTableFilterComposer,
@@ -6774,7 +6777,7 @@ typedef $$AppSettingsTableTableProcessedTableManager =
       (
         AppSettingsRow,
         BaseReferences<
-          _$ManymailDatabase,
+          _$MailGyverDatabase,
           $AppSettingsTableTable,
           AppSettingsRow
         >,
@@ -6783,9 +6786,9 @@ typedef $$AppSettingsTableTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 
-class $ManymailDatabaseManager {
-  final _$ManymailDatabase _db;
-  $ManymailDatabaseManager(this._db);
+class $MailGyverDatabaseManager {
+  final _$MailGyverDatabase _db;
+  $MailGyverDatabaseManager(this._db);
   $$DomainsTableTableManager get domains =>
       $$DomainsTableTableManager(_db, _db.domains);
   $$IdentityPresetsTableTableManager get identityPresets =>

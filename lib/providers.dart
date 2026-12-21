@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,9 +25,9 @@ import 'smtp/send_service.dart';
 /// The single database instance for the UI isolate.
 ///
 /// The outbox worker opens its own connection in its own isolate; WAL mode
-/// (set in [ManymailDatabase.migration]) lets the two coexist.
-final databaseProvider = Provider<ManymailDatabase>((ref) {
-  final db = ManymailDatabase();
+/// (set in [MailGyverDatabase.migration]) lets the two coexist.
+final databaseProvider = Provider<MailGyverDatabase>((ref) {
+  final db = MailGyverDatabase();
   ref.onDispose(db.close);
   return db;
 });

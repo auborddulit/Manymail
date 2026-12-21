@@ -1,13 +1,14 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 /// Address validation for free-form sender identities.
 ///
-/// Manymail lets you type any local part you like. Validation here is advisory:
+/// MailGyver lets you type any local part you like. Validation here is advisory:
 /// it produces a *hint*, never a block. The composer shows the hint inline and
 /// still lets you send, because only the server can decide which senders it
 /// accepts — and surfacing that decision verbatim is the point of the app.

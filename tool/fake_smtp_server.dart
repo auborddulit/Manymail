@@ -1,11 +1,12 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
-/// A scriptable SMTP server for testing Manymail without a real mail host.
+/// A scriptable SMTP server for testing MailGyver without a real mail host.
 ///
 /// It exists so the behaviours that matter most to this app — a server
 /// refusing a sender address it does not own, a transient 4xx, each auth
@@ -50,7 +51,7 @@ class FakeSmtpBehaviour {
   final String expectedPassword;
   final bool supportStartTls;
 
-  /// Refuse `MAIL FROM` — the behaviour Manymail is designed to surface.
+  /// Refuse `MAIL FROM` — the behaviour MailGyver is designed to surface.
   final bool rejectSender;
   final int rejectSenderCode;
   final String rejectSenderText;
@@ -70,7 +71,7 @@ class CapturedMessage {
     required this.data,
   });
 
-  /// The `MAIL FROM` argument — Manymail sends the free-form address here.
+  /// The `MAIL FROM` argument — MailGyver sends the free-form address here.
   final String envelopeSender;
 
   /// Every `RCPT TO`, including Bcc recipients that must not appear in the

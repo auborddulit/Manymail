@@ -1,12 +1,13 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:manymail/core/rich_text/body_converter.dart';
+import 'package:mailgyver/core/rich_text/body_converter.dart';
 
 /// Delta ops as flutter_quill produces them: line formatting lives on the
 /// newline that *ends* the line, not on the text itself.

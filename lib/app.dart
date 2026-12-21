@@ -1,8 +1,9 @@
-// Manymail - Many addresses, one app.
+// MailGyver - a fork of Manymail.
 // Copyright (C) 2026 Bunny Pranav
+// Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// This file is part of Manymail, distributed under the GNU General Public
+// This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
@@ -13,9 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/lock/lock_gate.dart';
 import 'routing/app_router.dart';
 
-/// Manymail — many addresses, one app.
-class ManymailApp extends ConsumerWidget {
-  const ManymailApp({super.key});
+/// MailGyver — send mail from any address on your own domains.
+class MailGyverApp extends ConsumerWidget {
+  const MailGyverApp({super.key});
 
   /// Seed for the Material 3 palette.
   ///
