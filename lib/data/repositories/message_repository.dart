@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../attachment_files.dart';
 import '../db/database.dart';
 import '../models/outgoing_message.dart';
 
@@ -159,12 +160,10 @@ class MessageRepository {
         );
   }
 
-  Future<void> delete(int id) =>
-      (_db.delete(_db.messages)..where((m) => m.id.equals(id))).go();
+  Future<void> delete(int id) => _deleteWhere((m) => m.id.equals(id));
 
-  Future<void> deleteAllSent() => (_db.delete(
-    _db.messages,
-  )..where((m) => m.status.equalsValue(MessageStatus.sent))).go();
+  Future<void> deleteAllSent() =>
+      _deleteWhere((m) => m.status.equalsValue(MessageStatus.sent));
 
   /// Applies retention, deleting sent messages older than [days].
   ///
@@ -172,13 +171,42 @@ class MessageRepository {
   Future<int> pruneSentOlderThan(int days) async {
     if (days <= 0) return 0;
     final cutoff = DateTime.now().subtract(Duration(days: days));
-    return (_db.delete(_db.messages)
-          ..where(
-            (m) =>
-                m.status.equalsValue(MessageStatus.sent) &
-                m.sentAt.isSmallerThanValue(cutoff),
-          ))
-        .go();
+    return _deleteWhere(
+      (m) =>
+          m.status.equalsValue(MessageStatus.sent) &
+          m.sentAt.isSmallerThanValue(cutoff),
+    );
+  }
+
+  /// Deletes the matching messages together with their attachment files.
+  ///
+  /// The database drops the attachment records on its own (cascade), but not
+  /// the files on disk, so their paths are collected first and the files
+  /// removed once the rows are gone.
+  Future<int> _deleteWhere(
+    Expression<bool> Function($MessagesTable m) filter,
+  ) async {
+    final (count, paths) = await _db.transaction(() async {
+      final ids = await (_db.selectOnly(_db.messages)
+            ..addColumns([_db.messages.id])
+            ..where(filter(_db.messages)))
+          .map((row) => row.read(_db.messages.id)!)
+          .get();
+      if (ids.isEmpty) return (0, const <String>[]);
+      final paths = await (_db.selectOnly(_db.attachments)
+            ..addColumns([_db.attachments.storedPath])
+            ..where(_db.attachments.messageId.isIn(ids)))
+          .map((row) => row.read(_db.attachments.storedPath))
+          .get();
+      final count = await (_db.delete(
+        _db.messages,
+      )..where((m) => m.id.isIn(ids))).go();
+      return (count, paths.nonNulls.toList());
+    });
+    for (final path in paths) {
+      await deleteStoredFile(path);
+    }
+    return count;
   }
 
   // ------------------------------------------------------------------ mapping
