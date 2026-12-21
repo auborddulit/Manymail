@@ -97,6 +97,10 @@ class SmtpTransport {
   /// Bytes received but not yet consumed as a complete reply.
   final StringBuffer _buffer = StringBuffer();
 
+  /// Decodes across packet boundaries, so an accented letter split between
+  /// two packets is not turned into two replacement characters.
+  ByteConversionSink? _decoder;
+
   /// Completer for the reply currently being awaited.
   Completer<SmtpReply>? _pending;
 
@@ -151,6 +155,9 @@ class SmtpTransport {
 
   void _attach(Socket socket) {
     _socket = socket;
+    _decoder = const Utf8Decoder(
+      allowMalformed: true,
+    ).startChunkedConversion(StringConversionSink.fromStringSink(_buffer));
     _subscription = socket.listen(
       _onData,
       onError: _onError,
@@ -203,7 +210,7 @@ class SmtpTransport {
         socket,
         host: host,
         onBadCertificate: _certificateCallback,
-      );
+      ).timeout(timeout);
       await subscription?.cancel();
       _subscription = null;
       _buffer.clear();
@@ -220,6 +227,11 @@ class SmtpTransport {
     } on TlsException catch (error) {
       throw SmtpTransportException(
         'TLS upgrade failed: ${error.message}',
+        cause: error,
+      );
+    } on TimeoutException catch (error) {
+      throw SmtpTransportException(
+        'The TLS upgrade did not finish within ${timeout.inSeconds}s.',
         cause: error,
       );
     }
@@ -276,15 +288,32 @@ class SmtpTransport {
   /// Opens the DATA phase. A 354 means the server is ready for the message.
   Future<SmtpReply> data() => _command('DATA');
 
+  /// How long the server may take to accept a message once it has all of it.
+  ///
+  /// RFC 5321 §4.5.3.2.6 suggests 10 minutes; servers scan the message for
+  /// spam and viruses at this point, so this wait is longer than the others.
+  static const Duration endOfDataTimeout = Duration(minutes: 5);
+
   /// Sends the message body and the terminating `.`.
   ///
   /// Lines beginning with `.` are dot-stuffed per RFC 5321 §4.5.2.
+  ///
+  /// The wait for the server's verdict starts only once every byte has left
+  /// the phone, so a large message on a slow link is not cut off while still
+  /// uploading.
   Future<SmtpReply> sendMessageData(String mime) async {
     final normalised = _normaliseLineEndings(mime);
     final stuffed = _dotStuff(normalised);
 
     _write('$stuffed\r\n.\r\n', logAs: '[message data, ${mime.length} bytes]');
-    return _readReply();
+    try {
+      await _socket?.flush();
+    } on SocketException catch (error) {
+      throw SmtpTransportException(_describeSocketError(error), cause: error);
+    }
+    return _readReply(
+      timeout: timeout > endOfDataTimeout ? timeout : endOfDataTimeout,
+    );
   }
 
   Future<SmtpReply> quit() => _command('QUIT');
@@ -323,7 +352,8 @@ class SmtpTransport {
     socket.write(data);
   }
 
-  Future<SmtpReply> _readReply() {
+  Future<SmtpReply> _readReply({Duration? timeout}) {
+    final limit = timeout ?? this.timeout;
     if (_fatalError != null) {
       return Future.error(
         SmtpTransportException(
@@ -340,18 +370,18 @@ class SmtpTransport {
     // Something may already be buffered from a previous read.
     _drain();
     return completer.future.timeout(
-      timeout,
+      limit,
       onTimeout: () {
         _pending = null;
         throw SmtpTransportException(
-          'The server did not reply within ${timeout.inSeconds}s.',
+          'The server did not reply within ${limit.inSeconds}s.',
         );
       },
     );
   }
 
   void _onData(List<int> data) {
-    _buffer.write(utf8.decode(data, allowMalformed: true));
+    _decoder?.add(data);
     _drain();
   }
 
@@ -424,6 +454,8 @@ class SmtpTransport {
   }
 
   void _onDone() {
+    // Anything asked after this must fail at once, not wait for a timeout.
+    _fatalError ??= 'the server closed the connection';
     final pending = _pending;
     _pending = null;
     pending?.completeError(

@@ -14,6 +14,7 @@ import 'message_composer.dart';
 import 'smtp_config.dart';
 import 'smtp_failure.dart';
 import 'smtp_session.dart';
+import 'smtp_transport.dart';
 
 /// A recipient the server refused, with its own words.
 class RejectedRecipient {
@@ -93,6 +94,27 @@ class SendService {
       );
     }
 
+    // An address carrying a line break, a space or angle brackets would let
+    // it smuggle extra commands into the SMTP conversation.
+    final unsafe = [built.envelopeSender, ...built.recipients]
+        .where((a) => !isSafeEnvelopeAddress(a))
+        .toList();
+    if (unsafe.isNotEmpty) {
+      return SendOutcome(
+        success: false,
+        transcript: transcript.render(),
+        failure: SmtpFailure(
+          kind: SmtpFailureKind.permanent,
+          stage: unsafe.first == built.envelopeSender
+              ? SmtpStage.envelopeSender
+              : SmtpStage.recipient,
+          summary: 'This address contains characters that are not allowed: '
+              '${unsafe.first.trim()}',
+          rejectedAddress: unsafe.first,
+        ),
+      );
+    }
+
     SmtpSession? session;
     try {
       session = await SmtpSession.open(
@@ -164,8 +186,24 @@ class SendService {
         );
       }
 
-      // 4. The message itself, then the server's verdict.
-      final result = await transport.sendMessageData(built.mime);
+      // 4. The message itself, then the server's verdict. Once the final `.`
+      //    is out, a lost connection or a timeout does not mean the message
+      //    was refused: the server may well have taken it. Retrying blindly
+      //    could deliver it twice, so the user decides instead.
+      final SmtpReply result;
+      try {
+        result = await transport.sendMessageData(built.mime);
+      } on SmtpTransportException catch (error) {
+        throw SmtpFailure(
+          kind: SmtpFailureKind.unknown,
+          stage: SmtpStage.data,
+          summary:
+              'The connection was lost after the message was sent '
+              '(${error.message}). The server may have received it: check '
+              'with a recipient before sending it again.',
+          transcript: transcript.render(),
+        );
+      }
       if (!result.isPositive) {
         throw SmtpFailure.fromReply(
           result,
@@ -202,6 +240,11 @@ class SendService {
   SmtpStage _stageOf(Object error) =>
       error is SmtpFailure ? error.stage : SmtpStage.connect;
 }
+
+/// Whether [address] can go between `<` and `>` in `MAIL FROM` or `RCPT TO`
+/// without breaking the command: no control characters, spaces or brackets.
+bool isSafeEnvelopeAddress(String address) =>
+    address.isNotEmpty && !RegExp(r'[\x00-\x20<>\x7f]').hasMatch(address);
 
 /// Convenience for reading the sent-log summary line from an outcome.
 extension SendOutcomeSummary on SendOutcome {
