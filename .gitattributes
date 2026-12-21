@@ -42,4 +42,3 @@ third_party/sqlite/*.h  -diff
 # Keep GitHub's language stats about the app, not the store copy.
 store/**        linguist-documentation=true
 docs/**         linguist-documentation=true
-fastlane/**     linguist-documentation=true

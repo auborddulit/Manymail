@@ -9,8 +9,7 @@
 //   android/.../mipmap-anydpi-v26/ic_launcher.xml     icône adaptative
 //   android/.../values/ic_launcher_background.xml     couleur du fond
 //   android/.../mipmap-*/ic_launcher.png              icône pour Android 7
-//   docs/icon-160.png, docs/icon-512.png              README et site
-//   fastlane/.../images/icon.png                      fiche F-Droid
+//   docs/icon-160.png, docs/icon-512.png              README
 //
 // Usage : node tool/generate_icons.mjs
 // Demande Playwright avec Chromium (pour dessiner les PNG).
@@ -113,7 +112,6 @@ const sorties = [
 sorties.push(
   [join(ROOT, 'docs/icon-160.png'), 160],
   [join(ROOT, 'docs/icon-512.png'), 512],
-  [join(ROOT, 'fastlane/metadata/android/en-US/images/icon.png'), 512],
 );
 
 const navigateur = await chromium.launch();

@@ -58,7 +58,4 @@ android/key.properties
 # Store publishing material — Play console answers, the F-Droid submission
 # guide and recipe draft, graphics and the scripts that build them. Not useful
 # to anyone reading the source.
-#
-# fastlane/ is deliberately NOT ignored: F-Droid reads the app's listing,
-# screenshots and changelogs from it in the public repository.
 store/

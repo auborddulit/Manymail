@@ -1,4 +1,4 @@
-# Manymail architecture and internals
+# MailGyver architecture and internals
 
 The detail behind [`README.md`](README.md). Read that first for what the app
 is; this is for changing it.
@@ -45,7 +45,7 @@ lib/
 tool/fake_smtp_server.dart       scriptable SMTP server for tests
 ```
 
-### Why Manymail speaks SMTP directly
+### Why MailGyver speaks SMTP directly
 
 The app uses `enough_mail` to **build MIME messages** — that part is excellent —
 but not to send them. Its `SmtpClient` has a defect that is disqualifying for
@@ -121,7 +121,7 @@ That is the **complete** merged list, plugins included — verify it yourself wi
 
     grep -o 'android:name="android.permission[^"]*"'       build/app/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml | sort -u
 
-All seven are granted at install time, so **Manymail never shows a runtime
+All seven are granted at install time, so **MailGyver never shows a runtime
 permission prompt**.
 
 Three permissions that `androidx.work` declares by default are explicitly
@@ -243,7 +243,7 @@ the device can browse — a backup you could not retrieve.
 
 Writing straight into `/Download` without the sheet was rejected deliberately:
 it needs `WRITE_EXTERNAL_STORAGE` on API 28 and below, or a MediaStore insert
-through a platform channel above it. Manymail shows no runtime permission
+through a platform channel above it. MailGyver shows no runtime permission
 prompts at all, and a backup file is not worth being the first one. The sheet
 costs a single tap and tells the user exactly where the file went.
 
