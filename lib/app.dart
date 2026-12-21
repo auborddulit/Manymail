@@ -12,11 +12,18 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/lock/lock_gate.dart';
+import 'providers.dart';
 import 'routing/app_router.dart';
 
 /// MailGyver — send mail from any address on your own domains.
-class MailGyverApp extends ConsumerWidget {
+class MailGyverApp extends ConsumerStatefulWidget {
   const MailGyverApp({super.key});
+
+  @override
+  ConsumerState<MailGyverApp> createState() => _MailGyverAppState();
+}
+
+class _MailGyverAppState extends ConsumerState<MailGyverApp> {
 
   /// Seed for the Material 3 palette.
   ///
@@ -28,7 +35,32 @@ class MailGyverApp extends ConsumerWidget {
   static const Color _seed = Color(0xFF3D7FD6);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    final intake = ref.read(shareIntakeProvider);
+    intake.pending.addListener(_showComposerForShare);
+    intake.start();
+  }
+
+  @override
+  void dispose() {
+    ref.read(shareIntakeProvider).pending.removeListener(_showComposerForShare);
+    super.dispose();
+  }
+
+  /// A share goes into a new message, never into a draft being edited: when
+  /// anything other than a blank composer is on screen, open one.
+  void _showComposerForShare() {
+    if (ref.read(shareIntakeProvider).pending.value == null) return;
+    final router = ref.read(routerProvider);
+    final uri = router.routerDelegate.currentConfiguration.uri;
+    final onBlankComposer =
+        uri.path == Routes.compose && !uri.queryParameters.containsKey('draft');
+    if (!onBlankComposer) router.go(Routes.freshCompose());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'MailGyver',

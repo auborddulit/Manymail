@@ -129,6 +129,28 @@ class MessageRepository {
     return changed == 1 ? id : null;
   }
 
+  /// Takes a queued or failed message back to drafts, so it can be edited.
+  ///
+  /// Like [claimForSending], this only happens while the row still has the
+  /// status the caller read: a message the worker has just started sending
+  /// is left alone. Returns the reopened message, or null.
+  Future<OutgoingMessage?> reopenAsDraft(OutgoingMessage message) async {
+    final id = message.id;
+    if (id == null) return null;
+    final changed =
+        await (_db.update(_db.messages)..where(
+              (m) => m.id.equals(id) & m.status.equalsValue(message.status),
+            ))
+            .write(
+              MessagesCompanion(
+                status: const Value(MessageStatus.draft),
+                nextRetryAt: const Value(null),
+                updatedAt: Value(DateTime.now()),
+              ),
+            );
+    return changed == 1 ? getById(id) : null;
+  }
+
   /// Settles messages left "sending" by a run that never finished.
   ///
   /// A send can be cut short by the system killing the app or the background

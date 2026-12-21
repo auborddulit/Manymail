@@ -32,6 +32,11 @@ abstract final class Routes {
   static const String newDomain = '/domains/new';
 
   static String editDraft(int id) => '/compose?draft=$id';
+
+  /// A blank composer that is guaranteed to be a new screen, even when a
+  /// composer is already showing (after "Discard", or for a share).
+  static String freshCompose() =>
+      '/compose?new=${DateTime.now().microsecondsSinceEpoch}';
   static String editDomain(int id) => '/domains/$id/edit';
   static String presets(int id) => '/domains/$id/presets';
   static String newPreset(int domainId) => '/domains/$domainId/presets/new';
@@ -54,10 +59,11 @@ final routerProvider = Provider<GoRouter>(
             path: Routes.compose,
             builder: (context, state) {
               final raw = state.uri.queryParameters['draft'];
+              final fresh = state.uri.queryParameters['new'];
               return ComposeScreen(
-                // A new key per draft forces a fresh compose state when
-                // switching between drafts.
-                key: ValueKey(raw),
+                // A new key per draft, or per fresh composer, forces a new
+                // compose state instead of reusing the one on screen.
+                key: ValueKey('$raw|$fresh'),
                 draftId: raw == null ? null : int.tryParse(raw),
               );
             },

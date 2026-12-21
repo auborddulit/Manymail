@@ -21,6 +21,7 @@ import '../../data/models/app_settings.dart';
 import '../../data/models/mail_domain.dart';
 import '../../data/models/message_attachment.dart';
 import '../../data/models/outgoing_message.dart';
+import '../../data/repositories/message_repository.dart';
 import '../../data/share_intake.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
@@ -72,34 +73,43 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// dispose does not resurrect it as a draft.
   bool _finished = false;
 
-  /// Live share-sheet intents, while this screen is open.
-  StreamSubscription<SharedContent>? _shareSubscription;
+  /// Held from the start, so the save on dispose still works once `ref` can
+  /// no longer be read.
+  late final MessageRepository _messages;
+  late final ShareIntake _shares;
+
+  /// The row id once the message has been written. Kept apart from
+  /// [_message] so queued saves agree on it even after this screen is gone.
+  int? _savedId;
+
+  /// Saves run one after another, never side by side, so two saves of a new
+  /// message cannot create two drafts.
+  Future<void> _saveQueue = Future.value();
+
+  /// The body a new message starts with (the signature, if any). A message
+  /// whose body is still exactly this, with nothing else filled in, is not
+  /// worth keeping as a draft.
+  String _seedPlain = '';
 
   @override
   void initState() {
     super.initState();
+    _messages = ref.read(messageRepositoryProvider);
+    _shares = ref.read(shareIntakeProvider);
     WidgetsBinding.instance.addObserver(this);
     _quill.addListener(_scheduleAutosave);
     _load();
-    _listenForShares();
   }
 
-  /// Accepts content shared from other apps.
+  /// Takes a waiting share, once this composer is ready for it.
   ///
-  /// A share that arrived while the app was closed is picked up once; anything
-  /// shared afterwards arrives on the stream.
-  void _listenForShares() {
-    // Only the composer for a brand-new message takes shares, so sharing into
-    // the app cannot silently alter a draft being edited.
-    if (widget.draftId != null) return;
-
-    final intake = ref.read(shareIntakeProvider);
-    _shareSubscription = intake.stream().listen(_acceptShared);
-    unawaited(
-      intake.initial().then((content) {
-        if (content != null && !content.isEmpty) _acceptShared(content);
-      }),
-    );
+  /// Only the composer for a brand-new message takes shares, so sharing into
+  /// the app cannot silently alter a draft being edited; the app opens a
+  /// fresh composer for it instead.
+  void _takeShare() {
+    if (!mounted || _loading || widget.draftId != null) return;
+    final content = _shares.take();
+    if (content != null) unawaited(_acceptShared(content));
   }
 
   Future<void> _acceptShared(SharedContent content) async {
@@ -129,7 +139,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
     }
 
-    await ref.read(shareIntakeProvider).markHandled();
+    await _shares.markHandled();
     if (mounted) {
       _snack(
         content.files.isEmpty
@@ -144,9 +154,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   Future<void> _load() async {
     OutgoingMessage? message;
     if (widget.draftId != null) {
-      message = await ref
-          .read(messageRepositoryProvider)
-          .getById(widget.draftId!);
+      message = await _messages.getById(widget.draftId!);
+      if (message != null && message.status != MessageStatus.draft) {
+        message = await _reopenAsDraft(message);
+      }
     }
     final settings = await ref.read(settingsRepositoryProvider).get();
     message ??= _seedNewMessage(
@@ -169,8 +180,34 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       _loading = false;
     });
 
+    _savedId = loaded.id;
     _restoreRichDocument(loaded);
+    if (loaded.id == null) _seedPlain = _withBody(loaded).bodyPlain.trim();
     if (loaded.id != null) await _reloadAttachments(loaded.id!);
+
+    if (widget.draftId == null) {
+      _shares.pending.addListener(_takeShare);
+      _takeShare();
+    }
+  }
+
+  /// Editing a message from the outbox takes it out of the queue first, so
+  /// the edits are saved and the old version is not sent meanwhile.
+  ///
+  /// When it is being sent right now, it stays as it is and opens read-only
+  /// in effect: nothing is saved over it.
+  Future<OutgoingMessage> _reopenAsDraft(OutgoingMessage message) async {
+    if (message.status != MessageStatus.queued &&
+        message.status != MessageStatus.failed) {
+      return message;
+    }
+    final reopened = await _messages.reopenAsDraft(message);
+    if (reopened != null) {
+      if (mounted) _snack('Moved back to drafts while you edit it');
+      return reopened;
+    }
+    if (mounted) _snack('This message is being sent; changes will not be kept');
+    return (await _messages.getById(message.id!)) ?? message;
   }
 
   /// A blank message carrying the configured defaults.
@@ -211,7 +248,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _autosaveTimer?.cancel();
-    unawaited(_shareSubscription?.cancel());
+    _shares.pending.removeListener(_takeShare);
     _quill.removeListener(_scheduleAutosave);
     // Navigating away must not lose work.
     unawaited(_persistDraft());
@@ -274,20 +311,45 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
   /// Writes the in-progress message to the drafts table.
-  Future<void> _persistDraft() async {
+  ///
+  /// The content is captured now, synchronously, and written in turn after
+  /// any save already running.
+  Future<void> _persistDraft() {
     final message = _message;
-    if (message == null || _finished) return;
-    if (message.status != MessageStatus.draft) return;
+    if (message == null || _finished) return Future.value();
+    if (message.status != MessageStatus.draft) return Future.value();
 
     final withBody = _withBody(message);
-    if (!withBody.hasContent) return;
-
-    final saved = await ref
-        .read(messageRepositoryProvider)
-        .save(withBody.copyWith(updatedAt: DateTime.now()));
-    if (mounted && _message?.id == null) {
-      setState(() => _message = withBody.copyWith(id: saved));
+    if (!withBody.hasContent || _isUntouchedNewMessage(withBody)) {
+      return Future.value();
     }
+    return _write(withBody);
+  }
+
+  /// True for a new message holding nothing but its starting signature.
+  bool _isUntouchedNewMessage(OutgoingMessage message) =>
+      _savedId == null &&
+      _attachments.isEmpty &&
+      message.subject.trim().isEmpty &&
+      message.allRecipients.isEmpty &&
+      message.bodyPlain.trim() == _seedPlain;
+
+  /// Queues one write and returns the row id.
+  Future<int> _write(OutgoingMessage snapshot) {
+    final result = _saveQueue.then((_) async {
+      if (_finished) return _savedId ?? -1;
+      final id = await _messages.save(
+        snapshot.copyWith(id: _savedId, updatedAt: DateTime.now()),
+      );
+      if (_savedId == null) {
+        _savedId = id;
+        // Only the id is taken from the save: anything typed meanwhile stays.
+        if (mounted) setState(() => _message = _message?.copyWith(id: id));
+      }
+      return id;
+    });
+    _saveQueue = result.then((_) {}, onError: (_) {});
+    return result;
   }
 
   /// Returns the message's row id, saving it first if it does not have one.
@@ -297,13 +359,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   Future<int?> _ensureSaved() async {
     final message = _message;
     if (message == null) return null;
-    if (message.id != null) return message.id;
-
-    final id = await ref
-        .read(messageRepositoryProvider)
-        .save(_withBody(message).copyWith(updatedAt: DateTime.now()));
-    if (mounted) setState(() => _message = _message!.copyWith(id: id));
-    return id;
+    if (_savedId != null) return _savedId;
+    // Wait for a save already under way, which may have created the row.
+    await _saveQueue;
+    if (_savedId != null) return _savedId;
+    return _write(_withBody(message));
   }
 
   Future<void> _reloadAttachments(int messageId) async {
@@ -384,9 +444,45 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
       // Carry the text across so switching does not start from nothing.
       _plainBody.text = BodyConverter.toPlainText(ops);
-    } else if (_plainBody.text.isNotEmpty &&
-        _quill.document.toPlainText().trim().isEmpty) {
-      _quill.document = Document()..insert(0, _plainBody.text);
+    } else {
+      // Back to rich: if the text was edited in plain mode, keep the edited
+      // text. The earlier formatting cannot be matched up with it, so it goes,
+      // after a warning when there was any.
+      final ops = _quill.document
+          .toDelta()
+          .toJson()
+          .cast<Map<String, dynamic>>();
+      final edited =
+          _plainBody.text.trim() != BodyConverter.toPlainText(ops).trim();
+      if (edited) {
+        final hadFormatting = ops.any(
+          (op) => op['attributes'] != null || op['insert'] is! String,
+        );
+        if (hadFormatting) {
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Switch back to rich text?'),
+              content: const Text(
+                'Your edits are kept, but the earlier formatting, links and '
+                'inline images cannot be restored.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Switch'),
+                ),
+              ],
+            ),
+          );
+          if (!(confirmed ?? false)) return;
+        }
+        _quill.document = Document()..insert(0, _plainBody.text);
+      }
     }
 
     _update((m) => m.copyWith(isHtml: rich));
@@ -474,10 +570,15 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
 
     setState(() => _sending = true);
+    // Let a pending autosave land first, so the send claims that same row
+    // instead of inserting a second copy of the message.
+    await _saveQueue;
+    if (!mounted) return;
     final result = await ref
         .read(sendCoordinatorProvider)
-        .send(_withBody(message));
+        .send(_withBody(_message!).copyWith(id: _savedId));
 
+    _savedId = result.message.id ?? _savedId;
     if (!mounted) return;
     setState(() {
       _sending = false;
@@ -531,10 +632,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (!(confirmed ?? false)) return;
 
     _finished = true;
-    if (message?.id != null) {
-      await ref.read(messageRepositoryProvider).delete(message!.id!);
-    }
-    if (mounted) context.go(Routes.compose);
+    // A save may be under way; let it land so the delete removes it too.
+    await _saveQueue;
+    final id = _savedId ?? message?.id;
+    if (id != null) await _messages.delete(id);
+    // A brand-new screen, not this one reused with its old text.
+    if (mounted) context.go(Routes.freshCompose());
   }
 
   void _snack(String text) => ScaffoldMessenger.of(
