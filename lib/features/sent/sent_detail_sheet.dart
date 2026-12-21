@@ -149,6 +149,14 @@ class _SentDetailView extends ConsumerWidget {
       retryCount: 0,
     );
     final id = await ref.read(messageRepositoryProvider).insert(copy);
+    // The draft gets its own copy of each file, so deleting either message
+    // later leaves the other one whole.
+    final originalId = message.id;
+    if (originalId != null) {
+      await ref
+          .read(attachmentRepositoryProvider)
+          .copyAll(fromMessageId: originalId, toMessageId: id);
+    }
     if (!context.mounted) return;
     Navigator.of(context).pop();
     context.go(Routes.editDraft(id));
