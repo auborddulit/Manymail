@@ -16,6 +16,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/html_import.dart';
 import '../../core/rich_text/body_converter.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/models/mail_domain.dart';
@@ -25,9 +26,11 @@ import '../../data/repositories/message_repository.dart';
 import '../../data/share_intake.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
+import 'html_preview_screen.dart';
 import 'widgets/attachment_list.dart';
 import 'widgets/custom_headers_editor.dart';
 import 'widgets/from_row.dart';
+import 'widgets/html_body_card.dart';
 import 'widgets/recipient_field.dart';
 import 'widgets/rich_body_editor.dart';
 import 'widgets/send_result_sheet.dart';
@@ -91,6 +94,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// worth keeping as a draft.
   String _seedPlain = '';
 
+  /// The imported HTML email, when the body is one; read again from the
+  /// message when a draft is reopened.
+  ImportedHtml? _imported;
+
+  /// The imported file's name, known only right after importing it.
+  String? _importedName;
+
   @override
   void initState() {
     super.initState();
@@ -128,11 +138,17 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
     }
 
-    if (content.files.isNotEmpty) {
+    // An HTML file shared or opened with the app is the email itself, not
+    // an attachment. Only the first one: a mail has one body.
+    final htmlFile = content.files.where(content.isHtml).firstOrNull;
+    if (htmlFile != null) await _useHtmlFile(htmlFile);
+    final others = content.files.where((f) => f != htmlFile).toList();
+
+    if (others.isNotEmpty) {
       final messageId = await _ensureSaved();
       if (messageId != null) {
         final repository = ref.read(attachmentRepositoryProvider);
-        for (final file in content.files) {
+        for (final file in others) {
           await repository.add(messageId: messageId, source: file);
         }
         await _reloadAttachments(messageId);
@@ -141,12 +157,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
     await _shares.markHandled();
     if (mounted) {
-      _snack(
-        content.files.isEmpty
-            ? 'Shared text added'
-            : 'Added ${content.files.length} shared file'
-                  '${content.files.length == 1 ? '' : 's'}',
-      );
+      if (others.isNotEmpty) {
+        _snack(
+          'Added ${others.length} shared file${others.length == 1 ? '' : 's'}',
+        );
+      } else if (htmlFile == null) {
+        _snack('Shared text added');
+      }
     }
     _scheduleAutosave();
   }
@@ -181,6 +198,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     });
 
     _savedId = loaded.id;
+    if (loaded.isRawHtml) {
+      try {
+        _imported = ImportedHtml.parse(loaded.bodyHtml!);
+      } on FormatException {
+        _imported = null;
+      }
+    }
     _restoreRichDocument(loaded);
     if (loaded.id == null) _seedPlain = _withBody(loaded).bodyPlain.trim();
     if (loaded.id != null) await _reloadAttachments(loaded.id!);
@@ -299,6 +323,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// mode only the plain body exists, and `bodyHtml` is cleared so no
   /// `text/html` part can be built from a stale value.
   OutgoingMessage _withBody(OutgoingMessage message) {
+    // An imported email is sent as it is; the editor plays no part.
+    final imported = _imported;
+    if (imported != null) {
+      return message.copyWith(
+        isHtml: true,
+        bodyHtml: imported.html,
+        bodyPlain: imported.plainText,
+        bodyDeltaJson: null,
+      );
+    }
     if (!message.isHtml) {
       return message.copyWith(bodyPlain: _plainBody.text, bodyHtml: null);
     }
@@ -486,6 +520,128 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
 
     _update((m) => m.copyWith(isHtml: rich));
+  }
+
+  // ------------------------------------------------------------ html email
+
+  /// Lets the user pick an HTML file to send as the email.
+  Future<void> _pickHtmlFile() async {
+    final picked = await FilePicker.pickFile(
+      dialogTitle: 'Use an HTML file',
+      type: FileType.custom,
+      allowedExtensions: const ['html', 'htm'],
+    );
+    final path = picked?.path;
+    if (path == null) return;
+    await _useHtmlFile(File(path), name: picked!.name);
+  }
+
+  /// Makes [file] the body of this email.
+  ///
+  /// The subject is filled from the page title when it is still empty. Any
+  /// text typed in the editor is replaced, after asking.
+  Future<void> _useHtmlFile(File file, {String? name}) async {
+    final ImportedHtml imported;
+    try {
+      imported = ImportedHtml.parse(await file.readAsString());
+    } on FormatException catch (error) {
+      if (mounted) _snack(error.message);
+      return;
+    } on FileSystemException {
+      if (mounted) _snack('This file could not be read.');
+      return;
+    }
+    if (!mounted) return;
+
+    final typed = _imported == null && _hasTypedText();
+    if (typed) {
+      final confirmed = await _confirm(
+        title: 'Replace the text with this file?',
+        message: 'What you typed in the message is replaced by the HTML file.',
+        action: 'Replace',
+      );
+      if (!confirmed || !mounted) return;
+    }
+
+    _imported = imported;
+    _importedName = name ?? file.uri.pathSegments.lastOrNull;
+    if (_subject.text.trim().isEmpty && imported.title.isNotEmpty) {
+      _subject.text = imported.title;
+    }
+    _update(
+      (m) => m.copyWith(
+        isHtml: true,
+        subject: _subject.text,
+        bodyHtml: imported.html,
+        bodyPlain: imported.plainText,
+        bodyDeltaJson: null,
+      ),
+    );
+  }
+
+  /// Goes back to writing the message by hand, with an empty editor.
+  Future<void> _removeHtml() async {
+    final confirmed = await _confirm(
+      title: 'Remove the HTML file?',
+      message: 'The message goes back to an empty text you write yourself.',
+      action: 'Remove',
+    );
+    if (!confirmed || !mounted) return;
+    _imported = null;
+    _importedName = null;
+    _quill.document = Document();
+    _plainBody.clear();
+    _update(
+      (m) => m.copyWith(
+        isHtml: true,
+        bodyHtml: null,
+        bodyPlain: '',
+        bodyDeltaJson: null,
+      ),
+    );
+  }
+
+  void _previewHtml() {
+    final imported = _imported;
+    if (imported == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HtmlPreviewScreen(imported: imported),
+      ),
+    );
+  }
+
+  /// Whether the editor holds anything beyond the starting signature.
+  bool _hasTypedText() {
+    final message = _message;
+    if (message == null) return false;
+    final text = _withBody(message).bodyPlain.trim();
+    return text.isNotEmpty && text != _seedPlain;
+  }
+
+  Future<bool> _confirm({
+    required String title,
+    required String message,
+    required String action,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
   }
 
   // ----------------------------------------------------------- attachments
@@ -730,16 +886,35 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ),
                 const Divider(height: 16),
 
-                RichBodyEditor(
-                  isHtml: message.isHtml,
-                  quillController: _quill,
-                  plainController: _plainBody,
-                  quillFocusNode: _quillFocus,
-                  onToggleMode: _toggleMode,
-                  // Inline images are stored as cid: references; the editor
-                  // needs the attachments to resolve them back to files.
-                  attachments: _attachments,
-                ),
+                if (_imported case final imported?)
+                  HtmlBodyCard(
+                    imported: imported,
+                    fileName: _importedName,
+                    onPreview: _previewHtml,
+                    onReplace: _pickHtmlFile,
+                    onRemove: _removeHtml,
+                  )
+                else ...[
+                  RichBodyEditor(
+                    isHtml: message.isHtml,
+                    quillController: _quill,
+                    plainController: _plainBody,
+                    quillFocusNode: _quillFocus,
+                    onToggleMode: _toggleMode,
+                    // Inline images are stored as cid: references; the
+                    // editor needs the attachments to resolve them.
+                    attachments: _attachments,
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: _pickHtmlFile,
+                      icon: const Icon(Icons.html_outlined),
+                      label: const Text('Use an HTML file'),
+                    ),
+                  ),
+                ],
 
                 const SizedBox(height: 16),
                 AttachmentList(
@@ -749,7 +924,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                           .value
                           ?.attachmentWarnBytes ??
                       AppSettings.defaultAttachmentWarnBytes,
-                  allowInlineImages: message.isHtml,
+                  // An imported email cannot point at inline images.
+                  allowInlineImages: message.isHtml && _imported == null,
                   onAddFiles: _pickFiles,
                   onAddInlineImage: _insertInlineImage,
                   onRemove: _removeAttachment,
