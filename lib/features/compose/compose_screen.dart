@@ -23,6 +23,7 @@ import '../../data/models/app_settings.dart';
 import '../../data/models/mail_domain.dart';
 import '../../data/models/message_attachment.dart';
 import '../../data/models/outgoing_message.dart';
+import '../../data/phone_contacts.dart';
 import '../../data/repositories/message_repository.dart';
 import '../../data/share_intake.dart';
 import '../../kit/kit_widgets.dart';
@@ -892,6 +893,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   addresses: message.to,
                   onChanged: (v) => _update((m) => m.copyWith(to: v)),
                   suggest: (q) => _suggest(q, message.to),
+                  pickContact: const PhoneContacts().pick,
                   trailing: TextButton(
                     onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
                     child: Text(_showCcBcc ? l.hideCcBcc : l.showCcBcc),
@@ -903,12 +905,14 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     addresses: message.cc,
                     onChanged: (v) => _update((m) => m.copyWith(cc: v)),
                     suggest: (q) => _suggest(q, message.cc),
+                    pickContact: const PhoneContacts().pick,
                   ),
                   RecipientField(
                     label: l.bcc,
                     addresses: message.bcc,
                     onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
                     suggest: (q) => _suggest(q, message.bcc),
+                    pickContact: const PhoneContacts().pick,
                   ),
                 ],
 

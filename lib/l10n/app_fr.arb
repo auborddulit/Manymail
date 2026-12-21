@@ -381,5 +381,6 @@
   "serverAnswered": "Ce qu'il a répondu :",
   "suggestUsed": "Déjà utilisées",
   "suggestContacts": "Contacts",
-  "lastSentOn": "Dernier envoi le {date}"
+  "lastSentOn": "Dernier envoi le {date}",
+  "pickContact": "Choisir dans les contacts"
 }

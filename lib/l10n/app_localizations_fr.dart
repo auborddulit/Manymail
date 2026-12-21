@@ -1369,4 +1369,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String lastSentOn(Object date) {
     return 'Dernier envoi le $date';
   }
+
+  @override
+  String get pickContact => 'Choisir dans les contacts';
 }

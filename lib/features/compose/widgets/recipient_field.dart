@@ -29,6 +29,7 @@ class RecipientField extends StatefulWidget {
     this.autofocus = false,
     this.trailing,
     this.suggest,
+    this.pickContact,
     super.key,
   });
 
@@ -42,6 +43,9 @@ class RecipientField extends StatefulWidget {
 
   /// Offers addresses matching what is being typed, best first.
   final List<AddressSuggestion> Function(String query)? suggest;
+
+  /// Opens the phone's contact picker; null when it is cancelled.
+  final Future<AddressSuggestion?> Function()? pickContact;
 
   @override
   State<RecipientField> createState() => _RecipientFieldState();
@@ -152,6 +156,15 @@ class _RecipientFieldState extends State<RecipientField> {
           children: [
             Text(widget.label, style: theme.textTheme.labelLarge),
             const Spacer(),
+            if (widget.pickContact != null)
+              IconButton(
+                tooltip: AppLocalizations.of(context).pickContact,
+                icon: const Icon(Icons.person_add_alt),
+                onPressed: () async {
+                  final picked = await widget.pickContact!();
+                  if (picked != null && mounted) _choose(picked);
+                },
+              ),
             if (widget.trailing != null) widget.trailing!,
           ],
         ),

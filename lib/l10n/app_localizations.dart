@@ -2389,6 +2389,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last sent on {date}'**
   String lastSentOn(Object date);
+
+  /// No description provided for @pickContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from contacts'**
+  String get pickContact;
 }
 
 class _AppLocalizationsDelegate

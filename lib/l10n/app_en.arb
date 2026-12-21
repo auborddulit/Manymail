@@ -390,5 +390,6 @@
   "serverAnswered": "What it answered:",
   "suggestUsed": "Already used",
   "suggestContacts": "Contacts",
-  "lastSentOn": "Last sent on {date}"
+  "lastSentOn": "Last sent on {date}",
+  "pickContact": "Choose from contacts"
 }
