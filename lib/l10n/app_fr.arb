@@ -382,5 +382,13 @@
   "suggestUsed": "Déjà utilisées",
   "suggestContacts": "Contacts",
   "lastSentOn": "Dernier envoi le {date}",
-  "pickContact": "Choisir dans les contacts"
+  "pickContact": "Choisir dans les contacts",
+  "suggestContactsSetting": "Proposer mes contacts",
+  "suggestContactsSettingHelp": "En tapant une adresse. Rien ne quitte le téléphone.",
+  "contactsDenied": "Android n'a pas autorisé les contacts. Tu peux les autoriser dans les réglages du téléphone, Applis, MailGyver.",
+  "contactsPromptTitle": "Proposer aussi tes contacts ?",
+  "contactsPromptBody": "En tapant une adresse, l'appli peut chercher dans tes contacts. Ils restent sur le téléphone : rien n'est envoyé.",
+  "later": "Plus tard",
+  "allow": "Autoriser",
+  "contactsLater": "Tu pourras l'activer dans les réglages, section Envoi."
 }

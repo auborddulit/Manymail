@@ -11,6 +11,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/data/db/database.dart';
+import 'package:mailgyver/data/models/app_settings.dart';
 import 'package:mailgyver/data/repositories/settings_repository.dart';
 import 'package:mailgyver/features/settings/whats_new_screen.dart';
 import 'package:mailgyver/kit/kit_colors.dart';
@@ -74,6 +75,19 @@ void main() {
     expect(settings.defaultSignature, '— Camille');
     expect(settings.theme, ThemeChoice.system);
     expect(settings.accent, Accent.system);
+    expect(settings.contactSuggestions, ContactSuggestions.ask);
+  });
+
+  test('the answer about contacts is kept', () async {
+    final db = MailGyverDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = SettingsRepository(db);
+
+    expect((await repository.get()).contactSuggestions, ContactSuggestions.ask);
+    await repository.update(
+      (s) => s.copyWith(contactSuggestions: ContactSuggestions.off),
+    );
+    expect((await repository.get()).contactSuggestions, ContactSuggestions.off);
   });
 
   group('what\'s new', () {

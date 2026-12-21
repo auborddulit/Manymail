@@ -12,6 +12,7 @@ import 'data/db/database.dart';
 import 'data/models/app_settings.dart';
 import 'data/models/mail_domain.dart';
 import 'data/models/outgoing_message.dart';
+import 'data/phone_contacts.dart';
 import 'data/repositories/attachment_repository.dart';
 import 'data/repositories/domain_repository.dart';
 import 'data/repositories/message_repository.dart';
@@ -131,3 +132,26 @@ final sentMessagesProvider =
 final usedAddressesProvider = StreamProvider<List<UsedAddress>>(
   (ref) => ref.watch(messageRepositoryProvider).watchUsedAddresses(),
 );
+
+/// The phone's contacts. Overridden in tests.
+final phoneContactsProvider = Provider<PhoneContacts>(
+  (ref) => const PhoneContacts(),
+);
+
+/// Asks Android for the contacts, and remembers the answer.
+///
+/// Returns whether the suggestions are now on.
+Future<bool> turnOnContactSuggestions(
+  PhoneContacts contacts,
+  SettingsRepository settings,
+) async {
+  final allowed = await contacts.allow();
+  await settings.update(
+    (s) => s.copyWith(
+      contactSuggestions: allowed
+          ? ContactSuggestions.on
+          : ContactSuggestions.off,
+    ),
+  );
+  return allowed;
+}

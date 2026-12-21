@@ -32,6 +32,7 @@ import '../../providers.dart';
 import '../../routing/app_router.dart';
 import 'html_preview_screen.dart';
 import 'widgets/attachment_list.dart';
+import 'widgets/contacts_prompt.dart';
 import 'widgets/custom_headers_editor.dart';
 import 'widgets/from_row.dart';
 import 'widgets/html_body_card.dart';
@@ -812,6 +813,30 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (mounted) context.go(Routes.freshCompose());
   }
 
+  PhoneContacts get _contacts => ref.read(phoneContactsProvider);
+
+  /// Matching contacts, only once the user turned the suggestions on.
+  Future<List<AddressSuggestion>> _searchContacts(String query) async {
+    final choice = ref.read(settingsProvider).value?.contactSuggestions;
+    if (choice != ContactSuggestions.on) return const [];
+    return _contacts.search(query);
+  }
+
+  Future<void> _contactsLater() async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .update((s) => s.copyWith(contactSuggestions: ContactSuggestions.off));
+    _snack(_l.contactsLater);
+  }
+
+  Future<void> _allowContacts() async {
+    final allowed = await turnOnContactSuggestions(
+      _contacts,
+      ref.read(settingsRepositoryProvider),
+    );
+    if (!allowed && mounted) _snack(_l.contactsDenied);
+  }
+
   /// Addresses already sent to that match [query], minus those in [current].
   List<AddressSuggestion> _suggest(String query, List<String> current) {
     final used = ref.read(usedAddressesProvider).value ?? const [];
@@ -839,6 +864,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final domainsAsync = ref.watch(domainsProvider);
     // Kept listening, so suggestions are ready by the first letter typed.
     ref.watch(usedAddressesProvider);
+    final contactChoice = ref.watch(settingsProvider).value?.contactSuggestions;
     final message = _message;
 
     if (_loading || message == null) {
@@ -893,7 +919,14 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   addresses: message.to,
                   onChanged: (v) => _update((m) => m.copyWith(to: v)),
                   suggest: (q) => _suggest(q, message.to),
-                  pickContact: const PhoneContacts().pick,
+                  pickContact: _contacts.pick,
+                  searchMore: _searchContacts,
+                  prompt: contactChoice == ContactSuggestions.ask
+                      ? ContactsPrompt(
+                          onLater: _contactsLater,
+                          onAllow: _allowContacts,
+                        )
+                      : null,
                   trailing: TextButton(
                     onPressed: () => setState(() => _showCcBcc = !_showCcBcc),
                     child: Text(_showCcBcc ? l.hideCcBcc : l.showCcBcc),
@@ -905,14 +938,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     addresses: message.cc,
                     onChanged: (v) => _update((m) => m.copyWith(cc: v)),
                     suggest: (q) => _suggest(q, message.cc),
-                    pickContact: const PhoneContacts().pick,
+                    pickContact: _contacts.pick,
+                    searchMore: _searchContacts,
                   ),
                   RecipientField(
                     label: l.bcc,
                     addresses: message.bcc,
                     onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
                     suggest: (q) => _suggest(q, message.bcc),
-                    pickContact: const PhoneContacts().pick,
+                    pickContact: _contacts.pick,
+                    searchMore: _searchContacts,
                   ),
                 ],
 

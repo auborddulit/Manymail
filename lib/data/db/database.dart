@@ -38,7 +38,7 @@ class MailGyverDatabase extends _$MailGyverDatabase {
   MailGyverDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +52,13 @@ class MailGyverDatabase extends _$MailGyverDatabase {
         await m.addColumn(appSettingsTable, appSettingsTable.themeChoice);
         await m.addColumn(appSettingsTable, appSettingsTable.accent);
         await m.addColumn(appSettingsTable, appSettingsTable.language);
+      }
+      // 3: suggestions from the phone's contacts.
+      if (from < 3) {
+        await m.addColumn(
+          appSettingsTable,
+          appSettingsTable.contactSuggestions,
+        );
       }
     },
     beforeOpen: (details) async {

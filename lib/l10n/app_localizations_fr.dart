@@ -1372,4 +1372,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pickContact => 'Choisir dans les contacts';
+
+  @override
+  String get suggestContactsSetting => 'Proposer mes contacts';
+
+  @override
+  String get suggestContactsSettingHelp =>
+      'En tapant une adresse. Rien ne quitte le téléphone.';
+
+  @override
+  String get contactsDenied =>
+      'Android n\'a pas autorisé les contacts. Tu peux les autoriser dans les réglages du téléphone, Applis, MailGyver.';
+
+  @override
+  String get contactsPromptTitle => 'Proposer aussi tes contacts ?';
+
+  @override
+  String get contactsPromptBody =>
+      'En tapant une adresse, l\'appli peut chercher dans tes contacts. Ils restent sur le téléphone : rien n\'est envoyé.';
+
+  @override
+  String get later => 'Plus tard';
+
+  @override
+  String get allow => 'Autoriser';
+
+  @override
+  String get contactsLater =>
+      'Tu pourras l\'activer dans les réglages, section Envoi.';
 }

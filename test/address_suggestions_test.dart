@@ -149,4 +149,68 @@ void main() {
     expect(addresses, ['lettre@listes.exemple.fr']);
     expect(find.text('DÉJÀ UTILISÉES'), findsNothing);
   });
+
+  testWidgets('contacts come after the history, without repeats', (
+    tester,
+  ) async {
+    var addresses = <String>[];
+    var allowed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: kitTheme(brightness: Brightness.light, accent: Accent.teal),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => RecipientField(
+              label: 'À',
+              addresses: addresses,
+              onChanged: (next) => setState(() => addresses = next),
+              suggest: (q) => matchSuggestions(q, [
+                used('lettre@listes.exemple.fr'),
+              ]),
+              searchMore: (q) async => const [
+                AddressSuggestion(
+                  address: 'lettre@listes.exemple.fr',
+                  name: 'Lettre du Jardin (liste)',
+                  source: SuggestionSource.contacts,
+                ),
+                AddressSuggestion(
+                  address: 'lea@exemple.net',
+                  name: 'Léa Letellier',
+                  source: SuggestionSource.contacts,
+                ),
+              ],
+              prompt: TextButton(
+                onPressed: () => allowed++,
+                child: const Text('Autoriser'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'let');
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DÉJÀ UTILISÉES'), findsOneWidget);
+    expect(find.text('CONTACTS'), findsOneWidget);
+    // The list address is offered once, from the history.
+    expect(find.textContaining('Jardin (liste)'), findsNothing);
+    expect(find.text('lea@exemple.net'), findsOneWidget);
+
+    // The prompt can be answered without turning "let" into a chip.
+    await tester.tap(find.text('Autoriser'));
+    await tester.pumpAndSettle();
+    expect(allowed, 1);
+    expect(addresses, isEmpty);
+
+    await tester.tap(find.text('lea@exemple.net'));
+    await tester.pumpAndSettle();
+    expect(addresses, ['lea@exemple.net']);
+  });
 }

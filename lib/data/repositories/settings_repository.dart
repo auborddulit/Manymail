@@ -50,6 +50,7 @@ class SettingsRepository {
             themeChoice: settings.theme.key,
             accent: settings.accent.key,
             language: settings.language.key,
+            contactSuggestions: settings.contactSuggestions.key,
           ),
         );
   }
@@ -77,5 +78,8 @@ class SettingsRepository {
           theme: ThemeChoice.fromKey(row.themeChoice),
           accent: Accent.fromKey(row.accent),
           language: AppLanguage.fromKey(row.language),
+          contactSuggestions: ContactSuggestions.fromKey(
+            row.contactSuggestions,
+          ),
         );
 }

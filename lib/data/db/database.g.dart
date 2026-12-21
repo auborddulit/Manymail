@@ -3718,6 +3718,18 @@ class $AppSettingsTableTable extends AppSettingsTable
     requiredDuringInsert: false,
     defaultValue: const Constant('systeme'),
   );
+  static const VerificationMeta _contactSuggestionsMeta =
+      const VerificationMeta('contactSuggestions');
+  @override
+  late final GeneratedColumn<String> contactSuggestions =
+      GeneratedColumn<String>(
+        'contact_suggestions',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('ask'),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3732,6 +3744,7 @@ class $AppSettingsTableTable extends AppSettingsTable
     themeChoice,
     accent,
     language,
+    contactSuggestions,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3841,6 +3854,15 @@ class $AppSettingsTableTable extends AppSettingsTable
         language.isAcceptableOrUnknown(data['language']!, _languageMeta),
       );
     }
+    if (data.containsKey('contact_suggestions')) {
+      context.handle(
+        _contactSuggestionsMeta,
+        contactSuggestions.isAcceptableOrUnknown(
+          data['contact_suggestions']!,
+          _contactSuggestionsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3898,6 +3920,10 @@ class $AppSettingsTableTable extends AppSettingsTable
         DriftSqlType.string,
         data['${effectivePrefix}language'],
       )!,
+      contactSuggestions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact_suggestions'],
+      )!,
     );
   }
 
@@ -3930,6 +3956,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final String themeChoice;
   final String accent;
   final String language;
+
+  /// Added in schema 3: whether typing in "To" also searches the phone's
+  /// contacts. 'ask' until the user answers, then 'on' or 'off'.
+  final String contactSuggestions;
   const AppSettingsRow({
     required this.id,
     this.defaultDomainId,
@@ -3943,6 +3973,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.themeChoice,
     required this.accent,
     required this.language,
+    required this.contactSuggestions,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3965,6 +3996,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     map['theme_choice'] = Variable<String>(themeChoice);
     map['accent'] = Variable<String>(accent);
     map['language'] = Variable<String>(language);
+    map['contact_suggestions'] = Variable<String>(contactSuggestions);
     return map;
   }
 
@@ -3988,6 +4020,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       themeChoice: Value(themeChoice),
       accent: Value(accent),
       language: Value(language),
+      contactSuggestions: Value(contactSuggestions),
     );
   }
 
@@ -4019,6 +4052,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       themeChoice: serializer.fromJson<String>(json['themeChoice']),
       accent: serializer.fromJson<String>(json['accent']),
       language: serializer.fromJson<String>(json['language']),
+      contactSuggestions: serializer.fromJson<String>(
+        json['contactSuggestions'],
+      ),
     );
   }
   @override
@@ -4037,6 +4073,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'themeChoice': serializer.toJson<String>(themeChoice),
       'accent': serializer.toJson<String>(accent),
       'language': serializer.toJson<String>(language),
+      'contactSuggestions': serializer.toJson<String>(contactSuggestions),
     };
   }
 
@@ -4053,6 +4090,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     String? themeChoice,
     String? accent,
     String? language,
+    String? contactSuggestions,
   }) => AppSettingsRow(
     id: id ?? this.id,
     defaultDomainId: defaultDomainId.present
@@ -4072,6 +4110,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     themeChoice: themeChoice ?? this.themeChoice,
     accent: accent ?? this.accent,
     language: language ?? this.language,
+    contactSuggestions: contactSuggestions ?? this.contactSuggestions,
   );
   AppSettingsRow copyWithCompanion(AppSettingsTableCompanion data) {
     return AppSettingsRow(
@@ -4105,6 +4144,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           : this.themeChoice,
       accent: data.accent.present ? data.accent.value : this.accent,
       language: data.language.present ? data.language.value : this.language,
+      contactSuggestions: data.contactSuggestions.present
+          ? data.contactSuggestions.value
+          : this.contactSuggestions,
     );
   }
 
@@ -4122,7 +4164,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('defaultSignature: $defaultSignature, ')
           ..write('themeChoice: $themeChoice, ')
           ..write('accent: $accent, ')
-          ..write('language: $language')
+          ..write('language: $language, ')
+          ..write('contactSuggestions: $contactSuggestions')
           ..write(')'))
         .toString();
   }
@@ -4141,6 +4184,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     themeChoice,
     accent,
     language,
+    contactSuggestions,
   );
   @override
   bool operator ==(Object other) =>
@@ -4157,7 +4201,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.defaultSignature == this.defaultSignature &&
           other.themeChoice == this.themeChoice &&
           other.accent == this.accent &&
-          other.language == this.language);
+          other.language == this.language &&
+          other.contactSuggestions == this.contactSuggestions);
 }
 
 class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -4173,6 +4218,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<String> themeChoice;
   final Value<String> accent;
   final Value<String> language;
+  final Value<String> contactSuggestions;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
     this.defaultDomainId = const Value.absent(),
@@ -4186,6 +4232,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     this.themeChoice = const Value.absent(),
     this.accent = const Value.absent(),
     this.language = const Value.absent(),
+    this.contactSuggestions = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -4200,6 +4247,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     this.themeChoice = const Value.absent(),
     this.accent = const Value.absent(),
     this.language = const Value.absent(),
+    this.contactSuggestions = const Value.absent(),
   });
   static Insertable<AppSettingsRow> custom({
     Expression<int>? id,
@@ -4214,6 +4262,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<String>? themeChoice,
     Expression<String>? accent,
     Expression<String>? language,
+    Expression<String>? contactSuggestions,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4233,6 +4282,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
       if (themeChoice != null) 'theme_choice': themeChoice,
       if (accent != null) 'accent': accent,
       if (language != null) 'language': language,
+      if (contactSuggestions != null) 'contact_suggestions': contactSuggestions,
     });
   }
 
@@ -4249,6 +4299,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<String>? themeChoice,
     Value<String>? accent,
     Value<String>? language,
+    Value<String>? contactSuggestions,
   }) {
     return AppSettingsTableCompanion(
       id: id ?? this.id,
@@ -4263,6 +4314,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
       themeChoice: themeChoice ?? this.themeChoice,
       accent: accent ?? this.accent,
       language: language ?? this.language,
+      contactSuggestions: contactSuggestions ?? this.contactSuggestions,
     );
   }
 
@@ -4311,6 +4363,9 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     if (language.present) {
       map['language'] = Variable<String>(language.value);
     }
+    if (contactSuggestions.present) {
+      map['contact_suggestions'] = Variable<String>(contactSuggestions.value);
+    }
     return map;
   }
 
@@ -4328,7 +4383,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('defaultSignature: $defaultSignature, ')
           ..write('themeChoice: $themeChoice, ')
           ..write('accent: $accent, ')
-          ..write('language: $language')
+          ..write('language: $language, ')
+          ..write('contactSuggestions: $contactSuggestions')
           ..write(')'))
         .toString();
   }
@@ -6639,6 +6695,7 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<String> themeChoice,
       Value<String> accent,
       Value<String> language,
+      Value<String> contactSuggestions,
     });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder =
     AppSettingsTableCompanion Function({
@@ -6654,6 +6711,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<String> themeChoice,
       Value<String> accent,
       Value<String> language,
+      Value<String> contactSuggestions,
     });
 
 class $$AppSettingsTableTableFilterComposer
@@ -6722,6 +6780,11 @@ class $$AppSettingsTableTableFilterComposer
 
   ColumnFilters<String> get language => $composableBuilder(
     column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactSuggestions => $composableBuilder(
+    column: $table.contactSuggestions,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6794,6 +6857,11 @@ class $$AppSettingsTableTableOrderingComposer
     column: $table.language,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get contactSuggestions => $composableBuilder(
+    column: $table.contactSuggestions,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableTableAnnotationComposer
@@ -6858,6 +6926,11 @@ class $$AppSettingsTableTableAnnotationComposer
 
   GeneratedColumn<String> get language =>
       $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get contactSuggestions => $composableBuilder(
+    column: $table.contactSuggestions,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableTableManager
@@ -6909,6 +6982,7 @@ class $$AppSettingsTableTableTableManager
                 Value<String> themeChoice = const Value.absent(),
                 Value<String> accent = const Value.absent(),
                 Value<String> language = const Value.absent(),
+                Value<String> contactSuggestions = const Value.absent(),
               }) => AppSettingsTableCompanion(
                 id: id,
                 defaultDomainId: defaultDomainId,
@@ -6922,6 +6996,7 @@ class $$AppSettingsTableTableTableManager
                 themeChoice: themeChoice,
                 accent: accent,
                 language: language,
+                contactSuggestions: contactSuggestions,
               ),
           createCompanionCallback:
               ({
@@ -6937,6 +7012,7 @@ class $$AppSettingsTableTableTableManager
                 Value<String> themeChoice = const Value.absent(),
                 Value<String> accent = const Value.absent(),
                 Value<String> language = const Value.absent(),
+                Value<String> contactSuggestions = const Value.absent(),
               }) => AppSettingsTableCompanion.insert(
                 id: id,
                 defaultDomainId: defaultDomainId,
@@ -6950,6 +7026,7 @@ class $$AppSettingsTableTableTableManager
                 themeChoice: themeChoice,
                 accent: accent,
                 language: language,
+                contactSuggestions: contactSuggestions,
               ),
           withReferenceMapper: (p0) => p0
               .map(

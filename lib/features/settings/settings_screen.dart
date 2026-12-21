@@ -85,6 +85,33 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const KitDivider(),
                 KitRow(
+                  title: l.suggestContactsSetting,
+                  subtitle: l.suggestContactsSettingHelp,
+                  switchValue:
+                      settings.contactSuggestions == ContactSuggestions.on,
+                  onSwitch: (value) async {
+                    if (!value) {
+                      await repository.update(
+                        (s) => s.copyWith(
+                          contactSuggestions: ContactSuggestions.off,
+                        ),
+                      );
+                      return;
+                    }
+                    final messenger = ScaffoldMessenger.of(context);
+                    final allowed = await turnOnContactSuggestions(
+                      ref.read(phoneContactsProvider),
+                      repository,
+                    );
+                    if (!allowed) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l.contactsDenied)),
+                      );
+                    }
+                  },
+                ),
+                const KitDivider(),
+                KitRow(
                   title: l.warnAbove,
                   value: l.megabytes(settings.attachmentWarnBytes ~/ _mb),
                   chevron: true,

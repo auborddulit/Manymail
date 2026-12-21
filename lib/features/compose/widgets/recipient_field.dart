@@ -6,6 +6,8 @@
 // This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -30,6 +32,8 @@ class RecipientField extends StatefulWidget {
     this.trailing,
     this.suggest,
     this.pickContact,
+    this.searchMore,
+    this.prompt,
     super.key,
   });
 
@@ -47,6 +51,13 @@ class RecipientField extends StatefulWidget {
   /// Opens the phone's contact picker; null when it is cancelled.
   final Future<AddressSuggestion?> Function()? pickContact;
 
+  /// A slower search, such as the contacts, listed after [suggest].
+  final Future<List<AddressSuggestion>> Function(String query)? searchMore;
+
+  /// Shown above the suggestions while typing, such as the offer to use the
+  /// contacts.
+  final Widget? prompt;
+
   @override
   State<RecipientField> createState() => _RecipientFieldState();
 }
@@ -54,6 +65,11 @@ class RecipientField extends StatefulWidget {
 class _RecipientFieldState extends State<RecipientField> {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
+
+  /// The last answer of [RecipientField.searchMore], with its query.
+  String _moreQuery = '';
+  List<AddressSuggestion> _more = const [];
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -68,7 +84,18 @@ class _RecipientFieldState extends State<RecipientField> {
   }
 
   @override
+  void didUpdateWidget(RecipientField old) {
+    super.didUpdateWidget(old);
+    // Just allowed: search again what is already typed.
+    if (old.prompt != null && widget.prompt == null) {
+      _moreQuery = '';
+      _searchMore();
+    }
+  }
+
+  @override
   void dispose() {
+    _debounce?.cancel();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -76,6 +103,29 @@ class _RecipientFieldState extends State<RecipientField> {
 
   void _refresh() {
     if (mounted) setState(() {});
+    _searchMore();
+  }
+
+  /// Asks [RecipientField.searchMore] once typing pauses, and keeps only the
+  /// answer for what is in the field now.
+  void _searchMore() {
+    final search = widget.searchMore;
+    final query = _controller.text.trim();
+    if (search == null || query == _moreQuery) return;
+    _debounce?.cancel();
+    if (query.isEmpty) {
+      _moreQuery = '';
+      _more = const [];
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 150), () async {
+      final found = await search(query);
+      if (!mounted || _controller.text.trim() != query) return;
+      setState(() {
+        _moreQuery = query;
+        _more = found;
+      });
+    });
   }
 
   /// Adds a suggestion in place of what was typed, and stays in the field
@@ -208,7 +258,14 @@ class _RecipientFieldState extends State<RecipientField> {
                         enableSuggestions: false,
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
+                          // Bare text among the chips, not a boxed field.
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                          ),
                           isDense: true,
                           hintText: widget.addresses.isEmpty
                               ? AppLocalizations.of(context).addressHint
@@ -226,6 +283,8 @@ class _RecipientFieldState extends State<RecipientField> {
           ),
         ),
         const Divider(height: 12),
+        if (widget.prompt != null && _typing)
+          TextFieldTapRegion(child: widget.prompt!),
         if (_suggestions().isNotEmpty)
           // Counts as part of the field, so tapping a suggestion does not
           // blur it and turn the half-typed text into a chip first.
@@ -240,11 +299,20 @@ class _RecipientFieldState extends State<RecipientField> {
     );
   }
 
+  bool get _typing =>
+      _focusNode.hasFocus && _controller.text.trim().isNotEmpty;
+
   List<AddressSuggestion> _suggestions() {
-    final suggest = widget.suggest;
-    if (suggest == null || !_focusNode.hasFocus) return const [];
-    if (_controller.text.trim().isEmpty) return const [];
-    return suggest(_controller.text);
+    if (!_typing) return const [];
+    final first = widget.suggest?.call(_controller.text) ?? const [];
+    final known = {
+      for (final s in first) s.address.toLowerCase(),
+      for (final a in widget.addresses) a.toLowerCase(),
+    };
+    final more = _moreQuery == _controller.text.trim()
+        ? _more.where((s) => known.add(s.address.toLowerCase())).take(4)
+        : const <AddressSuggestion>[];
+    return [...first, ...more];
   }
 }
 

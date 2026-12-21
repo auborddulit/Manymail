@@ -2395,6 +2395,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from contacts'**
   String get pickContact;
+
+  /// No description provided for @suggestContactsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest my contacts'**
+  String get suggestContactsSetting;
+
+  /// No description provided for @suggestContactsSettingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'While typing an address. Nothing leaves the phone.'**
+  String get suggestContactsSettingHelp;
+
+  /// No description provided for @contactsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Android did not allow the contacts. You can allow them in the phone settings, under Apps, MailGyver.'**
+  String get contactsDenied;
+
+  /// No description provided for @contactsPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest your contacts too?'**
+  String get contactsPromptTitle;
+
+  /// No description provided for @contactsPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While you type an address, the app can search your contacts. They stay on the phone: nothing is sent.'**
+  String get contactsPromptBody;
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allow;
+
+  /// No description provided for @contactsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn it on in Settings, under Sending.'**
+  String get contactsLater;
 }
 
 class _AppLocalizationsDelegate

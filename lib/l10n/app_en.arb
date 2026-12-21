@@ -391,5 +391,13 @@
   "suggestUsed": "Already used",
   "suggestContacts": "Contacts",
   "lastSentOn": "Last sent on {date}",
-  "pickContact": "Choose from contacts"
+  "pickContact": "Choose from contacts",
+  "suggestContactsSetting": "Suggest my contacts",
+  "suggestContactsSettingHelp": "While typing an address. Nothing leaves the phone.",
+  "contactsDenied": "Android did not allow the contacts. You can allow them in the phone settings, under Apps, MailGyver.",
+  "contactsPromptTitle": "Suggest your contacts too?",
+  "contactsPromptBody": "While you type an address, the app can search your contacts. They stay on the phone: nothing is sent.",
+  "later": "Later",
+  "allow": "Allow",
+  "contactsLater": "You can turn it on in Settings, under Sending."
 }

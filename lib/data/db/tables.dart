@@ -190,6 +190,11 @@ class AppSettingsTable extends Table {
   TextColumn get accent => text().withDefault(const Constant('systeme'))();
   TextColumn get language => text().withDefault(const Constant('systeme'))();
 
+  /// Added in schema 3: whether typing in "To" also searches the phone's
+  /// contacts. 'ask' until the user answers, then 'on' or 'off'.
+  TextColumn get contactSuggestions =>
+      text().withDefault(const Constant('ask'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

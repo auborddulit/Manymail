@@ -25,6 +25,7 @@ class AppSettings {
     this.theme = ThemeChoice.system,
     this.accent = Accent.system,
     this.language = AppLanguage.system,
+    this.contactSuggestions = ContactSuggestions.ask,
   });
 
   /// 20 MB — below the limit most providers enforce.
@@ -60,6 +61,9 @@ class AppSettings {
   final Accent accent;
   final AppLanguage language;
 
+  /// Whether typing in "To" also searches the phone's contacts.
+  final ContactSuggestions contactSuggestions;
+
   bool get keepSentForever => sentLogRetentionDays <= 0;
 
   AppSettings copyWith({
@@ -74,6 +78,7 @@ class AppSettings {
     ThemeChoice? theme,
     Accent? accent,
     AppLanguage? language,
+    ContactSuggestions? contactSuggestions,
   }) => AppSettings(
     defaultDomainId: defaultDomainId == _unset
         ? this.defaultDomainId
@@ -92,7 +97,27 @@ class AppSettings {
     theme: theme ?? this.theme,
     accent: accent ?? this.accent,
     language: language ?? this.language,
+    contactSuggestions: contactSuggestions ?? this.contactSuggestions,
   );
 }
 
 const Object _unset = Object();
+
+/// Whether the contacts help with typing addresses.
+enum ContactSuggestions {
+  /// Not decided yet: the composer offers it once.
+  ask('ask'),
+
+  /// Allowed: matching contacts appear under "To".
+  on('on'),
+
+  /// Declined or turned off in Settings.
+  off('off');
+
+  const ContactSuggestions(this.key);
+
+  final String key;
+
+  static ContactSuggestions fromKey(String key) =>
+      values.where((v) => v.key == key).firstOrNull ?? ask;
+}
