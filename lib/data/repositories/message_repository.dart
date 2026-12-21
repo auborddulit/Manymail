@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../attachment_files.dart';
 import '../db/database.dart';
 import '../models/outgoing_message.dart';
 
@@ -106,12 +107,85 @@ class MessageRepository {
     return id;
   }
 
-  Future<void> delete(int id) =>
-      (_db.delete(_db.messages)..where((m) => m.id.equals(id))).go();
+  /// Marks [message] as in flight, but only if nobody else got there first.
+  ///
+  /// The row is switched to `sending` only while it still has the status the
+  /// caller read, in one UPDATE. Two senders racing for the same message (the
+  /// background worker and a tap on "Retry", say) cannot both win, so the
+  /// message cannot go out twice. Returns the id of the claimed row, or null
+  /// when the message was already taken or has changed under the caller.
+  Future<int?> claimForSending(OutgoingMessage message) async {
+    final claimed = message.copyWith(
+      status: MessageStatus.sending,
+      updatedAt: DateTime.now(),
+    );
+    final id = message.id;
+    if (id == null) return insert(claimed);
+    final changed =
+        await (_db.update(_db.messages)..where(
+              (m) => m.id.equals(id) & m.status.equalsValue(message.status),
+            ))
+            .write(_toCompanion(claimed));
+    return changed == 1 ? id : null;
+  }
 
-  Future<void> deleteAllSent() => (_db.delete(
-    _db.messages,
-  )..where((m) => m.status.equalsValue(MessageStatus.sent))).go();
+  /// Takes a queued or failed message back to drafts, so it can be edited.
+  ///
+  /// Like [claimForSending], this only happens while the row still has the
+  /// status the caller read: a message the worker has just started sending
+  /// is left alone. Returns the reopened message, or null.
+  Future<OutgoingMessage?> reopenAsDraft(OutgoingMessage message) async {
+    final id = message.id;
+    if (id == null) return null;
+    final changed =
+        await (_db.update(_db.messages)..where(
+              (m) => m.id.equals(id) & m.status.equalsValue(message.status),
+            ))
+            .write(
+              MessagesCompanion(
+                status: const Value(MessageStatus.draft),
+                nextRetryAt: const Value(null),
+                updatedAt: Value(DateTime.now()),
+              ),
+            );
+    return changed == 1 ? getById(id) : null;
+  }
+
+  /// Settles messages left "sending" by a run that never finished.
+  ///
+  /// A send can be cut short by the system killing the app or the background
+  /// task. Nobody can tell afterwards whether the server took the message, so
+  /// it is not retried on its own: it is marked failed with an explanation,
+  /// and the user decides whether to send it again. Only rows untouched for
+  /// [olderThan] are considered, so a send still running elsewhere is left
+  /// alone. Returns how many messages were settled.
+  Future<int> recoverInterruptedSends({
+    Duration olderThan = const Duration(minutes: 30),
+  }) {
+    final cutoff = DateTime.now().subtract(olderThan);
+    return (_db.update(_db.messages)..where(
+          (m) =>
+              m.status.equalsValue(MessageStatus.sending) &
+              m.updatedAt.isSmallerThanValue(cutoff),
+        ))
+        .write(
+          MessagesCompanion(
+            status: const Value(MessageStatus.failed),
+            updatedAt: Value(DateTime.now()),
+            nextRetryAt: const Value(null),
+            lastError: const Value(
+              'The send was interrupted and it is not known whether the '
+              'server received the message. Check with a recipient before '
+              'sending it again.',
+            ),
+          ),
+        );
+  }
+
+  Future<void> delete(int id) => _deleteWhere((m) => m.id.equals(id));
+
+  Future<void> deleteAllSent() =>
+      _deleteWhere((m) => m.status.equalsValue(MessageStatus.sent));
 
   /// Applies retention, deleting sent messages older than [days].
   ///
@@ -119,13 +193,42 @@ class MessageRepository {
   Future<int> pruneSentOlderThan(int days) async {
     if (days <= 0) return 0;
     final cutoff = DateTime.now().subtract(Duration(days: days));
-    return (_db.delete(_db.messages)
-          ..where(
-            (m) =>
-                m.status.equalsValue(MessageStatus.sent) &
-                m.sentAt.isSmallerThanValue(cutoff),
-          ))
-        .go();
+    return _deleteWhere(
+      (m) =>
+          m.status.equalsValue(MessageStatus.sent) &
+          m.sentAt.isSmallerThanValue(cutoff),
+    );
+  }
+
+  /// Deletes the matching messages together with their attachment files.
+  ///
+  /// The database drops the attachment records on its own (cascade), but not
+  /// the files on disk, so their paths are collected first and the files
+  /// removed once the rows are gone.
+  Future<int> _deleteWhere(
+    Expression<bool> Function($MessagesTable m) filter,
+  ) async {
+    final (count, paths) = await _db.transaction(() async {
+      final ids = await (_db.selectOnly(_db.messages)
+            ..addColumns([_db.messages.id])
+            ..where(filter(_db.messages)))
+          .map((row) => row.read(_db.messages.id)!)
+          .get();
+      if (ids.isEmpty) return (0, const <String>[]);
+      final paths = await (_db.selectOnly(_db.attachments)
+            ..addColumns([_db.attachments.storedPath])
+            ..where(_db.attachments.messageId.isIn(ids)))
+          .map((row) => row.read(_db.attachments.storedPath))
+          .get();
+      final count = await (_db.delete(
+        _db.messages,
+      )..where((m) => m.id.isIn(ids))).go();
+      return (count, paths.nonNulls.toList());
+    });
+    for (final path in paths) {
+      await deleteStoredFile(path);
+    }
+    return count;
   }
 
   // ------------------------------------------------------------------ mapping

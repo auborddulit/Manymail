@@ -85,7 +85,7 @@ void main() {
       expect(report.transcript, contains('AUTH'));
     });
 
-    test('warns when credentials cross an unencrypted connection', () async {
+    test('refuses to send the password unencrypted unless asked', () async {
       // Only PLAIN offered, so there is no safe mechanism to fall back to.
       server = FakeSmtpServer(
         behaviour: const FakeSmtpBehaviour(authMechanisms: ['PLAIN']),
@@ -94,6 +94,23 @@ void main() {
 
       final report = await const ConnectionTester().test(
         configFor(server.port),
+        password: 'password',
+      );
+
+      expect(report.success, isFalse);
+      expect(report.failure?.stage, SmtpStage.authenticate);
+      expect(report.failure?.isRetryable, isFalse);
+      expect(report.transcript, isNot(contains('C: AUTH')));
+    });
+
+    test('warns when PLAIN is chosen on an unencrypted connection', () async {
+      server = FakeSmtpServer(
+        behaviour: const FakeSmtpBehaviour(authMechanisms: ['PLAIN']),
+      );
+      await server.start();
+
+      final report = await const ConnectionTester().test(
+        configFor(server.port, authMode: SmtpAuthMode.plain),
         password: 'password',
       );
 
@@ -176,21 +193,20 @@ void main() {
       expect(session.willSendCredentialsInCleartext, isFalse);
     });
 
-    test('auto-detect falls back to PLAIN and flags the cleartext risk',
-        () async {
+    test('auto-detect never falls back to PLAIN without encryption', () async {
       server = FakeSmtpServer(
         behaviour: const FakeSmtpBehaviour(authMechanisms: ['PLAIN']),
       );
       await server.start();
 
-      final session = await SmtpSession.open(
-        configFor(server.port),
-        password: 'password',
+      await expectLater(
+        SmtpSession.open(configFor(server.port), password: 'password'),
+        throwsA(
+          isA<SmtpFailure>()
+              .having((f) => f.stage, 'stage', SmtpStage.authenticate)
+              .having((f) => f.kind, 'kind', SmtpFailureKind.permanent),
+        ),
       );
-      addTearDown(() => session.close(graceful: false));
-
-      expect(session.resolveMechanism(), 'PLAIN');
-      expect(session.willSendCredentialsInCleartext, isTrue);
     });
   });
 

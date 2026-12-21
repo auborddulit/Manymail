@@ -63,6 +63,14 @@ class MessageComposer {
 
   final Uuid uuid;
 
+  /// Every text part is quoted-printable, which wraps lines at 76 characters.
+  ///
+  /// Left on `automatic`, `enough_mail` sends pure-ASCII text as `7bit`
+  /// without wrapping it, so a long paragraph, or a newsletter's minified
+  /// HTML, breaks the 998-character line limit of RFC 5322: some servers
+  /// refuse the message, others cut it in the middle of a tag or a link.
+  static const _textEncoding = TransferEncoding.quotedPrintable;
+
   /// Builds the MIME message.
   ///
   /// **Bcc is deliberately never set on the builder.** `MessageBuilder` writes
@@ -118,8 +126,8 @@ class MessageComposer {
           : bodyHost.addPart(mediaSubtype: MediaSubtype.multipartAlternative);
       // Least-rich first, so clients pick the best they can render.
       alternative
-        ..addTextPlain(message.bodyPlain)
-        ..addTextHtml(message.bodyHtml!);
+        ..addTextPlain(message.bodyPlain, transferEncoding: _textEncoding)
+        ..addTextHtml(message.bodyHtml!, transferEncoding: _textEncoding);
     } else if (files.isEmpty) {
       // Single-part message: the body *is* the message, so it is set directly
       // rather than added as a child part.
@@ -128,9 +136,10 @@ class MessageComposer {
           MediaSubtype.textPlain.mediaType,
           characterSet: CharacterSet.utf8,
         )
+        ..transferEncoding = _textEncoding
         ..text = message.bodyPlain;
     } else {
-      bodyHost.addTextPlain(message.bodyPlain);
+      bodyHost.addTextPlain(message.bodyPlain, transferEncoding: _textEncoding);
     }
 
     if (useRelated) await _addInlineImages(bodyHost, inlineImages);
@@ -141,7 +150,7 @@ class MessageComposer {
       messageId: builder.messageId ?? '',
       mime: mime.renderMessage(),
       envelopeSender: message.fromAddress,
-      recipients: message.allRecipients,
+      recipients: _uniqueAddresses(message.allRecipients),
     );
   }
 
@@ -240,13 +249,27 @@ class MessageComposer {
     Map<String, String> headers,
   ) {
     for (final entry in headers.entries) {
-      if (checkHeaderName(entry.key) == HeaderVerdict.reserved) continue;
+      final verdict = checkHeaderName(entry.key);
+      if (verdict == HeaderVerdict.reserved ||
+          verdict == HeaderVerdict.malformed) {
+        continue;
+      }
       if (!isValidHeaderValue(entry.value)) continue;
       builder.addHeader(entry.key.trim(), entry.value.trim());
     }
   }
 
   MailAddress _address(String value) => MailAddress(null, value.trim());
+
+  /// The envelope list without repeats: an address in both To and Bcc is sent
+  /// one copy, not two. Case is ignored, as servers do for the domain part.
+  static List<String> _uniqueAddresses(List<String> addresses) {
+    final seen = <String>{};
+    return [
+      for (final address in addresses.map((a) => a.trim()))
+        if (address.isNotEmpty && seen.add(address.toLowerCase())) address,
+    ];
+  }
 
   String? _nullIfBlank(String value) =>
       value.trim().isEmpty ? null : value.trim();

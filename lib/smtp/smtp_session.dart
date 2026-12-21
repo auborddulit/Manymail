@@ -156,7 +156,9 @@ class SmtpSession {
         stage = SmtpStage.authenticate;
         watch.reset();
         final reply = await session._authenticate(password ?? '');
-        if (!reply.isPositive) {
+        // Only 235 means "authenticated". A 334 here is the server asking for
+        // more, which would leave the exchange out of step.
+        if (reply.code != 235) {
           throw SmtpFailure.fromReply(
             reply,
             stage: stage,
@@ -221,6 +223,18 @@ class SmtpSession {
 
   Future<SmtpReply> _authenticate(String password) {
     final mechanism = resolveMechanism();
+    if (mechanism == null) {
+      throw SmtpFailure(
+        kind: SmtpFailureKind.permanent,
+        stage: SmtpStage.authenticate,
+        summary:
+            'This connection is not encrypted, and the server offers no way '
+            'to log in without sending the password readably. Turn on '
+            'encryption, or pick PLAIN or LOGIN in the domain settings if '
+            'you accept that risk.',
+        transcript: transcript.render(),
+      );
+    }
     usedMechanism = mechanism;
     return switch (mechanism) {
       'CRAM-MD5' => transport.authCramMd5(config.username, password),
@@ -231,10 +245,10 @@ class SmtpSession {
 
   /// Chooses the SASL mechanism.
   ///
-  /// An explicit choice in the domain editor always wins. On auto-detect we
-  /// prefer a mechanism that does not put the password on the wire when the
-  /// connection is not encrypted.
-  String resolveMechanism() {
+  /// An explicit choice in the domain editor always wins. On auto-detect over
+  /// an unencrypted connection, only a mechanism that keeps the password off
+  /// the wire is used; null means there is none, and nothing is sent.
+  String? resolveMechanism() {
     switch (config.authMode) {
       case SmtpAuthMode.plain:
         return 'PLAIN';
@@ -247,10 +261,10 @@ class SmtpSession {
         break;
     }
 
-    final preference = config.security.isEncrypted
-        ? const ['PLAIN', 'LOGIN', 'CRAM-MD5']
-        : const ['CRAM-MD5', 'LOGIN', 'PLAIN'];
-    for (final mechanism in preference) {
+    if (!config.security.isEncrypted) {
+      return _authMechanisms.contains('CRAM-MD5') ? 'CRAM-MD5' : null;
+    }
+    for (final mechanism in const ['PLAIN', 'LOGIN', 'CRAM-MD5']) {
       if (_authMechanisms.contains(mechanism)) return mechanism;
     }
     // Some servers accept AUTH without advertising it. PLAIN is the most

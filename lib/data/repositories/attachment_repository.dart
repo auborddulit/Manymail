@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import '../attachment_files.dart';
 import '../db/database.dart';
 import '../models/message_attachment.dart';
 
@@ -136,21 +137,52 @@ class AttachmentRepository {
     return directory;
   }
 
-  Future<void> _deleteFile(String? path) async {
-    if (path == null) return;
-    final file = File(path);
-    if (!file.existsSync()) return;
-    try {
-      await file.delete();
-      // Remove the per-attachment folder too, so storage does not fill with
-      // empty directories.
-      final folder = file.parent;
-      if (folder.existsSync() && folder.listSync().isEmpty) {
-        await folder.delete();
+  Future<void> _deleteFile(String? path) => deleteStoredFile(path);
+
+  /// Deletes stored files no attachment record points to any more.
+  ///
+  /// They are left behind when the app is killed between copying a file and
+  /// recording it, or between deleting a message and its files. Folders
+  /// younger than [olderThan] are skipped, so a file being attached right now
+  /// is not swept away under the composer. Returns how many were removed.
+  Future<int> sweepOrphanFiles({
+    Duration olderThan = const Duration(hours: 1),
+  }) async {
+    final directory = await _attachmentDirectory();
+    final rows = await (_db.selectOnly(_db.attachments)
+          ..addColumns([_db.attachments.storedPath]))
+        .get();
+    final referenced = {
+      for (final row in rows)
+        if (row.read(_db.attachments.storedPath) case final path?)
+          p.normalize(path),
+    };
+    return sweepFolder(directory, referenced, olderThan: olderThan);
+  }
+
+  /// The sweep itself, apart from where the folder lives, so it can be
+  /// tested on a temporary directory.
+  static Future<int> sweepFolder(
+    Directory directory,
+    Set<String> referenced, {
+    required Duration olderThan,
+  }) async {
+    final cutoff = DateTime.now().subtract(olderThan);
+    var removed = 0;
+    for (final entry in directory.listSync()) {
+      if (entry is! Directory) continue;
+      try {
+        if (entry.statSync().modified.isAfter(cutoff)) continue;
+        final files = entry.listSync();
+        final inUse = files.any((f) => referenced.contains(p.normalize(f.path)));
+        if (inUse) continue;
+        await entry.delete(recursive: true);
+        removed++;
+      } catch (_) {
+        // Try again next start.
       }
-    } catch (_) {
-      // A file we cannot delete is not worth failing a send over.
     }
+    return removed;
   }
 
   /// Sniffs the type from the file's magic bytes, falling back to its

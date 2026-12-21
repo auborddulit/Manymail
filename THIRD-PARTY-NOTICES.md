@@ -24,7 +24,6 @@ No package in the graph is under a GPL-incompatible licence.
 |---|---|---|---|
 | `flutter` | SDK | BSD-3-Clause | runtime |
 | `flutter_localizations` | SDK | BSD-3-Clause | runtime |
-| `cupertino_icons` | 1.0.9 | MIT | runtime |
 | `flutter_riverpod` | 3.4.3 | MIT | runtime |
 | `drift` | 2.35.0 | MIT | runtime |
 | `drift_flutter` | 0.3.1 | MIT | runtime |
@@ -38,14 +37,14 @@ No package in the graph is under a GPL-incompatible licence.
 | `file_picker` | 13.1.0 | MIT | runtime |
 | `mime` | 2.1.0 | BSD-3-Clause | runtime |
 | `receive_sharing_intent` | 1.9.0 | Apache-2.0 | runtime |
+| `html` | 0.15.8 | MIT | runtime — reading imported HTML emails |
+| `webview_flutter` | 4.14.1 | BSD-3-Clause | runtime — previewing them with Android's web engine |
 | `workmanager` | 0.10.10 | MIT | runtime |
-| `connectivity_plus` | 7.3.1 | BSD-3-Clause | runtime |
 | `local_auth` | 3.0.2 | BSD-3-Clause | runtime |
 | `cryptography` | 2.9.0 | Apache-2.0 | runtime |
 | `go_router` | 18.0.1 | BSD-3-Clause | runtime |
 | `uuid` | 4.6.0 | MIT | runtime |
 | `intl` | 0.20.3 | BSD-3-Clause | runtime |
-| `collection` | 1.19.1 | BSD-3-Clause | runtime |
 | `flutter_lints` | 6.0.0 | BSD-3-Clause | build/test only |
 | `drift_dev` | 2.35.0 | MIT | build/test only |
 | `build_runner` | 2.16.1 | BSD-3-Clause | build/test only |

@@ -138,7 +138,24 @@ class ImportedDomain {
 
   final DomainInput input;
   final String? password;
-  final List<Map<String, dynamic>> presets;
+  final List<ImportedPreset> presets;
+}
+
+/// One identity preset read out of an import file.
+class ImportedPreset {
+  const ImportedPreset({
+    required this.name,
+    required this.localPart,
+    required this.displayName,
+    this.replyTo,
+    this.signature,
+  });
+
+  final String name;
+  final String localPart;
+  final String displayName;
+  final String? replyTo;
+  final String? signature;
 }
 
 /// How an import should treat what is already configured.
@@ -219,66 +236,149 @@ class ConfigImport {
       throw const ConfigCryptoException('The file contains no domains.');
     }
 
+    // Everything is read and checked here, before anything is changed, so a
+    // bad value is reported now instead of halfway through the import.
+    final List<ImportedDomain> imported;
+    final Map<String, dynamic>? checkedSettings;
+    try {
+      imported = [
+        for (final (index, raw) in rawDomains.indexed)
+          if (raw is Map<String, dynamic>)
+            _checked(_toDomain(raw), index + 1)
+          else
+            throw ConfigCryptoException('Domain ${index + 1} is unreadable.'),
+      ];
+      final rawSettings = payload['settings'];
+      checkedSettings = rawSettings == null
+          ? null
+          : _checkSettings(rawSettings as Map<String, dynamic>);
+    } on ConfigCryptoException {
+      rethrow;
+    } on TypeError {
+      throw const ConfigCryptoException(
+        'The file holds a value of the wrong kind, so it was not imported.',
+      );
+    }
+
     return ImportPreview(
       hasPasswords: isEncrypted,
-      settings: payload['settings'] as Map<String, dynamic>?,
-      domains: rawDomains.whereType<Map<String, dynamic>>().map(_toDomain)
-          .toList(),
+      settings: checkedSettings,
+      domains: imported,
     );
   }
 
-  /// Writes the previewed configuration.
+  /// Writes the previewed configuration, all at once or not at all.
+  ///
+  /// The database work runs in one transaction, so a failure halfway leaves
+  /// the configuration exactly as it was. Stored passwords sit outside the
+  /// database: the old ones are forgotten only after success, and the new
+  /// ones are forgotten again if the import fails.
   Future<int> apply(ImportPreview preview, ImportMode mode) async {
-    if (mode == ImportMode.replace) {
-      // Deleting through the repository takes each domain's stored password
-      // with it, rather than leaving orphaned secrets in the keystore.
-      for (final existing in await domains.getAll()) {
-        await domains.delete(existing.id);
+    final replacedKeys = <String>[];
+    final createdKeys = <String>[];
+    final createdIds = <int>[];
+    try {
+      await domains.inTransaction(() async {
+        if (mode == ImportMode.replace) {
+          for (final existing in await domains.getAll()) {
+            final key = await domains.deleteKeepingCredential(existing.id);
+            if (key != null) replacedKeys.add(key);
+          }
+        }
+
+        for (final imported in preview.domains) {
+          final id = await domains.create(
+            imported.input,
+            password: imported.password,
+          );
+          createdIds.add(id);
+          final key = (await domains.getById(id))?.credentialKeyId;
+          if (key != null) createdKeys.add(key);
+          for (final preset in imported.presets) {
+            await domains.createPreset(
+              id,
+              name: preset.name,
+              localPart: preset.localPart,
+              displayName: preset.displayName,
+              replyTo: preset.replyTo,
+              signature: preset.signature,
+            );
+          }
+        }
+
+        final importedSettings = preview.settings;
+        if (importedSettings != null) {
+          await settings.update(
+            (current) => current.copyWith(
+              attachmentWarnBytes:
+                  importedSettings['attachmentWarnBytes'] as int?,
+              sentLogRetentionDays:
+                  importedSettings['sentLogRetentionDays'] as int?,
+              composeHtmlByDefault:
+                  importedSettings['composeHtmlByDefault'] as bool?,
+              keepSentAttachments:
+                  importedSettings['keepSentAttachments'] as bool?,
+              defaultSignature:
+                  importedSettings['defaultSignature'] as String?,
+            ),
+          );
+        }
+      });
+    } catch (_) {
+      // Rolled back: the new rows are gone, so their passwords must go too.
+      for (final key in createdKeys) {
+        await domains.forgetCredential(key);
       }
+      rethrow;
     }
-
-    for (final imported in preview.domains) {
-      final id = await domains.create(
-        imported.input,
-        password: imported.password,
-      );
-      for (final preset in imported.presets) {
-        await domains.createPreset(
-          id,
-          name: preset['name'] as String? ?? 'Imported',
-          localPart: preset['localPart'] as String? ?? '',
-          displayName: preset['displayName'] as String? ?? '',
-          replyTo: preset['replyTo'] as String?,
-          signature: preset['signature'] as String?,
-        );
-      }
+    for (final key in replacedKeys) {
+      await domains.forgetCredential(key);
     }
+    return createdIds.length;
+  }
 
-    final importedSettings = preview.settings;
-    if (importedSettings != null) {
-      await settings.update(
-        (current) => current.copyWith(
-          attachmentWarnBytes: importedSettings['attachmentWarnBytes'] as int?,
-          sentLogRetentionDays:
-              importedSettings['sentLogRetentionDays'] as int?,
-          composeHtmlByDefault:
-              importedSettings['composeHtmlByDefault'] as bool?,
-          keepSentAttachments:
-              importedSettings['keepSentAttachments'] as bool?,
-          defaultSignature: importedSettings['defaultSignature'] as String?,
-        ),
-      );
+  /// Refuses a domain that could never connect, naming it.
+  ImportedDomain _checked(ImportedDomain domain, int number) {
+    final input = domain.input;
+    final name = input.label.isEmpty ? 'Domain $number' : input.label;
+    if (input.domain.trim().isEmpty || input.host.trim().isEmpty) {
+      throw ConfigCryptoException('$name has no domain or server name.');
     }
+    if (input.port < 1 || input.port > 65535) {
+      throw ConfigCryptoException('$name has an impossible port number.');
+    }
+    if (input.timeoutSeconds < 1 || input.timeoutSeconds > 600) {
+      throw ConfigCryptoException('$name has an impossible timeout.');
+    }
+    return domain;
+  }
 
-    return preview.domains.length;
+  /// Keeps only settings of the right kind and within range.
+  Map<String, dynamic> _checkSettings(Map<String, dynamic> raw) {
+    int? nonNegative(Object? value) =>
+        value is int && value >= 0 ? value : null;
+    return {
+      'attachmentWarnBytes': nonNegative(raw['attachmentWarnBytes']),
+      'sentLogRetentionDays': nonNegative(raw['sentLogRetentionDays']),
+      'composeHtmlByDefault': raw['composeHtmlByDefault'] as bool?,
+      'keepSentAttachments': raw['keepSentAttachments'] as bool?,
+      'defaultSignature': raw['defaultSignature'] as String?,
+    };
   }
 
   ImportedDomain _toDomain(Map<String, dynamic> json) => ImportedDomain(
     password: json['password'] as String?,
-    presets: (json['presets'] as List?)
-            ?.whereType<Map<String, dynamic>>()
-            .toList() ??
-        const [],
+    presets: [
+      for (final preset in (json['presets'] as List?) ?? const [])
+        if (preset is Map<String, dynamic>)
+          ImportedPreset(
+            name: preset['name'] as String? ?? 'Imported',
+            localPart: preset['localPart'] as String? ?? '',
+            displayName: preset['displayName'] as String? ?? '',
+            replyTo: preset['replyTo'] as String?,
+            signature: preset['signature'] as String?,
+          ),
+    ],
     input: DomainInput(
       label: json['label'] as String? ?? 'Imported',
       domain: json['domain'] as String? ?? '',

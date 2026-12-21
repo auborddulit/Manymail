@@ -1,5 +1,39 @@
 # Journal des changements · Changelog
 
+## 0.2 — décembre 2026
+
+### Français
+
+Nouveau : envoyer une newsletter faite ailleurs, et une version plus fiable.
+
+- **Newsletter HTML** : « Utiliser un fichier HTML » sous le texte du mail, ou « Ouvrir avec » MailGyver depuis Android. Le fichier part tel quel, l'objet est rempli avec son titre, une version texte est faite automatiquement. Une carte montre la lettre en petit, avec « Aperçu », « Remplacer » et « Retirer ». L'appli prévient si des images ne s'afficheront pas.
+- Un fichier texte partagé vers l'appli est bien joint, au lieu de mettre son chemin dans le mail.
+- Les mails aux lignes très longues, comme les newsletters en HTML, ne sont plus refusés par les serveurs.
+- Un mail ne peut plus partir deux fois, ni rester bloqué « en cours d'envoi ».
+- Si la connexion coupe juste après l'envoi, le mail n'est plus renvoyé tout seul : tu décides.
+- Sans chiffrement, ton mot de passe n'est plus envoyé lisible, sauf si tu l'autorises exprès.
+- Une seule copie par destinataire, même s'il est en « À » et en « Cci ».
+- Les pièces jointes sont effacées avec leur mail, et gardées quand tu renvoies un mail.
+- La durée de conservation des mails envoyés s'applique vraiment.
+- Écran de rédaction : « Abandonner » repart d'un écran vide, un partage n'est plus perdu, plus de brouillons en double ou fantômes, « Modifier » un mail en attente le remet en brouillon.
+- La sauvegarde automatique d'Android est coupée ; la restauration vérifie le fichier et se fait d'un seul coup.
+
+### English
+
+New: send a newsletter made elsewhere, plus a more reliable app.
+
+- **HTML newsletter**: "Use an HTML file" below the message, or "Open with" MailGyver from Android. The file is sent as is, the subject is filled from its title, and a text version is made automatically. A card shows the letter in small, with Preview, Replace and Remove. The app warns when images will not show.
+- A text file shared to the app is attached, instead of its path ending up in the message.
+- Mail with very long lines, such as HTML newsletters, is no longer refused by servers.
+- A message can no longer go out twice, or stay stuck "sending".
+- If the connection drops right after sending, the message is not resent on its own: you decide.
+- Without encryption, your password is no longer sent readably unless you allow it explicitly.
+- One copy per recipient, even when listed in both To and Bcc.
+- Attachments are deleted with their message, and kept when you resend one.
+- The sent-mail retention period is now really applied.
+- Compose screen: "Discard" starts from a blank screen, shares are no longer lost, no duplicate or ghost drafts, editing a queued message moves it back to drafts.
+- Android's automatic backup is off; restoring checks the file first and applies it all at once.
+
 ## 0.1 — décembre 2026
 
 ### Français

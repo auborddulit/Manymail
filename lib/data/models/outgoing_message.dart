@@ -126,6 +126,13 @@ class OutgoingMessage {
     domain: domainSnapshot,
   );
 
+  /// A ready-made HTML email (an imported newsletter), sent exactly as it
+  /// is. The rich editor never touched it, so it has no editor document.
+  bool get isRawHtml =>
+      isHtml &&
+      (bodyDeltaJson == null || bodyDeltaJson!.isEmpty) &&
+      (bodyHtml?.trim().isNotEmpty ?? false);
+
   /// Everything that must receive an `RCPT TO`, Bcc included.
   List<String> get allRecipients => [...to, ...cc, ...bcc];
 

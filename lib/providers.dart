@@ -43,13 +43,29 @@ final domainRepositoryProvider = Provider<DomainRepository>(
   ),
 );
 
-final messageRepositoryProvider = Provider<MessageRepository>(
-  (ref) => MessageRepository(ref.watch(databaseProvider)),
-);
+final messageRepositoryProvider = Provider<MessageRepository>((ref) {
+  final repository = MessageRepository(ref.watch(databaseProvider));
+  // Settle sends a killed app left "sending", so they do not stay stuck in
+  // the outbox. Best-effort: a failure here only leaves them as they were.
+  repository.recoverInterruptedSends().ignore();
+  // Apply the sent-log retention at each start, not only when the setting is
+  // changed, so old sent mail and its files really do go after N days.
+  ref
+      .read(settingsRepositoryProvider)
+      .watch()
+      .first
+      .then((s) => repository.pruneSentOlderThan(s.sentLogRetentionDays))
+      .ignore();
+  return repository;
+});
 
-final attachmentRepositoryProvider = Provider<AttachmentRepository>(
-  (ref) => AttachmentRepository(ref.watch(databaseProvider)),
-);
+final attachmentRepositoryProvider = Provider<AttachmentRepository>((ref) {
+  final repository = AttachmentRepository(ref.watch(databaseProvider));
+  // Clear files a killed app left behind. Best-effort, like the outbox
+  // recovery above.
+  repository.sweepOrphanFiles().ignore();
+  return repository;
+});
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(databaseProvider)),

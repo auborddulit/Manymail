@@ -16,17 +16,21 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/html_import.dart';
 import '../../core/rich_text/body_converter.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/models/mail_domain.dart';
 import '../../data/models/message_attachment.dart';
 import '../../data/models/outgoing_message.dart';
+import '../../data/repositories/message_repository.dart';
 import '../../data/share_intake.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
+import 'html_preview_screen.dart';
 import 'widgets/attachment_list.dart';
 import 'widgets/custom_headers_editor.dart';
 import 'widgets/from_row.dart';
+import 'widgets/html_body_card.dart';
 import 'widgets/recipient_field.dart';
 import 'widgets/rich_body_editor.dart';
 import 'widgets/send_result_sheet.dart';
@@ -72,34 +76,50 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// dispose does not resurrect it as a draft.
   bool _finished = false;
 
-  /// Live share-sheet intents, while this screen is open.
-  StreamSubscription<SharedContent>? _shareSubscription;
+  /// Held from the start, so the save on dispose still works once `ref` can
+  /// no longer be read.
+  late final MessageRepository _messages;
+  late final ShareIntake _shares;
+
+  /// The row id once the message has been written. Kept apart from
+  /// [_message] so queued saves agree on it even after this screen is gone.
+  int? _savedId;
+
+  /// Saves run one after another, never side by side, so two saves of a new
+  /// message cannot create two drafts.
+  Future<void> _saveQueue = Future.value();
+
+  /// The body a new message starts with (the signature, if any). A message
+  /// whose body is still exactly this, with nothing else filled in, is not
+  /// worth keeping as a draft.
+  String _seedPlain = '';
+
+  /// The imported HTML email, when the body is one; read again from the
+  /// message when a draft is reopened.
+  ImportedHtml? _imported;
+
+  /// The imported file's name, known only right after importing it.
+  String? _importedName;
 
   @override
   void initState() {
     super.initState();
+    _messages = ref.read(messageRepositoryProvider);
+    _shares = ref.read(shareIntakeProvider);
     WidgetsBinding.instance.addObserver(this);
     _quill.addListener(_scheduleAutosave);
     _load();
-    _listenForShares();
   }
 
-  /// Accepts content shared from other apps.
+  /// Takes a waiting share, once this composer is ready for it.
   ///
-  /// A share that arrived while the app was closed is picked up once; anything
-  /// shared afterwards arrives on the stream.
-  void _listenForShares() {
-    // Only the composer for a brand-new message takes shares, so sharing into
-    // the app cannot silently alter a draft being edited.
-    if (widget.draftId != null) return;
-
-    final intake = ref.read(shareIntakeProvider);
-    _shareSubscription = intake.stream().listen(_acceptShared);
-    unawaited(
-      intake.initial().then((content) {
-        if (content != null && !content.isEmpty) _acceptShared(content);
-      }),
-    );
+  /// Only the composer for a brand-new message takes shares, so sharing into
+  /// the app cannot silently alter a draft being edited; the app opens a
+  /// fresh composer for it instead.
+  void _takeShare() {
+    if (!mounted || _loading || widget.draftId != null) return;
+    final content = _shares.take();
+    if (content != null) unawaited(_acceptShared(content));
   }
 
   Future<void> _acceptShared(SharedContent content) async {
@@ -118,25 +138,32 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
     }
 
-    if (content.files.isNotEmpty) {
+    // An HTML file shared or opened with the app is the email itself, not
+    // an attachment. Only the first one: a mail has one body.
+    final htmlFile = content.files.where(content.isHtml).firstOrNull;
+    if (htmlFile != null) await _useHtmlFile(htmlFile);
+    final others = content.files.where((f) => f != htmlFile).toList();
+
+    if (others.isNotEmpty) {
       final messageId = await _ensureSaved();
       if (messageId != null) {
         final repository = ref.read(attachmentRepositoryProvider);
-        for (final file in content.files) {
+        for (final file in others) {
           await repository.add(messageId: messageId, source: file);
         }
         await _reloadAttachments(messageId);
       }
     }
 
-    await ref.read(shareIntakeProvider).markHandled();
+    await _shares.markHandled();
     if (mounted) {
-      _snack(
-        content.files.isEmpty
-            ? 'Shared text added'
-            : 'Added ${content.files.length} shared file'
-                  '${content.files.length == 1 ? '' : 's'}',
-      );
+      if (others.isNotEmpty) {
+        _snack(
+          'Added ${others.length} shared file${others.length == 1 ? '' : 's'}',
+        );
+      } else if (htmlFile == null) {
+        _snack('Shared text added');
+      }
     }
     _scheduleAutosave();
   }
@@ -144,9 +171,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   Future<void> _load() async {
     OutgoingMessage? message;
     if (widget.draftId != null) {
-      message = await ref
-          .read(messageRepositoryProvider)
-          .getById(widget.draftId!);
+      message = await _messages.getById(widget.draftId!);
+      if (message != null && message.status != MessageStatus.draft) {
+        message = await _reopenAsDraft(message);
+      }
     }
     final settings = await ref.read(settingsRepositoryProvider).get();
     message ??= _seedNewMessage(
@@ -169,8 +197,41 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       _loading = false;
     });
 
+    _savedId = loaded.id;
+    if (loaded.isRawHtml) {
+      try {
+        _imported = ImportedHtml.parse(loaded.bodyHtml!);
+      } on FormatException {
+        _imported = null;
+      }
+    }
     _restoreRichDocument(loaded);
+    if (loaded.id == null) _seedPlain = _withBody(loaded).bodyPlain.trim();
     if (loaded.id != null) await _reloadAttachments(loaded.id!);
+
+    if (widget.draftId == null) {
+      _shares.pending.addListener(_takeShare);
+      _takeShare();
+    }
+  }
+
+  /// Editing a message from the outbox takes it out of the queue first, so
+  /// the edits are saved and the old version is not sent meanwhile.
+  ///
+  /// When it is being sent right now, it stays as it is and opens read-only
+  /// in effect: nothing is saved over it.
+  Future<OutgoingMessage> _reopenAsDraft(OutgoingMessage message) async {
+    if (message.status != MessageStatus.queued &&
+        message.status != MessageStatus.failed) {
+      return message;
+    }
+    final reopened = await _messages.reopenAsDraft(message);
+    if (reopened != null) {
+      if (mounted) _snack('Moved back to drafts while you edit it');
+      return reopened;
+    }
+    if (mounted) _snack('This message is being sent; changes will not be kept');
+    return (await _messages.getById(message.id!)) ?? message;
   }
 
   /// A blank message carrying the configured defaults.
@@ -211,7 +272,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _autosaveTimer?.cancel();
-    unawaited(_shareSubscription?.cancel());
+    _shares.pending.removeListener(_takeShare);
     _quill.removeListener(_scheduleAutosave);
     // Navigating away must not lose work.
     unawaited(_persistDraft());
@@ -262,6 +323,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// mode only the plain body exists, and `bodyHtml` is cleared so no
   /// `text/html` part can be built from a stale value.
   OutgoingMessage _withBody(OutgoingMessage message) {
+    // An imported email is sent as it is; the editor plays no part.
+    final imported = _imported;
+    if (imported != null) {
+      return message.copyWith(
+        isHtml: true,
+        bodyHtml: imported.html,
+        bodyPlain: imported.plainText,
+        bodyDeltaJson: null,
+      );
+    }
     if (!message.isHtml) {
       return message.copyWith(bodyPlain: _plainBody.text, bodyHtml: null);
     }
@@ -274,20 +345,45 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
   /// Writes the in-progress message to the drafts table.
-  Future<void> _persistDraft() async {
+  ///
+  /// The content is captured now, synchronously, and written in turn after
+  /// any save already running.
+  Future<void> _persistDraft() {
     final message = _message;
-    if (message == null || _finished) return;
-    if (message.status != MessageStatus.draft) return;
+    if (message == null || _finished) return Future.value();
+    if (message.status != MessageStatus.draft) return Future.value();
 
     final withBody = _withBody(message);
-    if (!withBody.hasContent) return;
-
-    final saved = await ref
-        .read(messageRepositoryProvider)
-        .save(withBody.copyWith(updatedAt: DateTime.now()));
-    if (mounted && _message?.id == null) {
-      setState(() => _message = withBody.copyWith(id: saved));
+    if (!withBody.hasContent || _isUntouchedNewMessage(withBody)) {
+      return Future.value();
     }
+    return _write(withBody);
+  }
+
+  /// True for a new message holding nothing but its starting signature.
+  bool _isUntouchedNewMessage(OutgoingMessage message) =>
+      _savedId == null &&
+      _attachments.isEmpty &&
+      message.subject.trim().isEmpty &&
+      message.allRecipients.isEmpty &&
+      message.bodyPlain.trim() == _seedPlain;
+
+  /// Queues one write and returns the row id.
+  Future<int> _write(OutgoingMessage snapshot) {
+    final result = _saveQueue.then((_) async {
+      if (_finished) return _savedId ?? -1;
+      final id = await _messages.save(
+        snapshot.copyWith(id: _savedId, updatedAt: DateTime.now()),
+      );
+      if (_savedId == null) {
+        _savedId = id;
+        // Only the id is taken from the save: anything typed meanwhile stays.
+        if (mounted) setState(() => _message = _message?.copyWith(id: id));
+      }
+      return id;
+    });
+    _saveQueue = result.then((_) {}, onError: (_) {});
+    return result;
   }
 
   /// Returns the message's row id, saving it first if it does not have one.
@@ -297,13 +393,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   Future<int?> _ensureSaved() async {
     final message = _message;
     if (message == null) return null;
-    if (message.id != null) return message.id;
-
-    final id = await ref
-        .read(messageRepositoryProvider)
-        .save(_withBody(message).copyWith(updatedAt: DateTime.now()));
-    if (mounted) setState(() => _message = _message!.copyWith(id: id));
-    return id;
+    if (_savedId != null) return _savedId;
+    // Wait for a save already under way, which may have created the row.
+    await _saveQueue;
+    if (_savedId != null) return _savedId;
+    return _write(_withBody(message));
   }
 
   Future<void> _reloadAttachments(int messageId) async {
@@ -384,12 +478,170 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
       // Carry the text across so switching does not start from nothing.
       _plainBody.text = BodyConverter.toPlainText(ops);
-    } else if (_plainBody.text.isNotEmpty &&
-        _quill.document.toPlainText().trim().isEmpty) {
-      _quill.document = Document()..insert(0, _plainBody.text);
+    } else {
+      // Back to rich: if the text was edited in plain mode, keep the edited
+      // text. The earlier formatting cannot be matched up with it, so it goes,
+      // after a warning when there was any.
+      final ops = _quill.document
+          .toDelta()
+          .toJson()
+          .cast<Map<String, dynamic>>();
+      final edited =
+          _plainBody.text.trim() != BodyConverter.toPlainText(ops).trim();
+      if (edited) {
+        final hadFormatting = ops.any(
+          (op) => op['attributes'] != null || op['insert'] is! String,
+        );
+        if (hadFormatting) {
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Switch back to rich text?'),
+              content: const Text(
+                'Your edits are kept, but the earlier formatting, links and '
+                'inline images cannot be restored.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Switch'),
+                ),
+              ],
+            ),
+          );
+          if (!(confirmed ?? false)) return;
+        }
+        _quill.document = Document()..insert(0, _plainBody.text);
+      }
     }
 
     _update((m) => m.copyWith(isHtml: rich));
+  }
+
+  // ------------------------------------------------------------ html email
+
+  /// Lets the user pick an HTML file to send as the email.
+  Future<void> _pickHtmlFile() async {
+    final picked = await FilePicker.pickFile(
+      dialogTitle: 'Use an HTML file',
+      type: FileType.custom,
+      allowedExtensions: const ['html', 'htm'],
+    );
+    final path = picked?.path;
+    if (path == null) return;
+    await _useHtmlFile(File(path), name: picked!.name);
+  }
+
+  /// Makes [file] the body of this email.
+  ///
+  /// The subject is filled from the page title when it is still empty. Any
+  /// text typed in the editor is replaced, after asking.
+  Future<void> _useHtmlFile(File file, {String? name}) async {
+    final ImportedHtml imported;
+    try {
+      imported = ImportedHtml.parse(await file.readAsString());
+    } on FormatException catch (error) {
+      if (mounted) _snack(error.message);
+      return;
+    } on FileSystemException {
+      if (mounted) _snack('This file could not be read.');
+      return;
+    }
+    if (!mounted) return;
+
+    final typed = _imported == null && _hasTypedText();
+    if (typed) {
+      final confirmed = await _confirm(
+        title: 'Replace the text with this file?',
+        message: 'What you typed in the message is replaced by the HTML file.',
+        action: 'Replace',
+      );
+      if (!confirmed || !mounted) return;
+    }
+
+    _imported = imported;
+    _importedName = name ?? file.uri.pathSegments.lastOrNull;
+    if (_subject.text.trim().isEmpty && imported.title.isNotEmpty) {
+      _subject.text = imported.title;
+    }
+    _update(
+      (m) => m.copyWith(
+        isHtml: true,
+        subject: _subject.text,
+        bodyHtml: imported.html,
+        bodyPlain: imported.plainText,
+        bodyDeltaJson: null,
+      ),
+    );
+  }
+
+  /// Goes back to writing the message by hand, with an empty editor.
+  Future<void> _removeHtml() async {
+    final confirmed = await _confirm(
+      title: 'Remove the HTML file?',
+      message: 'The message goes back to an empty text you write yourself.',
+      action: 'Remove',
+    );
+    if (!confirmed || !mounted) return;
+    _imported = null;
+    _importedName = null;
+    _quill.document = Document();
+    _plainBody.clear();
+    _update(
+      (m) => m.copyWith(
+        isHtml: true,
+        bodyHtml: null,
+        bodyPlain: '',
+        bodyDeltaJson: null,
+      ),
+    );
+  }
+
+  void _previewHtml() {
+    final imported = _imported;
+    if (imported == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HtmlPreviewScreen(imported: imported),
+      ),
+    );
+  }
+
+  /// Whether the editor holds anything beyond the starting signature.
+  bool _hasTypedText() {
+    final message = _message;
+    if (message == null) return false;
+    final text = _withBody(message).bodyPlain.trim();
+    return text.isNotEmpty && text != _seedPlain;
+  }
+
+  Future<bool> _confirm({
+    required String title,
+    required String message,
+    required String action,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
   }
 
   // ----------------------------------------------------------- attachments
@@ -474,10 +726,15 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
 
     setState(() => _sending = true);
+    // Let a pending autosave land first, so the send claims that same row
+    // instead of inserting a second copy of the message.
+    await _saveQueue;
+    if (!mounted) return;
     final result = await ref
         .read(sendCoordinatorProvider)
-        .send(_withBody(message));
+        .send(_withBody(_message!).copyWith(id: _savedId));
 
+    _savedId = result.message.id ?? _savedId;
     if (!mounted) return;
     setState(() {
       _sending = false;
@@ -531,10 +788,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (!(confirmed ?? false)) return;
 
     _finished = true;
-    if (message?.id != null) {
-      await ref.read(messageRepositoryProvider).delete(message!.id!);
-    }
-    if (mounted) context.go(Routes.compose);
+    // A save may be under way; let it land so the delete removes it too.
+    await _saveQueue;
+    final id = _savedId ?? message?.id;
+    if (id != null) await _messages.delete(id);
+    // A brand-new screen, not this one reused with its old text.
+    if (mounted) context.go(Routes.freshCompose());
   }
 
   void _snack(String text) => ScaffoldMessenger.of(
@@ -627,16 +886,35 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ),
                 const Divider(height: 16),
 
-                RichBodyEditor(
-                  isHtml: message.isHtml,
-                  quillController: _quill,
-                  plainController: _plainBody,
-                  quillFocusNode: _quillFocus,
-                  onToggleMode: _toggleMode,
-                  // Inline images are stored as cid: references; the editor
-                  // needs the attachments to resolve them back to files.
-                  attachments: _attachments,
-                ),
+                if (_imported case final imported?)
+                  HtmlBodyCard(
+                    imported: imported,
+                    fileName: _importedName,
+                    onPreview: _previewHtml,
+                    onReplace: _pickHtmlFile,
+                    onRemove: _removeHtml,
+                  )
+                else ...[
+                  RichBodyEditor(
+                    isHtml: message.isHtml,
+                    quillController: _quill,
+                    plainController: _plainBody,
+                    quillFocusNode: _quillFocus,
+                    onToggleMode: _toggleMode,
+                    // Inline images are stored as cid: references; the
+                    // editor needs the attachments to resolve them.
+                    attachments: _attachments,
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: _pickHtmlFile,
+                      icon: const Icon(Icons.html_outlined),
+                      label: const Text('Use an HTML file'),
+                    ),
+                  ),
+                ],
 
                 const SizedBox(height: 16),
                 AttachmentList(
@@ -646,7 +924,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                           .value
                           ?.attachmentWarnBytes ??
                       AppSettings.defaultAttachmentWarnBytes,
-                  allowInlineImages: message.isHtml,
+                  // An imported email cannot point at inline images.
+                  allowInlineImages: message.isHtml && _imported == null,
                   onAddFiles: _pickFiles,
                   onAddInlineImage: _insertInlineImage,
                   onRemove: _removeAttachment,

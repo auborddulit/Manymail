@@ -2,7 +2,7 @@ name: mailgyver
 description: "MailGyver: send mail from any address on your own domains"
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.13.3
@@ -44,6 +44,11 @@ dependencies:
   file_picker: ^13.1.0
   mime: ^2.1.0
   receive_sharing_intent: ^1.9.0
+
+  # HTML newsletters: reading the file, and previewing it with Android's own
+  # web engine (no Google services needed)
+  html: ^0.15.8
+  webview_flutter: ^4.14.1
 
   # Outbox background retry
   workmanager: ^0.10.10
