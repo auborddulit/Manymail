@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+  "appNameStart": "Mail",
+  "@appNameStart": {"description": "First, light half of the app name, in Outfit. Not translated."},
+  "appNameEnd": "Gyver",
+  "@appNameEnd": {"description": "Second, bold half of the app name. Not translated."},
+  "settings": "Settings",
+  "back": "Back",
+  "tabWrite": "Write",
+  "tabDrafts": "Drafts",
+  "tabOutbox": "To send",
+  "@tabOutbox": {"description": "Tab of messages waiting to leave."},
+  "tabSent": "Sent",
+  "sendingDomains": "Sending domains",
+  "sendingDomainsHelp": "Your servers and your addresses",
+  "saveDraft": "Save as draft",
+  "discard": "Discard"
+}

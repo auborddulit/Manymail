@@ -58,6 +58,9 @@ dependencies:
   # Encrypted configuration export/import (Argon2id + AES-GCM)
   cryptography: ^2.9.0
 
+  # The phone's own colour (Material You), read from Android itself
+  dynamic_color: ^1.8.1
+
   # Misc
   go_router: ^18.0.1
   uuid: ^4.6.0
@@ -75,6 +78,17 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Builds the FR/EN texts from lib/l10n/*.arb (see l10n.yaml).
+  generate: true
+
+  # Outfit (SIL OFL 1.1), only for the app name. Bundled, never downloaded.
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Outfit-Bold.ttf
+          weight: 700
 
   assets:
     # Bundled so the full GPL text can be read inside the app, on the
