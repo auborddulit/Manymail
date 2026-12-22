@@ -533,3 +533,75 @@ double kitLabelColumnWidth(BuildContext context, List<String> labels) {
   }
   return math.max(56, widest + 16);
 }
+
+/// An empty list: an icon in a soft round, a title, a sentence and, when
+/// there is a next step, one button for it.
+class KitEmptyState extends StatelessWidget {
+  const KitEmptyState({
+    required this.icon,
+    required this.title,
+    this.body,
+    this.action,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? body;
+
+  /// The button's icon, label and what it does.
+  final (IconData, String, VoidCallback)? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = KitColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: kit.accentSoft,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 40, color: kit.onAccentSoft),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: text.titleLarge?.copyWith(color: kit.text),
+            ),
+            if (body != null) ...[
+              const SizedBox(height: 10),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: Text(
+                  body!,
+                  textAlign: TextAlign.center,
+                  style: text.bodyLarge?.copyWith(color: kit.textSecondary),
+                ),
+              ),
+            ],
+            if (action != null) ...[
+              const SizedBox(height: 26),
+              SizedBox(
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: action!.$3,
+                  icon: Icon(action!.$1),
+                  label: Text(action!.$2),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

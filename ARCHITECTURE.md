@@ -374,6 +374,7 @@ What the suite covers:
 | Recipient chip entry | `test/recipient_field_test.dart` |
 | Address suggestions, used-address history | `test/address_suggestions_test.dart` |
 | The sending sheet, endings and explanations | `test/send_sheet_test.dart` |
+| Empty tabs and their "Write a mail" button | `test/empty_states_test.dart` |
 | Kit theme, From row, label column width | `test/kit_theme_test.dart`, `test/from_summary_test.dart` |
 | Settings persistence, migrations, What's new | `test/appearance_settings_test.dart` |
 | Claiming, interrupted sends | `test/outbox_claim_test.dart`, `test/send_safety_test.dart` |
