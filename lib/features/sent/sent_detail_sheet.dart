@@ -152,6 +152,7 @@ class _SentDetailView extends ConsumerWidget {
       transcript: null,
       lastError: null,
       lastResponseLine: null,
+      failureCode: null,
       retryCount: 0,
     );
     final id = await ref.read(messageRepositoryProvider).insert(copy);

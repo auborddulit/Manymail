@@ -1406,4 +1406,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get senderTitle => 'Adresse d\'envoi';
+
+  @override
+  String get failInterruptedTitle => 'L\'envoi a été interrompu';
 }

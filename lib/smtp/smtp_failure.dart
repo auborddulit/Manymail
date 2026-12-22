@@ -77,6 +77,14 @@ enum SendProblem {
 
   /// The domain the message was written for has been deleted.
   domainMissing,
+
+  /// The app was stopped in the middle of a send: the server may have taken
+  /// the message.
+  interrupted;
+
+  /// The stored code of a failure that is only this problem.
+  String get failureCode => '${SmtpFailureKind.unknown.name}|'
+      '${SmtpStage.data.name}|$name';
 }
 
 /// A failed SMTP operation, carrying the server's own words.
@@ -141,6 +149,27 @@ class SmtpFailure implements Exception {
   final SendProblem? problem;
 
   bool get isRetryable => kind.isRetryable;
+
+  /// A short stored form of what kind of failure this is: kind, stage and
+  /// problem. [fromFailureCode] reads it back.
+  String get failureCode => '${kind.name}|${stage.name}|${problem?.name ?? ''}';
+
+  /// Reads back [failureCode], with the server's stored reply. Null for a code this
+  /// version does not know, so the screen falls back to the stored text.
+  static SmtpFailure? fromFailureCode(String? code, {String? serverResponse}) {
+    final parts = code?.split('|');
+    if (parts == null || parts.length != 3) return null;
+    final kind = SmtpFailureKind.values.where((k) => k.name == parts[0]);
+    final stage = SmtpStage.values.where((s) => s.name == parts[1]);
+    if (kind.isEmpty || stage.isEmpty) return null;
+    return SmtpFailure(
+      kind: kind.first,
+      stage: stage.first,
+      summary: '',
+      serverResponse: serverResponse,
+      problem: SendProblem.values.where((p) => p.name == parts[2]).firstOrNull,
+    );
+  }
 
   /// Whether this is the server refusing a sender identity it does not
   /// consider ours — the situation MailGyver is built to make visible.

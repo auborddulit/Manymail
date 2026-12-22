@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../smtp/smtp_failure.dart';
 import '../attachment_files.dart';
 import '../db/database.dart';
 import '../models/outgoing_message.dart';
@@ -216,6 +217,7 @@ class MessageRepository {
               'server received the message. Check with a recipient before '
               'sending it again.',
             ),
+            failureCode: Value(SendProblem.interrupted.failureCode),
           ),
         );
   }
@@ -298,6 +300,7 @@ class MessageRepository {
     sentAt: Value(m.sentAt),
     lastError: Value(m.lastError),
     lastResponseLine: Value(m.lastResponseLine),
+    failureCode: Value(m.failureCode),
     retryCount: Value(m.retryCount),
     nextRetryAt: Value(m.nextRetryAt),
     messageId: Value(m.messageId),
@@ -328,6 +331,7 @@ class MessageRepository {
     sentAt: row.sentAt,
     lastError: row.lastError,
     lastResponseLine: row.lastResponseLine,
+    failureCode: row.failureCode,
     retryCount: row.retryCount,
     nextRetryAt: row.nextRetryAt,
     messageId: row.messageId,

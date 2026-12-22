@@ -176,4 +176,40 @@ void main() {
       expect(failed.transcript, 'C: EHLO');
     });
   });
+
+  group('the kind of failure', () {
+    test('is kept, so the outbox can explain it, then cleared once sent', () {
+      final queued = OutboxTransition.apply(
+        inFlight(),
+        failure(SmtpFailureKind.network, SmtpStage.connect),
+        now: now,
+      );
+      final read = SmtpFailure.fromFailureCode(queued.failureCode);
+      expect(read?.kind, SmtpFailureKind.network);
+      expect(read?.stage, SmtpStage.connect);
+
+      final refused = OutboxTransition.apply(
+        inFlight(),
+        failure(SmtpFailureKind.permanent, SmtpStage.envelopeSender),
+        now: now,
+      );
+      expect(
+        SmtpFailure.fromFailureCode(refused.failureCode)?.isSenderRejection,
+        isTrue,
+      );
+
+      final sent = OutboxTransition.apply(
+        queued,
+        const SendOutcome(success: true, transcript: 'S: 250'),
+        now: now,
+      );
+      expect(sent.failureCode, isNull);
+    });
+
+    test('an unknown code reads as nothing, not a wrong explanation', () {
+      expect(SmtpFailure.fromFailureCode('martian|connect|'), isNull);
+      expect(SmtpFailure.fromFailureCode('nonsense'), isNull);
+      expect(SmtpFailure.fromFailureCode(null), isNull);
+    });
+  });
 }

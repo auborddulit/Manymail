@@ -2455,6 +2455,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending address'**
   String get senderTitle;
+
+  /// No description provided for @failInterruptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The send was interrupted'**
+  String get failInterruptedTitle;
 }
 
 class _AppLocalizationsDelegate

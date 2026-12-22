@@ -12,6 +12,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/data/db/database.dart';
 import 'package:mailgyver/data/models/app_settings.dart';
+import 'package:mailgyver/data/repositories/message_repository.dart';
 import 'package:mailgyver/data/repositories/settings_repository.dart';
 import 'package:mailgyver/features/settings/whats_new_screen.dart';
 import 'package:mailgyver/kit/kit_colors.dart';
@@ -65,6 +66,15 @@ void main() {
               'INSERT INTO app_settings (id, default_signature) '
               "VALUES (1, '— Camille')",
             )
+            // The mails table as it was before schema 4, with one mail that
+            // could not leave.
+            ..execute(
+              'CREATE TABLE "messages" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "status" INTEGER NOT NULL, "domain_id" INTEGER NULL, "domain_snapshot" TEXT NOT NULL DEFAULT \'\', "host_snapshot" TEXT NOT NULL DEFAULT \'\', "domain_label_snapshot" TEXT NOT NULL DEFAULT \'\', "local_part" TEXT NOT NULL DEFAULT \'\', "display_name" TEXT NOT NULL DEFAULT \'\', "reply_to" TEXT NULL, "to_addresses" TEXT NOT NULL DEFAULT \'[]\', "cc_addresses" TEXT NOT NULL DEFAULT \'[]\', "bcc_addresses" TEXT NOT NULL DEFAULT \'[]\', "subject" TEXT NOT NULL DEFAULT \'\', "body_html" TEXT NULL, "body_plain" TEXT NOT NULL DEFAULT \'\', "body_delta_json" TEXT NULL, "is_html" INTEGER NOT NULL DEFAULT 1, "custom_headers" TEXT NOT NULL DEFAULT \'{}\', "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, "sent_at" INTEGER NULL, "last_error" TEXT NULL, "last_response_line" TEXT NULL, "retry_count" INTEGER NOT NULL DEFAULT 0, "next_retry_at" INTEGER NULL, "message_id" TEXT NULL, "transcript" TEXT NULL)',
+            )
+            ..execute(
+              'INSERT INTO messages (status, subject, created_at, updated_at, '
+              "last_error) VALUES (4, 'Atelier', 0, 0, 'Network error')",
+            )
             ..execute('PRAGMA user_version = 1');
         },
       ),
@@ -76,6 +86,12 @@ void main() {
     expect(settings.theme, ThemeChoice.system);
     expect(settings.accent, Accent.system);
     expect(settings.contactSuggestions, ContactSuggestions.ask);
+
+    // The old mail is still there, with its stored text and no failure kind.
+    final old = await MessageRepository(db).getById(1);
+    expect(old?.subject, 'Atelier');
+    expect(old?.lastError, 'Network error');
+    expect(old?.failureCode, isNull);
   });
 
   test('the answer about contacts is kept', () async {

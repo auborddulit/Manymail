@@ -123,6 +123,11 @@ class Messages extends Table {
   /// The server's own words, stored verbatim.
   TextColumn get lastResponseLine => text().nullable()();
 
+  /// Added in schema 4: what kind of failure the last one was, as
+  /// [SmtpFailure.failureCode] writes it, so the outbox can explain it in the
+  /// user's language. [lastError] stays as the English technical note.
+  TextColumn get failureCode => text().nullable()();
+
   IntColumn get retryCount => integer().withDefault(const Constant(0))();
   DateTimeColumn get nextRetryAt => dateTime().nullable()();
 
