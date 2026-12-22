@@ -2,7 +2,7 @@ name: mailgyver
 description: "MailGyver: send mail from any address on your own domains"
 publish_to: 'none'
 
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.13.3

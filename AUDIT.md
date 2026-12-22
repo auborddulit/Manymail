@@ -6,7 +6,7 @@ Audit fait le 21 décembre 2026, sur la branche `claude/adoring-pascal-i30iuo`, 
 
 Presque tout est réglé : chaque point réglé est marqué ✅, avec la version qui l'a corrigé. Ce qui reste :
 
-- ⏳ **Version** : `pubspec.yaml` dit encore `0.2`, donc les APK sortent en `0.2.N` alors que le journal annonce la `0.3` (nouveau look, deux langues, envoi suivi).
+- ✅ **Version** : `pubspec.yaml` passe à `0.3`, comme le journal ; les APK sortiront en `0.3.N`.
 - ⏳ **Domaines** : « + Ajouter » est une icône en haut, pas un bouton flottant ; « Enregistrer » et « Tester la connexion » sont encore deux boutons séparés (guide § 6 et § 7).
 - ⏳ **États vides** : « Brouillons » et « À envoyer » vides n'ont pas de bouton (guide § 9).
 - ⏳ **Grande taille de texte** : l'écran Écrire est corrigé (« Subject » ne se coupe plus), les autres écrans n'ont pas été vérifiés un par un (guide § 11).
