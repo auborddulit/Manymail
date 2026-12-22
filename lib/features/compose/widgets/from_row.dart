@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/validation/rfc5322.dart';
 import '../../../data/models/mail_domain.dart';
 import '../../../kit/kit_colors.dart';
+import '../../../kit/kit_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/labels.dart';
 import '../../../providers.dart';
@@ -67,11 +68,18 @@ class FromRow extends ConsumerWidget {
         DropdownButtonFormField<int>(
           initialValue: domain?.id,
           decoration: InputDecoration(labelText: l.domainField),
+          // A long name or a large text cuts the line short instead of
+          // pushing it off the screen.
+          isExpanded: true,
           items: [
             for (final d in domains)
               DropdownMenuItem(
                 value: d.id,
-                child: Text('${d.label} · @${d.domain}'),
+                child: Text(
+                  '${d.label} · @${d.domain}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (id) {
@@ -94,10 +102,10 @@ class FromRow extends ConsumerWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final suffix = domain == null ? '' : '@${domain.domain}';
-            final suffixWidth = _textWidth(
+            final suffixWidth = kitTextWidth(
+              context,
               suffix,
               theme.textTheme.bodyLarge,
-              constraints.maxWidth,
             );
 
             // Horizontal content padding of a filled TextField, both sides.
@@ -254,16 +262,6 @@ class _Preview extends StatelessWidget {
 
 /// Width the given text occupies, so the layout can react to a long domain
 /// instead of assuming one fits.
-double _textWidth(String text, TextStyle? style, double maxWidth) {
-  if (text.isEmpty) return 0;
-  final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
-    textDirection: TextDirection.ltr,
-    maxLines: 1,
-  )..layout(maxWidth: maxWidth);
-  return painter.width;
-}
-
 /// The "From" row of the composer's card: who the mail will come from, in
 /// one line. Tapping it opens the full editor.
 class FromSummary extends StatelessWidget {

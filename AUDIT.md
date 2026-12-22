@@ -4,12 +4,12 @@ Audit fait le 21 décembre 2026, sur la branche `claude/adoring-pascal-i30iuo`, 
 
 ## État au 22 décembre 2026
 
-Presque tout est réglé : chaque point réglé est marqué ✅, avec la version qui l'a corrigé. Ce qui reste :
+Tout est réglé : chaque point est marqué ✅, avec la version qui l'a corrigé.
 
 - ✅ **Version** : `pubspec.yaml` passe à `0.3`, comme le journal ; les APK sortiront en `0.3.N`.
 - ✅ **Domaines** (0.3) : bouton flottant « + Ajouter », choix dans un panneau du bas, un seul bouton « Enregistrer et tester ».
 - ✅ **États vides** (0.3) : les trois onglets vides ont la même forme et un bouton « Écrire un mail ».
-- ⏳ **Grande taille de texte** : l'écran Écrire est corrigé (« Subject » ne se coupe plus), les autres écrans n'ont pas été vérifiés un par un (guide § 11).
+- ✅ **Grande taille de texte** (0.3) : tous les écrans vérifiés à 200 %, en français et en anglais ; un test le revérifie à chaque fabrication (guide § 11).
 
 Le texte ci-dessous est l'audit d'origine, gardé tel quel avec ses marques d'avancement.
 

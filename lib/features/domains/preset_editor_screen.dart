@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/validation/rfc5322.dart';
 import '../../data/models/mail_domain.dart';
+import '../../kit/kit_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 
@@ -126,6 +127,17 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
           );
 
     final l = AppLocalizations.of(context);
+    // Width left for the screen's fields, less their padding and some room
+    // to type the alias.
+    final room = MediaQuery.sizeOf(context).width - 32 - 28 - 90;
+    final suffixBelow =
+        domain != null &&
+        kitTextWidth(
+              context,
+              '@${domain.domain}',
+              Theme.of(context).textTheme.bodyLarge,
+            ) >
+            room;
     return Scaffold(
       appBar: AppBar(
         title: Text(_isNew ? l.identityNew : l.identityEdit),
@@ -143,6 +155,7 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
               decoration: InputDecoration(
                 labelText: l.identityName,
                 helperText: l.identityNameHelp,
+                helperMaxLines: 3,
               ),
               validator: (v) =>
                   (v ?? '').trim().isEmpty ? l.identityNameMissing : null,
@@ -152,7 +165,15 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
               controller: _localPart,
               decoration: InputDecoration(
                 labelText: l.alias,
-                suffixText: domain == null ? null : '@${domain.domain}',
+                // Inside the field while it leaves room to type, under it
+                // otherwise (a long domain, a large text).
+                suffixText: domain == null || suffixBelow
+                    ? null
+                    : '@${domain.domain}',
+                helperText: domain != null && suffixBelow
+                    ? '@${domain.domain}'
+                    : null,
+                helperMaxLines: 2,
               ),
               autocorrect: false,
               onChanged: (_) => setState(() {}),
@@ -184,6 +205,7 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
               decoration: InputDecoration(
                 labelText: l.signatureOverride,
                 helperText: l.signatureOverrideHelp,
+                helperMaxLines: 4,
               ),
               maxLines: 4,
             ),

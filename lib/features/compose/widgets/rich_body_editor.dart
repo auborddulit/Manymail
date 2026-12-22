@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../../data/models/message_attachment.dart';
+import '../../../kit/kit_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import 'cid_image_embed.dart';
 
@@ -51,30 +52,12 @@ class RichBodyEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
-                  value: true,
-                  icon: const Icon(Icons.text_format, size: 18),
-                  label: Text(l.rich),
-                ),
-                ButtonSegment(
-                  value: false,
-                  icon: const Icon(Icons.notes, size: 18),
-                  label: Text(l.plain),
-                ),
-              ],
-              selected: {isHtml},
-              showSelectedIcon: false,
-              style: const ButtonStyle(
-                visualDensity: VisualDensity.compact,
-              ),
-              onSelectionChanged: (selection) =>
-                  onToggleMode(selection.first),
-            ),
-          ],
+        KitSegmented<bool>(
+          options: [(true, l.rich), (false, l.plain)],
+          selected: isHtml,
+          onChanged: (value) {
+            if (value != isHtml) onToggleMode(value);
+          },
         ),
         const SizedBox(height: 8),
 
