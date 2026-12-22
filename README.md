@@ -17,6 +17,9 @@ Tu règles une fois un domaine et son serveur d'envoi (SMTP). Ensuite, à chaque
 ```
 
 - N'importe quel alias et nom affiché, sur chaque domaine réglé.
+- **Newsletter HTML faite ailleurs** : « Utiliser un fichier HTML » sous le texte, ou « Ouvrir avec » MailGyver depuis Android (Fichiers, Nextcloud…). La lettre part telle quelle, l'objet est repris de son titre et une version texte est faite toute seule.
+- **Un envoi qu'on suit** : chaque étape s'affiche, puis « Lettre envoyée », « Pas encore partie » (elle attend dans « À envoyer » et repart toute seule), ou le refus du serveur avec sa réponse et ce que tu peux faire.
+- Suggestions d'adresses en tapant : celles déjà utilisées, et tes contacts si tu le permets.
 - Réglages SMTP par domaine : STARTTLS, TLS direct ou aucun, avec PLAIN, LOGIN ou CRAM-MD5.
 - Un test de connexion qui montre chaque étape et les réponses exactes du serveur.
 - Texte enrichi ou texte simple, avec pièces jointes, images intégrées, adresse de réponse et en-têtes personnalisés.
@@ -24,6 +27,7 @@ Tu règles une fois un domaine et son serveur d'envoi (SMTP). Ensuite, à chaque
 - Brouillons, file d'attente qui réessaie toute seule, et historique des envois où chercher.
 - Sauvegarde et restauration chiffrées des réglages.
 - Verrouillage facultatif par empreinte ou code du téléphone.
+- En français ou en anglais, en clair ou en sombre, avec la couleur du téléphone ou une des six du kit.
 
 Ce qu'elle ne fait pas, exprès :
 
@@ -100,5 +104,10 @@ An Android app that sends mail from **any address on domains you own**, **with n
 MailGyver is a fork of [Manymail](https://github.com/bunnypranav/Manymail) by Bunny Pranav.
 
 Configure a domain and its SMTP server once. After that, the display name and the part before the `@` are free text on every message. It is send-only: no inbox, no account, no telemetry. The only network connections go to the SMTP servers you enter, and the server's reply is shown word for word when it refuses a sender.
+
+- **HTML newsletters made elsewhere**: "Use an HTML file" below the message, or "Open with" MailGyver from Android. The letter is sent as is, with a text version made automatically.
+- **A send you can follow**: each step is shown, then "Mail sent", "Not gone yet" (it waits in "To send" and leaves on its own), or the server's refusal with its answer and what to do.
+- Address suggestions while typing: the ones already used, and your contacts if you allow it. Contacts never leave the phone.
+- In French or English, light or dark.
 
 Free software under the GNU GPL v3.0 or later.
