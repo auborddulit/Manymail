@@ -16,6 +16,7 @@ import '../../../l10n/failure_text.dart';
 import '../../../l10n/labels.dart';
 import '../../../smtp/send_service.dart';
 import '../../common/protocol_widgets.dart';
+import '../../common/sheet_ending.dart';
 
 /// What one send attempt gave: the server's verdict and the stored message.
 typedef SendResult = ({SendOutcome outcome, OutgoingMessage message});
@@ -176,8 +177,8 @@ class _SendSheetState extends State<SendSheet> {
 
     switch (SendEnding.of(outcome)) {
       case SendEnding.sent:
-        return _Ending(
-          badge: _Badge.ok,
+        return SheetEnding(
+          badge: SheetBadge.ok,
           title: l.sentTitle,
           subtitle: l.recipients(result.message),
           card: [
@@ -188,7 +189,7 @@ class _SendSheetState extends State<SendSheet> {
               const SizedBox(height: 12),
               Text(l.sentPartial(outcome.rejectedRecipients.length)),
               for (final rejected in outcome.rejectedRecipients)
-                _Quote('${rejected.address}\n${rejected.response}'),
+                ServerQuote('${rejected.address}\n${rejected.response}'),
             ],
           ],
           primary: (l.writeNewMail, () => _close(SendSheetChoice.writeNew)),
@@ -198,8 +199,8 @@ class _SendSheetState extends State<SendSheet> {
       case SendEnding.waiting:
         final failure = outcome.failure;
         final reply = failure?.serverResponse;
-        return _Ending(
-          badge: _Badge.wait,
+        return SheetEnding(
+          badge: SheetBadge.wait,
           title: l.notYetTitle,
           subtitle: l.explain(failure).title,
           card: [
@@ -211,7 +212,7 @@ class _SendSheetState extends State<SendSheet> {
             if (reply != null && reply.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(l.serverAnswered),
-              _Quote(reply),
+              ServerQuote(reply),
             ],
           ],
           primary: (l.ok, () => _close(SendSheetChoice.seeOutbox)),
@@ -222,13 +223,13 @@ class _SendSheetState extends State<SendSheet> {
         final failure = outcome.failure;
         final text = l.explain(failure);
         final reply = failure?.serverResponse;
-        return _Ending(
-          badge: _Badge.ko,
+        return SheetEnding(
+          badge: SheetBadge.ko,
           title: text.title,
           card: [
             if (reply != null && reply.isNotEmpty) ...[
               Text(l.serverAnswered),
-              _Quote(reply),
+              ServerQuote(reply),
               const SizedBox(height: 8),
             ],
             if (text.advice != null) Text(text.advice!),
@@ -318,131 +319,6 @@ class _Progress extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-enum _Badge { ok, wait, ko }
-
-/// A centred ending: badge, title, a card of explanation, then the buttons.
-class _Ending extends StatelessWidget {
-  const _Ending({
-    required this.badge,
-    required this.title,
-    required this.card,
-    required this.primary,
-    this.subtitle,
-    this.secondary,
-    this.details,
-  });
-
-  final _Badge badge;
-  final String title;
-  final String? subtitle;
-  final List<Widget> card;
-  final (String, VoidCallback) primary;
-  final (String, VoidCallback)? secondary;
-  final Widget? details;
-
-  @override
-  Widget build(BuildContext context) {
-    final kit = KitColors.of(context);
-    final theme = Theme.of(context);
-    final (icon, background, foreground) = switch (badge) {
-      _Badge.ok => (Icons.check, kit.accent, kit.onAccent),
-      _Badge.wait => (Icons.hourglass_empty, kit.accentSoft, kit.onAccentSoft),
-      _Badge.ko => (Icons.priority_high, kit.error, kit.onAccent),
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: background,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: foreground, size: 30),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge,
-        ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            subtitle!,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: kit.textSecondary,
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: kit.card,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: DefaultTextStyle.merge(
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: kit.textSecondary,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: card,
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 56,
-          child: FilledButton(onPressed: primary.$2, child: Text(primary.$1)),
-        ),
-        if (secondary != null) ...[
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 52,
-            child: OutlinedButton(
-              onPressed: secondary!.$2,
-              child: Text(secondary!.$1),
-            ),
-          ),
-        ],
-        if (details != null) ...[const SizedBox(height: 12), details!],
-      ],
-    );
-  }
-}
-
-/// The server's words, unchanged, in a fixed-width face.
-class _Quote extends StatelessWidget {
-  const _Quote(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final kit = KitColors.of(context);
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: kit.background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: SelectableText(
-        text,
-        style: TextStyle(fontFamily: 'monospace', fontSize: 13, color: kit.text),
       ),
     );
   }

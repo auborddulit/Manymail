@@ -13,13 +13,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/mail_domain.dart';
+import '../../kit/kit_colors.dart';
+import '../../kit/kit_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
+import 'domain_actions.dart';
 
-/// Lists configured domains with add / edit / duplicate / delete and drag
-/// reordering.
+/// Lists configured domains. Tapping one edits it, its ⋮ opens the choices,
+/// and a long press drags it to a new place in the list.
 class DomainListScreen extends ConsumerWidget {
   const DomainListScreen({super.key});
 
@@ -29,16 +32,14 @@ class DomainListScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.domains),
-        actions: [
-          IconButton(
-            tooltip: l.domainAdd,
-            icon: const Icon(Icons.add),
-            onPressed: () => context.push(Routes.newDomain),
-          ),
-        ],
-      ),
+      appBar: KitSecondaryHeader(title: l.domains),
+      floatingActionButton: domains.value?.isEmpty ?? true
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => context.push(Routes.newDomain),
+              icon: const Icon(Icons.add),
+              label: Text(l.addShort),
+            ),
       body: domains.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => _ErrorView(error: error),
@@ -56,171 +57,129 @@ class _DomainList extends ConsumerWidget {
   final List<MailDomain> domains;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ReorderableListView.builder(
-    padding: const EdgeInsets.only(bottom: 88),
-    itemCount: domains.length,
-    // onReorderItem already accounts for the removal at oldIndex.
-    onReorderItem: (int oldIndex, int newIndex) {
-      final ids = domains.map((MailDomain d) => d.id).toList();
-      final moved = ids.removeAt(oldIndex);
-      ids.insert(newIndex, moved);
-      unawaited(ref.read(domainRepositoryProvider).reorder(ids));
-    },
-    itemBuilder: (context, index) {
-      final domain = domains[index];
-      return _DomainTile(key: ValueKey(domain.id), domain: domain);
-    },
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return ReorderableListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+      header: Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: KitSectionTitle(l.yourDomains),
+      ),
+      footer: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+        child: KitHelp(l.domainsReorderHint),
+      ),
+      itemCount: domains.length,
+      // onReorderItem already accounts for the removal at oldIndex.
+      onReorderItem: (int oldIndex, int newIndex) {
+        final ids = domains.map((MailDomain d) => d.id).toList();
+        final moved = ids.removeAt(oldIndex);
+        ids.insert(newIndex, moved);
+        unawaited(ref.read(domainRepositoryProvider).reorder(ids));
+      },
+      itemBuilder: (context, index) {
+        final domain = domains[index];
+        return Padding(
+          key: ValueKey(domain.id),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _DomainCard(domain: domain),
+        );
+      },
+    );
+  }
 }
 
-class _DomainTile extends ConsumerWidget {
-  const _DomainTile({required this.domain, super.key});
+class _DomainCard extends ConsumerWidget {
+  const _DomainCard({required this.domain});
 
   final MailDomain domain;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final kit = KitColors.of(context);
     final l = AppLocalizations.of(context);
-    return ListTile(
-      leading: CircleAvatar(
-        child: Text(domain.label.isEmpty ? '?' : domain.label[0].toUpperCase()),
-      ),
-      title: Row(
-        children: [
-          Flexible(child: Text(domain.label, overflow: TextOverflow.ellipsis)),
-          if (domain.isDefault) ...[
-            const SizedBox(width: 8),
-            _Chip(label: l.defaultChip),
-          ],
-        ],
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('@${domain.domain}'),
-          Text(
-            '${domain.host}:${domain.port} · ${l.security(domain.security)}',
-            style: theme.textTheme.bodySmall,
-          ),
-          if (domain.sendsCredentialsInCleartext)
-            Text(
-              l.cleartextWarning,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.error,
+    final small = theme.textTheme.bodySmall?.copyWith(color: kit.textSecondary);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(Routes.editDomain(domain.id)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: kit.accentSoft,
+                foregroundColor: kit.onAccentSoft,
+                child: Text(
+                  domain.label.isEmpty ? '?' : domain.label[0].toUpperCase(),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
-            ),
-        ],
-      ),
-      isThreeLine: true,
-      onTap: () => context.push(Routes.editDomain(domain.id)),
-      trailing: _DomainMenu(domain: domain),
-    );
-  }
-}
-
-class _DomainMenu extends ConsumerWidget {
-  const _DomainMenu({required this.domain});
-
-  final MailDomain domain;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return PopupMenuButton<String>(
-      onSelected: (value) => _handle(context, ref, value),
-      itemBuilder: (context) => [
-        PopupMenuItem(value: 'edit', child: Text(l.edit)),
-        PopupMenuItem(value: 'presets', child: Text(l.identities)),
-        PopupMenuItem(value: 'duplicate', child: Text(l.duplicate)),
-        if (!domain.isDefault)
-          PopupMenuItem(value: 'default', child: Text(l.makeDefault)),
-        PopupMenuItem(value: 'delete', child: Text(l.delete)),
-      ],
-    );
-  }
-
-  Future<void> _handle(
-    BuildContext context,
-    WidgetRef ref,
-    String action,
-  ) async {
-    final repository = ref.read(domainRepositoryProvider);
-    switch (action) {
-      case 'edit':
-        unawaited(context.push(Routes.editDomain(domain.id)));
-      case 'presets':
-        unawaited(context.push(Routes.presets(domain.id)));
-      case 'duplicate':
-        await repository.duplicate(
-          domain.id,
-          copyName: AppLocalizations.of(context).copyName,
-        );
-      case 'default':
-        await repository.setDefault(domain.id);
-      case 'delete':
-        await _confirmDelete(context, ref);
-    }
-  }
-
-  /// Deleting a domain orphans anything that referenced it, so say how much is
-  /// at stake before asking.
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final repository = ref.read(domainRepositoryProvider);
-    final referencing = await repository.referencingMessageCount(domain.id);
-    if (!context.mounted) return;
-    final l = AppLocalizations.of(context);
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.deleteDomainTitle(domain.label)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.deleteDomainBody),
-            if (referencing > 0) ...[
-              const SizedBox(height: 12),
-              Text(l.deleteDomainUsed(referencing)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(domain.label, style: theme.textTheme.bodyLarge),
+                        if (domain.isDefault) _Pill(label: l.defaultChip),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text('@${domain.domain}', style: small),
+                    Text(
+                      '${domain.host}:${domain.port} · ${l.security(domain.security)}',
+                      style: small,
+                    ),
+                    if (domain.sendsCredentialsInCleartext)
+                      Text(
+                        l.cleartextWarning,
+                        style: small?.copyWith(color: kit.error),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: l.domainActions,
+                icon: Icon(Icons.more_vert, color: kit.textSecondary),
+                onPressed: () => showDomainActions(context, ref, domain),
+              ),
             ],
-          ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.delete),
-          ),
-        ],
       ),
     );
-
-    if (confirmed ?? false) await repository.delete(domain.id);
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label});
+/// "Default", on the soft accent.
+class _Pill extends StatelessWidget {
+  const _Pill({required this.label});
 
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final kit = KitColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
+        color: kit.accentSoft,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: scheme.onSecondaryContainer,
+          color: kit.onAccentSoft,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

@@ -14,17 +14,20 @@ import '../../core/validation/rfc5322.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/mail_domain.dart';
 import '../../data/repositories/domain_repository.dart';
+import '../../kit/kit_colors.dart';
+import '../../kit/kit_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
 import '../../smtp/smtp_config.dart';
-import 'test_connection_sheet.dart';
+import 'domain_actions.dart';
+import 'save_test_sheet.dart';
 
 /// Creates or edits a domain.
 ///
-/// "Test connection" works on whatever is currently typed, including unsaved
-/// changes, so settings can be proven before they are committed.
+/// One button, "Save and test": the settings are tried as typed, and saved
+/// once the connection works, or if the user asks to save them anyway.
 class DomainEditorScreen extends ConsumerStatefulWidget {
   const DomainEditorScreen({super.key, this.domainId});
 
@@ -53,7 +56,6 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
   SmtpAuthMode _authMode = SmtpAuthMode.auto;
   bool _allowInsecureCertificate = false;
   bool _isDefault = false;
-  bool _showAdvanced = false;
 
   /// True once the user edits the port themselves, after which changing the
   /// security mode no longer overwrites it.
@@ -108,11 +110,6 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
       _allowInsecureCertificate = domain.allowInsecureCertificate;
       _isDefault = domain.isDefault;
       _portTouched = domain.port != domain.security.defaultPort;
-      _showAdvanced =
-          domain.defaultLocalPart != null ||
-          domain.defaultDisplayName != null ||
-          domain.defaultReplyTo != null ||
-          domain.allowInsecureCertificate;
       _passwordChanged = false;
       _loading = false;
     });
@@ -137,8 +134,7 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
     super.dispose();
   }
 
-  void _onSecurityChanged(SmtpSecurity? value) {
-    if (value == null) return;
+  void _onSecurityChanged(SmtpSecurity value) {
     setState(() {
       _security = value;
       // Auto-fill the conventional port unless the user has set their own.
@@ -165,11 +161,10 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
   String? _nullIfBlank(String value) =>
       value.trim().isEmpty ? null : value.trim();
 
-  Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+  /// Writes the form to the database.
+  Future<void> _persist() async {
     final repository = ref.read(domainRepositoryProvider);
     final input = _buildInput();
-
     if (_isNew) {
       await repository.create(input, password: _password.text);
     } else {
@@ -180,12 +175,12 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
         password: _password.text,
       );
     }
-    if (mounted) context.pop();
   }
 
-  /// Runs the connection test against the form's current values.
-  Future<void> _test() async {
+  /// Tries the form's current values, then saves them if they work.
+  Future<void> _saveAndTest() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
 
     final input = _buildInput();
     final config = SmtpConfig(
@@ -198,7 +193,6 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
       allowInsecureCertificate: input.allowInsecureCertificate,
       timeout: Duration(seconds: input.timeoutSeconds),
     );
-
     // Use the typed password when it was entered, otherwise the stored one.
     var password = _password.text;
     if (!_passwordChanged && _existing != null) {
@@ -206,15 +200,136 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
           await ref.read(domainRepositoryProvider).passwordFor(_existing!) ??
           '';
     }
-
     if (!mounted) return;
-    await showTestConnectionSheet(
+    final choice = await showSaveAndTestSheet(
       context: context,
-      ref: ref,
       config: config,
       password: password,
+      save: _persist,
     );
+    if (choice == SaveTestChoice.saved && mounted) context.pop();
   }
+
+  Future<void> _menu(String action) async {
+    final existing = _existing;
+    if (existing == null) return;
+    switch (action) {
+      case 'presets':
+        await context.push(Routes.presets(existing.id));
+      case 'delete':
+        if (await confirmDeleteDomain(context, ref, existing) && mounted) {
+          context.pop();
+        }
+    }
+  }
+
+  /// Edits a few fields in a sheet; they are kept only on "OK".
+  Future<void> _editFields(
+    String title,
+    List<(TextEditingController, String, TextInputType)> fields,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final copies = [
+      for (final (c, _, _) in fields) TextEditingController(text: c.text),
+    ];
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            for (final (i, (_, label, type)) in fields.indexed) ...[
+              const SizedBox(height: 14),
+              TextField(
+                controller: copies[i],
+                autofocus: i == 0,
+                keyboardType: type,
+                autocorrect: false,
+                decoration: InputDecoration(labelText: label),
+              ),
+            ],
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 56,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l.ok),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok ?? false) {
+      setState(() {
+        for (final (i, (c, _, _)) in fields.indexed) {
+          c.text = copies[i].text;
+        }
+      });
+    }
+    for (final c in copies) {
+      c.dispose();
+    }
+  }
+
+  Future<void> _chooseAuthMode() async {
+    final l = AppLocalizations.of(context);
+    final chosen = await showModalBottomSheet<SmtpAuthMode>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: RadioGroup<SmtpAuthMode>(
+          groupValue: _authMode,
+          onChanged: (v) => Navigator.of(context).pop(v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Text(
+                  l.authMethodChoose,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              for (final a in SmtpAuthMode.values)
+                RadioListTile<SmtpAuthMode>(
+                  value: a,
+                  title: Text(l.authMode(a)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen != null) setState(() => _authMode = chosen);
+  }
+
+  /// A field drawn straight on its card, with no box of its own.
+  InputDecoration _bare(String label, {String? helper, String? prefix}) =>
+      InputDecoration(
+        labelText: label,
+        helperText: helper,
+        helperMaxLines: 3,
+        prefixText: prefix,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -223,285 +338,244 @@ class _DomainEditorScreenState extends ConsumerState<DomainEditorScreen> {
         body: Center(child: CircularProgressIndicator()),
       );
     }
-
     final l = AppLocalizations.of(context);
+    final kit = KitColors.of(context);
+    final sender = [
+      _defaultLocalPart.text.trim(),
+      _defaultDisplayName.text.trim(),
+    ].where((t) => t.isNotEmpty).join(' · ');
+    final replyTo = _defaultReplyTo.text.trim();
+    final timeout = int.tryParse(_timeout.text.trim()) ?? 30;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isNew ? l.domainAdd : l.domainEdit),
+      appBar: KitSecondaryHeader(
+        title: _isNew ? l.domainAdd : l.domainEdit,
         actions: [
           if (!_isNew)
-            IconButton(
-              tooltip: l.identities,
-              icon: const Icon(Icons.badge_outlined),
-              onPressed: () => context.push(Routes.presets(widget.domainId!)),
+            PopupMenuButton<String>(
+              tooltip: l.domainActions,
+              onSelected: _menu,
+              itemBuilder: (context) => [
+                PopupMenuItem(value: 'presets', child: Text(l.identities)),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(l.delete, style: TextStyle(color: kit.error)),
+                ),
+              ],
             ),
-          TextButton(onPressed: _save, child: Text(l.save)),
         ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: SizedBox(
+            height: 56,
+            child: FilledButton(
+              onPressed: _saveAndTest,
+              child: Text(l.saveAndTest),
+            ),
+          ),
+        ),
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [
-            _section(l.sectionIdentity),
-            TextFormField(
-              controller: _label,
-              decoration: InputDecoration(
-                labelText: l.domainLabel,
-                helperText: l.domainLabelHelp,
-              ),
-              textInputAction: TextInputAction.next,
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ? l.domainLabelMissing : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _domain,
-              decoration: InputDecoration(
-                labelText: l.domainField,
-                prefixText: '@',
-                helperText: l.domainFieldHelp,
-              ),
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              textInputAction: TextInputAction.next,
-              validator: (v) {
-                final value = (v ?? '').trim();
-                if (value.isEmpty) return l.domainMissing;
-                if (!isPlausibleDomain(value)) {
-                  return l.domainInvalid;
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(height: 24),
-            _section(l.sectionSmtpServer),
-            TextFormField(
-              controller: _host,
-              decoration: InputDecoration(
-                labelText: l.host,
-                hintText: 'smtp.exemple.fr',
-              ),
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              textInputAction: TextInputAction.next,
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ? l.hostMissing : null,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<SmtpSecurity>(
-              initialValue: _security,
-              decoration: InputDecoration(labelText: l.securityField),
-              items: [
-                for (final s in SmtpSecurity.values)
-                  DropdownMenuItem(value: s, child: Text(l.security(s))),
-              ],
-              onChanged: _onSecurityChanged,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _port,
-              decoration: InputDecoration(
-                labelText: l.port,
-                helperText: l.portHelp(
-                  l.security(_security),
-                  '${_security.defaultPort}',
-                ),
-              ),
-              keyboardType: TextInputType.number,
-              onChanged: (_) => _portTouched = true,
-              validator: (v) {
-                final port = int.tryParse((v ?? '').trim());
-                if (port == null || port < 1 || port > 65535) {
-                  return l.portInvalid;
-                }
-                return null;
-              },
-            ),
-            if (_security == SmtpSecurity.none) ...[
-              const SizedBox(height: 8),
-              _Warning(l.unencryptedWarning),
-            ],
-
-            const SizedBox(height: 24),
-            _section(l.sectionAuthentication),
-            Text(
-              l.authHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<SmtpAuthMode>(
-              initialValue: _authMode,
-              decoration: InputDecoration(labelText: l.authMethod),
-              items: [
-                for (final a in SmtpAuthMode.values)
-                  DropdownMenuItem(value: a, child: Text(l.authMode(a))),
-              ],
-              onChanged: (v) => setState(() => _authMode = v ?? _authMode),
-            ),
-            if (_authMode != SmtpAuthMode.none) ...[
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _username,
-                decoration: InputDecoration(labelText: l.username),
-                autocorrect: false,
-                autofillHints: const [AutofillHints.username],
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _password,
-                decoration: InputDecoration(
-                  labelText: l.password,
-                  helperText: _isNew
-                      ? l.passwordHelpNew
-                      : (_passwordChanged
-                            ? l.passwordHelpReplace
-                            : l.passwordHelpKeep),
-                ),
-                obscureText: true,
-                autocorrect: false,
-                enableSuggestions: false,
-              ),
-            ],
-
-            const SizedBox(height: 24),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _isDefault,
-              onChanged: (v) => setState(() => _isDefault = v),
-              title: Text(l.domainIsDefault),
-              subtitle: Text(l.domainIsDefaultHelp),
-            ),
-
-            const SizedBox(height: 8),
-            _AdvancedSection(
-              label: l.advanced,
-              expanded: _showAdvanced,
-              onToggle: () => setState(() => _showAdvanced = !_showAdvanced),
+            KitSectionTitle(l.sectionIdentity),
+            KitCard(
               children: [
                 TextFormField(
-                  controller: _defaultLocalPart,
-                  decoration: InputDecoration(
-                    labelText: l.defaultAlias,
-                    helperText: l.defaultAliasHelp,
+                  controller: _label,
+                  decoration: _bare(l.domainLabel, helper: l.domainLabelHelp),
+                  textInputAction: TextInputAction.next,
+                  validator: (v) =>
+                      (v ?? '').trim().isEmpty ? l.domainLabelMissing : null,
+                ),
+                const KitDivider(),
+                TextFormField(
+                  controller: _domain,
+                  decoration: _bare(
+                    l.domainField,
+                    helper: l.domainFieldHelp,
+                    prefix: '@',
                   ),
+                  keyboardType: TextInputType.url,
                   autocorrect: false,
+                  textInputAction: TextInputAction.next,
+                  validator: (v) {
+                    final value = (v ?? '').trim();
+                    if (value.isEmpty) return l.domainMissing;
+                    if (!isPlausibleDomain(value)) return l.domainInvalid;
+                    return null;
+                  },
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _defaultDisplayName,
-                  decoration: InputDecoration(
-                    labelText: l.defaultDisplayName,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _defaultReplyTo,
-                  decoration: InputDecoration(
-                    labelText: l.defaultReplyTo,
-                  ),
-                  keyboardType: TextInputType.emailAddress,
-                  autocorrect: false,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _timeout,
-                  decoration: InputDecoration(
-                    labelText: l.timeoutSeconds,
-                  ),
-                  keyboardType: TextInputType.number,
-                ),
-                const SizedBox(height: 12),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _allowInsecureCertificate,
-                  onChanged: (v) =>
-                      setState(() => _allowInsecureCertificate = v),
-                  title: Text(l.allowBadCertificates),
-                  subtitle: Text(l.allowBadCertificatesHelp),
-                ),
-                if (_allowInsecureCertificate)
-                  _Warning(l.allowBadCertificatesWarning),
               ],
             ),
+            KitSectionTitle(l.sectionSmtpServer),
+            KitCard(
+              children: [
+                TextFormField(
+                  controller: _host,
+                  decoration: _bare(l.host).copyWith(
+                    hintText: 'smtp.exemple.fr',
+                  ),
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  textInputAction: TextInputAction.next,
+                  validator: (v) =>
+                      (v ?? '').trim().isEmpty ? l.hostMissing : null,
+                ),
+                const KitDivider(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      KitHelp(l.securityField),
+                      const SizedBox(height: 8),
+                      KitSegmented<SmtpSecurity>(
+                        options: [
+                          (SmtpSecurity.starttls, l.securityShortStarttls),
+                          (SmtpSecurity.implicitTls, l.securityShortTls),
+                          (SmtpSecurity.none, l.securityShortNone),
+                        ],
+                        selected: _security,
+                        onChanged: _onSecurityChanged,
+                      ),
+                      if (_security == SmtpSecurity.none) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          l.unencryptedWarning,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: kit.error),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const KitDivider(),
+                TextFormField(
+                  controller: _port,
+                  decoration: _bare(
+                    l.port,
+                    helper: l.portHelp(
+                      '${_security.defaultPort}',
+                      l.security(_security),
+                    ),
+                  ),
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => _portTouched = true,
+                  validator: (v) {
+                    final port = int.tryParse((v ?? '').trim());
+                    if (port == null || port < 1 || port > 65535) {
+                      return l.portInvalid;
+                    }
+                    return null;
+                  },
+                ),
+              ],
+            ),
+            KitSectionTitle(l.sectionAuthentication),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.authMethod,
+                  value: l.authMode(_authMode),
+                  chevron: true,
+                  onTap: _chooseAuthMode,
+                ),
+                if (_authMode != SmtpAuthMode.none) ...[
+                  const KitDivider(),
+                  TextFormField(
+                    controller: _username,
+                    decoration: _bare(l.username),
+                    autocorrect: false,
+                    autofillHints: const [AutofillHints.username],
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const KitDivider(),
+                  TextFormField(
+                    controller: _password,
+                    decoration: _bare(
+                      l.password,
+                      helper: _isNew
+                          ? l.passwordHelpNew
+                          : (_passwordChanged
+                                ? l.passwordHelpReplace
+                                : l.passwordHelpKeep),
+                    ),
+                    obscureText: true,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                  ),
+                ],
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+              child: KitHelp(l.authHelp),
+            ),
+            KitSectionTitle(l.sectionDefaultChoice),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.domainIsDefault,
+                  subtitle: l.domainIsDefaultHelp,
+                  switchValue: _isDefault,
+                  onSwitch: (v) => setState(() => _isDefault = v),
+                ),
+              ],
+            ),
+            KitSectionTitle(l.advanced),
+            KitCard(
+              children: [
+                KitRow(
+                  title: l.suggestedSender,
+                  subtitle: sender.isEmpty ? l.nothingSet : sender,
+                  chevron: true,
+                  onTap: () => _editFields(l.suggestedSender, [
+                    (_defaultLocalPart, l.defaultAlias, TextInputType.text),
+                    (_defaultDisplayName, l.defaultDisplayName, TextInputType.name),
+                  ]),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.replyToRow,
+                  subtitle: replyTo.isEmpty ? l.nothingSet : replyTo,
+                  chevron: true,
+                  onTap: () => _editFields(l.replyToRow, [
+                    (_defaultReplyTo, l.defaultReplyTo, TextInputType.emailAddress),
+                  ]),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.timeoutRow,
+                  subtitle: l.timeoutValue(timeout),
+                  chevron: true,
+                  onTap: () => _editFields(l.timeoutRow, [
+                    (_timeout, l.timeoutSeconds, TextInputType.number),
+                  ]),
+                ),
+                const KitDivider(),
+                KitRow(
+                  title: l.allowBadCertificates,
+                  subtitle: _allowInsecureCertificate
+                      ? l.allowBadCertificatesWarning
+                      : l.allowBadCertificatesHelp,
+                  switchValue: _allowInsecureCertificate,
+                  onSwitch: (v) =>
+                      setState(() => _allowInsecureCertificate = v),
+                ),
+              ],
+            ),
+            if (!_isNew)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 14, 10, 0),
+                child: KitHelp(l.domainMenuNote),
+              ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _test,
-        icon: const Icon(Icons.network_check),
-        label: Text(l.testConnection),
-      ),
-    );
-  }
-
-  Widget _section(String title) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text(
-      title,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-      ),
-    ),
-  );
-}
-
-class _AdvancedSection extends StatelessWidget {
-  const _AdvancedSection({
-    required this.label,
-    required this.expanded,
-    required this.onToggle,
-    required this.children,
-  });
-
-  final String label;
-  final bool expanded;
-  final VoidCallback onToggle;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      TextButton.icon(
-        onPressed: onToggle,
-        icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-        label: Text(label),
-      ),
-      if (expanded) ...children,
-    ],
-  );
-}
-
-class _Warning extends StatelessWidget {
-  const _Warning(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.warning_amber, color: scheme.onErrorContainer, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(color: scheme.onErrorContainer),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -16,6 +16,8 @@ Un nouveau look, aux couleurs des autres applis d'auborddulit.
 - **Suggestions d'adresses** dans « À » : celles déjà utilisées d'abord, puis tes contacts si tu le permets. Le bouton 👤 choisit un contact sans aucune autorisation.
 - « À envoyer » explique en français ou en anglais pourquoi un mail n'est pas parti.
 - En anglais avec un grand texte, « Subject » ne se coupe plus en deux sur l'écran Écrire.
+- **Domaines d'envoi rangés** : chaque domaine dans une carte, un bouton « + Ajouter », et ses choix dans un panneau du bas. La fiche n'a plus qu'un bouton, « Enregistrer et tester » : le domaine est enregistré quand la connexion marche, ou si tu choisis « Enregistrer quand même ».
+- L'aide du port et l'alerte sur les pièces jointes trop lourdes n'inversent plus leurs deux valeurs.
 
 ### English
 
@@ -31,6 +33,8 @@ A new look, matching auborddulit's other apps.
 - **Address suggestions** in "To": the ones already used first, then your contacts if you allow it. The 👤 button picks a contact with no permission at all.
 - "To send" explains in French or English why a mail did not leave.
 - In English with large text, "Subject" no longer breaks in two on the Write screen.
+- **Tidier sending domains**: each domain in a card, an "+ Add" button, and its choices in a sheet from the bottom. The form has a single button, "Save and test": the domain is saved once the connection works, or if you choose "Save anyway".
+- The port hint and the warning about heavy attachments no longer swap their two values.
 
 ## 0.2 — décembre 2026
 

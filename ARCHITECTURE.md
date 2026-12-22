@@ -43,7 +43,7 @@ lib/
   data/outbox_transition.dart    pure rules: sent / queued / failed
   features/compose/              the composer, its card, the sending sheet
   features/drafts/ outbox/ sent/ the three message lists
-  features/domains/              domain + identity management UI
+  features/domains/              domains and identities; "Save and test" sheet
   features/settings/             settings, About, What's new, backup
   features/lock/                 the optional app lock
   features/shell/                header and bottom navigation
