@@ -12,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/share_intake.dart';
 import 'features/lock/lock_gate.dart';
 import 'kit/kit_colors.dart';
 import 'kit/kit_theme.dart';
@@ -29,18 +30,20 @@ class MailGyverApp extends ConsumerStatefulWidget {
 }
 
 class _MailGyverAppState extends ConsumerState<MailGyverApp> {
+  /// Kept here: `ref` can no longer be read once the app is closing.
+  late final ShareIntake _intake;
 
   @override
   void initState() {
     super.initState();
-    final intake = ref.read(shareIntakeProvider);
-    intake.pending.addListener(_showComposerForShare);
-    intake.start();
+    _intake = ref.read(shareIntakeProvider)
+      ..pending.addListener(_showComposerForShare)
+      ..start();
   }
 
   @override
   void dispose() {
-    ref.read(shareIntakeProvider).pending.removeListener(_showComposerForShare);
+    _intake.pending.removeListener(_showComposerForShare);
     super.dispose();
   }
 

@@ -299,6 +299,46 @@ class _RecipientFieldState extends State<RecipientField> {
         ),
     ];
 
+    // With a large text the label and the buttons would leave the address a
+    // few letters: they go on their own line above it instead.
+    final stacked =
+        widget.inline && MediaQuery.textScalerOf(context).scale(10) >= 15;
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 16, right: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.label,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: KitColors.of(context).textMuted,
+                    ),
+                  ),
+                ),
+                ...actions,
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: input,
+          ),
+          if (below.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: below,
+              ),
+            ),
+        ],
+      );
+    }
+
     if (widget.inline) {
       // A row of the composer's card: the label on the left, as for From
       // and Subject.

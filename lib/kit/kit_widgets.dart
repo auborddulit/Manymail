@@ -280,7 +280,10 @@ class KitRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final valueWidth = constraints.maxWidth * 0.4;
+                return Row(
               children: [
                 Expanded(
                   child: Column(
@@ -307,10 +310,10 @@ class KitRow extends StatelessWidget {
                 ),
                 if (value != null) ...[
                   const SizedBox(width: 12),
-                  // Kept to the right edge, and short enough to leave the
-                  // title most of the row.
+                  // Kept to the right edge, and never more than two fifths of
+                  // the row, so a large text still leaves the title room.
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 160),
+                    constraints: BoxConstraints(maxWidth: valueWidth),
                     child: Text(
                       value!,
                       textAlign: TextAlign.end,
@@ -333,6 +336,8 @@ class KitRow extends StatelessWidget {
                     child: Switch(value: switchValue!, onChanged: onSwitch),
                   ),
               ],
+                );
+              },
             ),
           ),
         ),
@@ -355,9 +360,27 @@ class KitSegmented<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  static const _labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // With large text a label may not fit its third of the row: the
+      // choices then go one under the other, each on its full line.
+      final room = (constraints.maxWidth - 8) / options.length - 16;
+      final fits = options.every(
+        (o) => kitTextWidth(context, o.$2, _labelStyle) <= room,
+      );
+      return _box(context, vertical: !fits);
+    },
+  );
+
+  Widget _box(BuildContext context, {required bool vertical}) {
     final c = KitColors.of(context);
+    final items = [
+      for (final (value, label) in options)
+        _option(context, c, value, label, expand: !vertical),
+    ];
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -365,46 +388,52 @@ class KitSegmented<T> extends StatelessWidget {
         border: Border.all(color: c.divider),
         borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
-      child: Row(
-        children: [
-          for (final (value, label) in options)
-            Expanded(
-              child: Semantics(
-                selected: value == selected,
-                inMutuallyExclusiveGroup: true,
-                button: true,
-                child: Material(
-                  color: value == selected ? c.accentSoft : Colors.transparent,
-                  borderRadius: const BorderRadius.all(Radius.circular(9)),
-                  child: InkWell(
-                    borderRadius: const BorderRadius.all(Radius.circular(9)),
-                    onTap: () => onChanged(value),
-                    child: SizedBox(
-                      height: 44,
-                      child: Center(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: value == selected
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: value == selected
-                                ? c.onAccentSoft
-                                : c.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
+      child: vertical
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items)
+          : Row(children: items),
+    );
+  }
+
+  Widget _option(
+    BuildContext context,
+    KitColors c,
+    T value,
+    String label, {
+    required bool expand,
+  }) {
+    final chosen = value == selected;
+    final option = Semantics(
+      selected: chosen,
+      inMutuallyExclusiveGroup: true,
+      button: true,
+      child: Material(
+        color: chosen ? c.accentSoft : Colors.transparent,
+        borderRadius: const BorderRadius.all(Radius.circular(9)),
+        child: InkWell(
+          borderRadius: const BorderRadius.all(Radius.circular(9)),
+          onTap: () => onChanged(value),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: expand ? 1 : null,
+                  overflow: expand ? TextOverflow.ellipsis : null,
+                  style: _labelStyle.copyWith(
+                    fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
+                    color: chosen ? c.onAccentSoft : c.textSecondary,
                   ),
                 ),
               ),
             ),
-        ],
+          ),
+        ),
       ),
     );
+    return expand ? Expanded(child: option) : option;
   }
 }
 
@@ -604,4 +633,18 @@ class KitEmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How wide [text] is drawn on one line, with the phone's text size.
+double kitTextWidth(BuildContext context, String text, TextStyle? style) {
+  if (text.isEmpty) return 0;
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }

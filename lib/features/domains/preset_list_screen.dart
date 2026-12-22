@@ -39,12 +39,19 @@ class PresetListScreen extends ConsumerWidget {
         bottom: domain == null
             ? null
             : PreferredSize(
-                preferredSize: const Size.fromHeight(24),
+                // As tall as the line it holds, at the phone's text size.
+                preferredSize: Size.fromHeight(
+                  MediaQuery.textScalerOf(context).scale(20) + 8,
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8, left: 16),
+                  padding: const EdgeInsets.only(bottom: 8, left: 16, right: 16),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('@${domain.domain}'),
+                    child: Text(
+                      '@${domain.domain}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
