@@ -51,7 +51,7 @@ En cas de refus, MailGyver affiche la réponse du serveur et l'échange complet.
 
 ## Installer
 
-Depuis le téléphone, télécharge [MailGyver.apk](https://github.com/auborddulit/Manymail/releases/latest/download/MailGyver.apk) et ouvre-le. Chaque version a aussi un fichier `.sha256` pour vérifier le téléchargement. Les changements sont dans [`CHANGELOG.md`](CHANGELOG.md).
+Depuis le téléphone, télécharge [MailGyver.apk](https://github.com/auborddulit/mail-gyver/releases/latest/download/MailGyver.apk) et ouvre-le. Chaque version a aussi un fichier `.sha256` pour vérifier le téléchargement. Les changements sont dans [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Vie privée
 
