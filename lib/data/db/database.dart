@@ -38,7 +38,7 @@ class MailGyverDatabase extends _$MailGyverDatabase {
   MailGyverDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +59,10 @@ class MailGyverDatabase extends _$MailGyverDatabase {
           appSettingsTable,
           appSettingsTable.contactSuggestions,
         );
+      }
+      // 4: the kind of the last failure, to explain it in the user's language.
+      if (from < 4) {
+        await m.addColumn(messages, messages.failureCode);
       }
     },
     beforeOpen: (details) async {

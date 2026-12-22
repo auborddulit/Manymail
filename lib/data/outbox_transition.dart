@@ -42,6 +42,7 @@ abstract final class OutboxTransition {
         transcript: outcome.transcript,
         lastResponseLine: outcome.acceptedResponse,
         lastError: null,
+        failureCode: null,
         nextRetryAt: null,
       );
     }
@@ -55,6 +56,7 @@ abstract final class OutboxTransition {
         transcript: outcome.transcript,
         lastError: outcome.failure?.summary,
         lastResponseLine: outcome.failure?.serverResponse,
+        failureCode: outcome.failure?.failureCode,
         retryCount: attempts,
         nextRetryAt: null,
       );
@@ -66,6 +68,7 @@ abstract final class OutboxTransition {
       updatedAt: now,
       transcript: outcome.transcript,
       lastResponseLine: outcome.failure?.serverResponse,
+      failureCode: outcome.failure?.failureCode,
       retryCount: attempts,
       nextRetryAt: next,
       lastError: next == null

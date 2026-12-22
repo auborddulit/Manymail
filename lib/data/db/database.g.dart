@@ -1842,6 +1842,17 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _failureCodeMeta = const VerificationMeta(
+    'failureCode',
+  );
+  @override
+  late final GeneratedColumn<String> failureCode = GeneratedColumn<String>(
+    'failure_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _retryCountMeta = const VerificationMeta(
     'retryCount',
   );
@@ -1912,6 +1923,7 @@ class $MessagesTable extends Messages
     sentAt,
     lastError,
     lastResponseLine,
+    failureCode,
     retryCount,
     nextRetryAt,
     messageId,
@@ -2092,6 +2104,15 @@ class $MessagesTable extends Messages
         ),
       );
     }
+    if (data.containsKey('failure_code')) {
+      context.handle(
+        _failureCodeMeta,
+        failureCode.isAcceptableOrUnknown(
+          data['failure_code']!,
+          _failureCodeMeta,
+        ),
+      );
+    }
     if (data.containsKey('retry_count')) {
       context.handle(
         _retryCountMeta,
@@ -2222,6 +2243,10 @@ class $MessagesTable extends Messages
         DriftSqlType.string,
         data['${effectivePrefix}last_response_line'],
       ),
+      failureCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}failure_code'],
+      ),
       retryCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}retry_count'],
@@ -2287,6 +2312,11 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
 
   /// The server's own words, stored verbatim.
   final String? lastResponseLine;
+
+  /// Added in schema 4: what kind of failure the last one was, as
+  /// [SmtpFailure.failureCode] writes it, so the outbox can explain it in the
+  /// user's language. [lastError] stays as the English technical note.
+  final String? failureCode;
   final int retryCount;
   final DateTime? nextRetryAt;
   final String? messageId;
@@ -2317,6 +2347,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     this.sentAt,
     this.lastError,
     this.lastResponseLine,
+    this.failureCode,
     required this.retryCount,
     this.nextRetryAt,
     this.messageId,
@@ -2365,6 +2396,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     }
     if (!nullToAbsent || lastResponseLine != null) {
       map['last_response_line'] = Variable<String>(lastResponseLine);
+    }
+    if (!nullToAbsent || failureCode != null) {
+      map['failure_code'] = Variable<String>(failureCode);
     }
     map['retry_count'] = Variable<int>(retryCount);
     if (!nullToAbsent || nextRetryAt != null) {
@@ -2418,6 +2452,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       lastResponseLine: lastResponseLine == null && nullToAbsent
           ? const Value.absent()
           : Value(lastResponseLine),
+      failureCode: failureCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(failureCode),
       retryCount: Value(retryCount),
       nextRetryAt: nextRetryAt == null && nullToAbsent
           ? const Value.absent()
@@ -2464,6 +2501,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       sentAt: serializer.fromJson<DateTime?>(json['sentAt']),
       lastError: serializer.fromJson<String?>(json['lastError']),
       lastResponseLine: serializer.fromJson<String?>(json['lastResponseLine']),
+      failureCode: serializer.fromJson<String?>(json['failureCode']),
       retryCount: serializer.fromJson<int>(json['retryCount']),
       nextRetryAt: serializer.fromJson<DateTime?>(json['nextRetryAt']),
       messageId: serializer.fromJson<String?>(json['messageId']),
@@ -2499,6 +2537,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       'sentAt': serializer.toJson<DateTime?>(sentAt),
       'lastError': serializer.toJson<String?>(lastError),
       'lastResponseLine': serializer.toJson<String?>(lastResponseLine),
+      'failureCode': serializer.toJson<String?>(failureCode),
       'retryCount': serializer.toJson<int>(retryCount),
       'nextRetryAt': serializer.toJson<DateTime?>(nextRetryAt),
       'messageId': serializer.toJson<String?>(messageId),
@@ -2530,6 +2569,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     Value<DateTime?> sentAt = const Value.absent(),
     Value<String?> lastError = const Value.absent(),
     Value<String?> lastResponseLine = const Value.absent(),
+    Value<String?> failureCode = const Value.absent(),
     int? retryCount,
     Value<DateTime?> nextRetryAt = const Value.absent(),
     Value<String?> messageId = const Value.absent(),
@@ -2562,6 +2602,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     lastResponseLine: lastResponseLine.present
         ? lastResponseLine.value
         : this.lastResponseLine,
+    failureCode: failureCode.present ? failureCode.value : this.failureCode,
     retryCount: retryCount ?? this.retryCount,
     nextRetryAt: nextRetryAt.present ? nextRetryAt.value : this.nextRetryAt,
     messageId: messageId.present ? messageId.value : this.messageId,
@@ -2612,6 +2653,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       lastResponseLine: data.lastResponseLine.present
           ? data.lastResponseLine.value
           : this.lastResponseLine,
+      failureCode: data.failureCode.present
+          ? data.failureCode.value
+          : this.failureCode,
       retryCount: data.retryCount.present
           ? data.retryCount.value
           : this.retryCount,
@@ -2651,6 +2695,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           ..write('sentAt: $sentAt, ')
           ..write('lastError: $lastError, ')
           ..write('lastResponseLine: $lastResponseLine, ')
+          ..write('failureCode: $failureCode, ')
           ..write('retryCount: $retryCount, ')
           ..write('nextRetryAt: $nextRetryAt, ')
           ..write('messageId: $messageId, ')
@@ -2684,6 +2729,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     sentAt,
     lastError,
     lastResponseLine,
+    failureCode,
     retryCount,
     nextRetryAt,
     messageId,
@@ -2716,6 +2762,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           other.sentAt == this.sentAt &&
           other.lastError == this.lastError &&
           other.lastResponseLine == this.lastResponseLine &&
+          other.failureCode == this.failureCode &&
           other.retryCount == this.retryCount &&
           other.nextRetryAt == this.nextRetryAt &&
           other.messageId == this.messageId &&
@@ -2746,6 +2793,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
   final Value<DateTime?> sentAt;
   final Value<String?> lastError;
   final Value<String?> lastResponseLine;
+  final Value<String?> failureCode;
   final Value<int> retryCount;
   final Value<DateTime?> nextRetryAt;
   final Value<String?> messageId;
@@ -2774,6 +2822,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     this.sentAt = const Value.absent(),
     this.lastError = const Value.absent(),
     this.lastResponseLine = const Value.absent(),
+    this.failureCode = const Value.absent(),
     this.retryCount = const Value.absent(),
     this.nextRetryAt = const Value.absent(),
     this.messageId = const Value.absent(),
@@ -2803,6 +2852,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     this.sentAt = const Value.absent(),
     this.lastError = const Value.absent(),
     this.lastResponseLine = const Value.absent(),
+    this.failureCode = const Value.absent(),
     this.retryCount = const Value.absent(),
     this.nextRetryAt = const Value.absent(),
     this.messageId = const Value.absent(),
@@ -2834,6 +2884,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     Expression<DateTime>? sentAt,
     Expression<String>? lastError,
     Expression<String>? lastResponseLine,
+    Expression<String>? failureCode,
     Expression<int>? retryCount,
     Expression<DateTime>? nextRetryAt,
     Expression<String>? messageId,
@@ -2864,6 +2915,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       if (sentAt != null) 'sent_at': sentAt,
       if (lastError != null) 'last_error': lastError,
       if (lastResponseLine != null) 'last_response_line': lastResponseLine,
+      if (failureCode != null) 'failure_code': failureCode,
       if (retryCount != null) 'retry_count': retryCount,
       if (nextRetryAt != null) 'next_retry_at': nextRetryAt,
       if (messageId != null) 'message_id': messageId,
@@ -2895,6 +2947,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     Value<DateTime?>? sentAt,
     Value<String?>? lastError,
     Value<String?>? lastResponseLine,
+    Value<String?>? failureCode,
     Value<int>? retryCount,
     Value<DateTime?>? nextRetryAt,
     Value<String?>? messageId,
@@ -2924,6 +2977,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       sentAt: sentAt ?? this.sentAt,
       lastError: lastError ?? this.lastError,
       lastResponseLine: lastResponseLine ?? this.lastResponseLine,
+      failureCode: failureCode ?? this.failureCode,
       retryCount: retryCount ?? this.retryCount,
       nextRetryAt: nextRetryAt ?? this.nextRetryAt,
       messageId: messageId ?? this.messageId,
@@ -3007,6 +3061,9 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     if (lastResponseLine.present) {
       map['last_response_line'] = Variable<String>(lastResponseLine.value);
     }
+    if (failureCode.present) {
+      map['failure_code'] = Variable<String>(failureCode.value);
+    }
     if (retryCount.present) {
       map['retry_count'] = Variable<int>(retryCount.value);
     }
@@ -3048,6 +3105,7 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
           ..write('sentAt: $sentAt, ')
           ..write('lastError: $lastError, ')
           ..write('lastResponseLine: $lastResponseLine, ')
+          ..write('failureCode: $failureCode, ')
           ..write('retryCount: $retryCount, ')
           ..write('nextRetryAt: $nextRetryAt, ')
           ..write('messageId: $messageId, ')
@@ -5494,6 +5552,7 @@ typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
   Value<DateTime?> sentAt,
   Value<String?> lastError,
   Value<String?> lastResponseLine,
+  Value<String?> failureCode,
   Value<int> retryCount,
   Value<DateTime?> nextRetryAt,
   Value<String?> messageId,
@@ -5523,6 +5582,7 @@ typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
   Value<DateTime?> sentAt,
   Value<String?> lastError,
   Value<String?> lastResponseLine,
+  Value<String?> failureCode,
   Value<int> retryCount,
   Value<DateTime?> nextRetryAt,
   Value<String?> messageId,
@@ -5687,6 +5747,11 @@ class $$MessagesTableFilterComposer
 
   ColumnFilters<String> get lastResponseLine => $composableBuilder(
     column: $table.lastResponseLine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get failureCode => $composableBuilder(
+    column: $table.failureCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5878,6 +5943,11 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get failureCode => $composableBuilder(
+    column: $table.failureCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get retryCount => $composableBuilder(
     column: $table.retryCount,
     builder: (column) => ColumnOrderings(column),
@@ -6017,6 +6087,11 @@ class $$MessagesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get failureCode => $composableBuilder(
+    column: $table.failureCode,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get retryCount => $composableBuilder(
     column: $table.retryCount,
     builder: (column) => column,
@@ -6135,6 +6210,7 @@ class $$MessagesTableTableManager
                 Value<DateTime?> sentAt = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 Value<String?> lastResponseLine = const Value.absent(),
+                Value<String?> failureCode = const Value.absent(),
                 Value<int> retryCount = const Value.absent(),
                 Value<DateTime?> nextRetryAt = const Value.absent(),
                 Value<String?> messageId = const Value.absent(),
@@ -6163,6 +6239,7 @@ class $$MessagesTableTableManager
                 sentAt: sentAt,
                 lastError: lastError,
                 lastResponseLine: lastResponseLine,
+                failureCode: failureCode,
                 retryCount: retryCount,
                 nextRetryAt: nextRetryAt,
                 messageId: messageId,
@@ -6193,6 +6270,7 @@ class $$MessagesTableTableManager
                 Value<DateTime?> sentAt = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 Value<String?> lastResponseLine = const Value.absent(),
+                Value<String?> failureCode = const Value.absent(),
                 Value<int> retryCount = const Value.absent(),
                 Value<DateTime?> nextRetryAt = const Value.absent(),
                 Value<String?> messageId = const Value.absent(),
@@ -6221,6 +6299,7 @@ class $$MessagesTableTableManager
                 sentAt: sentAt,
                 lastError: lastError,
                 lastResponseLine: lastResponseLine,
+                failureCode: failureCode,
                 retryCount: retryCount,
                 nextRetryAt: nextRetryAt,
                 messageId: messageId,

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/data/db/database.dart';
 import 'package:mailgyver/data/models/outgoing_message.dart';
 import 'package:mailgyver/data/repositories/message_repository.dart';
+import 'package:mailgyver/smtp/smtp_failure.dart';
 
 /// The claim is what stops one message from going out twice when the
 /// background worker and the app reach for it at the same time.
@@ -81,6 +82,10 @@ void main() {
     final settled = (await repo.getById(stuck))!;
     expect(settled.status, MessageStatus.failed);
     expect(settled.lastError, contains('interrupted'));
+    expect(
+      SmtpFailure.fromFailureCode(settled.failureCode)?.problem,
+      SendProblem.interrupted,
+    );
     expect((await repo.getById(running))!.status, MessageStatus.sending);
   });
 }

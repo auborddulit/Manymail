@@ -1397,4 +1397,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get senderTitle => 'Sending address';
+
+  @override
+  String get failInterruptedTitle => 'The send was interrupted';
 }

@@ -61,18 +61,14 @@ class SendCoordinator {
         lastError:
             'The domain this message was written for no longer exists. '
             'Open it and choose another domain.',
+        failureCode: _domainMissing.failureCode,
       );
       final id = await messages.save(failed);
       return (
         outcome: SendOutcome(
           success: false,
           transcript: '',
-          failure: SmtpFailure(
-            kind: SmtpFailureKind.permanent,
-            stage: SmtpStage.connect,
-            summary: 'The domain of this message no longer exists.',
-            problem: SendProblem.domainMissing,
-          ),
+          failure: _domainMissing,
         ),
         message: failed.copyWith(id: id),
       );
@@ -127,6 +123,14 @@ class SendCoordinator {
 
     return (outcome: outcome, message: settled);
   }
+
+  /// Why a send could not start: the message's domain was deleted.
+  static final SmtpFailure _domainMissing = SmtpFailure(
+    kind: SmtpFailureKind.permanent,
+    stage: SmtpStage.connect,
+    summary: 'The domain of this message no longer exists.',
+    problem: SendProblem.domainMissing,
+  );
 
   /// Why a send was skipped: another sender holds the message.
   static SmtpFailure _alreadyClaimed() => SmtpFailure(

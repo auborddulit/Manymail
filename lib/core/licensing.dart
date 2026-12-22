@@ -41,7 +41,7 @@ abstract final class Licensing {
 
   static const licenseName = 'GNU General Public License v3.0 or later';
 
-  static const sourceUrl = 'https://github.com/auborddulit/Manymail';
+  static const sourceUrl = 'https://github.com/auborddulit/mail-gyver';
 
   /// The short notice GPL-3.0 section 0 calls "Appropriate Legal Notices":
   /// copyright, no warranty, and how to get the source.

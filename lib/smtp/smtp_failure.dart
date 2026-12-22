@@ -77,6 +77,14 @@ enum SendProblem {
 
   /// The domain the message was written for has been deleted.
   domainMissing,
+
+  /// The app was stopped in the middle of a send: the server may have taken
+  /// the message.
+  interrupted;
+
+  /// The stored code of a failure that is only this problem.
+  String get failureCode => '${SmtpFailureKind.unknown.name}|'
+      '${SmtpStage.data.name}|$name';
 }
 
 /// A failed SMTP operation, carrying the server's own words.
@@ -121,7 +129,8 @@ class SmtpFailure implements Exception {
   final SmtpFailureKind kind;
   final SmtpStage stage;
 
-  /// Short description written by us, for the headline.
+  /// Short technical description, in English, for logs. Screens explain the
+  /// failure in the user's language from [kind], [stage] and [problem].
   final String summary;
 
   /// The SMTP reply code, when the failure came from the server.
@@ -141,37 +150,31 @@ class SmtpFailure implements Exception {
 
   bool get isRetryable => kind.isRetryable;
 
+  /// A short stored form of what kind of failure this is: kind, stage and
+  /// problem. [fromFailureCode] reads it back.
+  String get failureCode => '${kind.name}|${stage.name}|${problem?.name ?? ''}';
+
+  /// Reads back [failureCode], with the server's stored reply. Null for a code this
+  /// version does not know, so the screen falls back to the stored text.
+  static SmtpFailure? fromFailureCode(String? code, {String? serverResponse}) {
+    final parts = code?.split('|');
+    if (parts == null || parts.length != 3) return null;
+    final kind = SmtpFailureKind.values.where((k) => k.name == parts[0]);
+    final stage = SmtpStage.values.where((s) => s.name == parts[1]);
+    if (kind.isEmpty || stage.isEmpty) return null;
+    return SmtpFailure(
+      kind: kind.first,
+      stage: stage.first,
+      summary: '',
+      serverResponse: serverResponse,
+      problem: SendProblem.values.where((p) => p.name == parts[2]).firstOrNull,
+    );
+  }
+
   /// Whether this is the server refusing a sender identity it does not
   /// consider ours — the situation MailGyver is built to make visible.
   bool get isSenderRejection =>
       stage == SmtpStage.envelopeSender && kind == SmtpFailureKind.permanent;
-
-  /// An explanatory note shown under the verbatim error.
-  String? get hint {
-    if (isSenderRejection) {
-      return 'Most SMTP servers only accept a From address that matches the '
-          'authenticated account or one of its approved aliases. The address '
-          'was sent exactly as you typed it — this is the server refusing it, '
-          'not the app rewriting it. To use this address, allow it as an '
-          'alias on the server, or send it through a provider that permits '
-          'arbitrary senders.';
-    }
-    if (stage == SmtpStage.authenticate &&
-        kind == SmtpFailureKind.permanent) {
-      return 'The server rejected these credentials. Check the username and '
-          'password, and whether this account needs an app-specific password.';
-    }
-    if (stage == SmtpStage.recipient) {
-      return 'The server refused this recipient address.';
-    }
-    if (kind == SmtpFailureKind.tls) {
-      return 'The server\'s certificate could not be verified. If this is a '
-          'server you control with a self-signed certificate, you can allow '
-          'invalid certificates for this domain — but only if you understand '
-          'that it removes protection against an intercepted connection.';
-    }
-    return null;
-  }
 
   @override
   String toString() => code == null

@@ -46,6 +46,11 @@ extension ExplainFailure on AppLocalizations {
           title: failAlreadySendingTitle,
           advice: failAlreadySendingAdvice,
         );
+      case SendProblem.interrupted:
+        return FailureText(
+          title: failInterruptedTitle,
+          advice: failMaybeSentAdvice,
+        );
       case SendProblem.domainMissing:
         return FailureText(
           title: failDomainMissingTitle,

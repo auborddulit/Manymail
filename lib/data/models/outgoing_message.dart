@@ -46,6 +46,7 @@ class OutgoingMessage {
     this.sentAt,
     this.lastError,
     this.lastResponseLine,
+    this.failureCode,
     this.retryCount = 0,
     this.nextRetryAt,
     this.messageId,
@@ -110,6 +111,10 @@ class OutgoingMessage {
 
   final String? lastError;
   final String? lastResponseLine;
+
+  /// The kind of the last failure, as [SmtpFailure.failureCode] writes it.
+  final String? failureCode;
+
   final int retryCount;
   final DateTime? nextRetryAt;
 
@@ -177,6 +182,7 @@ class OutgoingMessage {
     Object? sentAt = _unset,
     Object? lastError = _unset,
     Object? lastResponseLine = _unset,
+    Object? failureCode = _unset,
     int? retryCount,
     Object? nextRetryAt = _unset,
     Object? messageId = _unset,
@@ -209,6 +215,9 @@ class OutgoingMessage {
     lastResponseLine: lastResponseLine == _unset
         ? this.lastResponseLine
         : lastResponseLine as String?,
+    failureCode: failureCode == _unset
+        ? this.failureCode
+        : failureCode as String?,
     retryCount: retryCount ?? this.retryCount,
     nextRetryAt: nextRetryAt == _unset
         ? this.nextRetryAt

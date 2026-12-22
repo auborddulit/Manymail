@@ -392,5 +392,6 @@
   "allow": "Autoriser",
   "contactsLater": "Tu pourras l'activer dans les réglages, section Envoi.",
   "chooseSenderAddress": "Choisis l'adresse d'envoi",
-  "senderTitle": "Adresse d'envoi"
+  "senderTitle": "Adresse d'envoi",
+  "failInterruptedTitle": "L'envoi a été interrompu"
 }

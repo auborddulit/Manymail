@@ -277,15 +277,3 @@ class SendService {
 /// without breaking the command: no control characters, spaces or brackets.
 bool isSafeEnvelopeAddress(String address) =>
     address.isNotEmpty && !RegExp(r'[\x00-\x20<>\x7f]').hasMatch(address);
-
-/// Convenience for reading the sent-log summary line from an outcome.
-extension SendOutcomeSummary on SendOutcome {
-  String get headline {
-    if (isPartial) {
-      return 'Sent, but ${rejectedRecipients.length} recipient'
-          '${rejectedRecipients.length == 1 ? ' was' : 's were'} refused';
-    }
-    if (success) return 'Sent';
-    return failure?.summary ?? 'Send failed';
-  }
-}

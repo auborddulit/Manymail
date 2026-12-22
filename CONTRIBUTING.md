@@ -84,7 +84,14 @@ MailGyver must stay buildable by F-Droid, from this repository alone:
     flutter analyze            # must be clean
     flutter test               # must be green
 
-Both are non-negotiable. If you touch the SMTP layer, test against the local
+Both are non-negotiable. No visible text in Dart: add the key to both
+`lib/l10n/app_en.arb` and `app_fr.arb`, then run `flutter gen-l10n`. A schema
+change gets a new version and an `addColumn` step in `database.dart`, and the
+generated `database.g.dart` comes from
+
+    dart run build_runner build --delete-conflicting-outputs
+
+If you touch the SMTP layer, test against the local
 fake server rather than a real one:
 
     dart tool/fake_smtp_server.dart --port 2525
@@ -97,8 +104,9 @@ tests drive it directly.
 
 - Receiving mail, in any form.
 - Binding the From address to the SMTP username "for safety".
-- Contact autocomplete that reads the device address book. It needs a
-  permission the app is proud not to ask for.
+- Reading the address book without asking, or for anything but address
+  suggestions. Contacts are read only after the user taps "Allow", and nothing
+  read ever leaves the phone.
 - Cloud sync or cloud backup of configuration.
 - Anything that makes a password recoverable outside the Keystore.
 
@@ -106,8 +114,8 @@ tests drive it directly.
 
 - iOS support. The code is already platform-clean; nobody has built or tested
   it there.
-- Localisation. `flutter_localizations` is wired up and the UI strings are not
-  extracted yet.
+- More languages. Every visible string is in `lib/l10n/app_en.arb`; a new
+  `app_xx.arb` with the same keys is all a translation needs.
 - More SASL mechanisms, particularly XOAUTH2 for providers that require it.
 - Real-world SMTP quirks: servers whose replies break the current parser, with
   a transcript attached.

@@ -11,6 +11,8 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/data/models/enums.dart';
+import 'package:mailgyver/l10n/app_localizations_en.dart';
+import 'package:mailgyver/l10n/failure_text.dart';
 import 'package:mailgyver/smtp/connection_tester.dart';
 import 'package:mailgyver/smtp/smtp_config.dart';
 import 'package:mailgyver/smtp/smtp_failure.dart';
@@ -24,6 +26,8 @@ import '../tool/fake_smtp_server.dart';
 ///
 /// Message bodies below use triple-quoted strings with real line breaks;
 /// the transport normalises them to CRLF on the wire.
+final en = AppLocalizationsEn();
+
 void main() {
   late FakeSmtpServer server;
 
@@ -134,7 +138,7 @@ void main() {
       expect(report.failure!.kind, SmtpFailureKind.permanent);
       expect(report.failure!.isRetryable, isFalse);
       expect(report.failure!.serverResponse, contains('535'));
-      expect(report.failure!.hint, contains('credentials'));
+      expect(en.explain(report.failure).title, en.failLoginTitle);
     });
 
     test('classifies an unreachable host as retryable network trouble',
@@ -239,7 +243,8 @@ void main() {
       expect(failure.isRetryable, isFalse);
       expect(failure.isSenderRejection, isTrue);
       expect(failure.serverResponse, contains('5.7.1'));
-      expect(failure.hint, contains('exactly as you typed it'));
+      expect(en.explain(failure).title, en.failSenderTitle);
+      expect(en.explain(failure).advice, contains('hello@example.com'));
     });
 
     test('the envelope carries the typed address, not the SMTP username',
@@ -303,8 +308,10 @@ Body text
       );
       expect(failure.kind, SmtpFailureKind.transient);
       expect(failure.isRetryable, isTrue);
-      // A transient failure is not a sender rejection, so no misleading hint.
+      // A transient failure is not a sender rejection: it is told as a
+      // busy server, which will be retried.
       expect(failure.isSenderRejection, isFalse);
+      expect(en.explain(failure).title, en.failBusyTitle);
     });
   });
 

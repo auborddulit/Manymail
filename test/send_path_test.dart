@@ -12,6 +12,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mailgyver/data/models/mail_domain.dart';
 import 'package:mailgyver/data/models/outgoing_message.dart';
+import 'package:mailgyver/l10n/app_localizations_en.dart';
+import 'package:mailgyver/l10n/failure_text.dart';
 import 'package:mailgyver/smtp/message_composer.dart';
 import 'package:mailgyver/smtp/send_service.dart';
 import 'package:mailgyver/smtp/smtp_failure.dart';
@@ -198,7 +200,10 @@ void main() {
       expect(outcome.failure!.stage, SmtpStage.envelopeSender);
       expect(outcome.failure!.isSenderRejection, isTrue);
       expect(outcome.failure!.serverResponse, contains('not owned by user'));
-      expect(outcome.failure!.hint, contains('exactly as you typed it'));
+      expect(
+        AppLocalizationsEn().explain(outcome.failure).title,
+        AppLocalizationsEn().failSenderTitle,
+      );
       // Nothing was delivered.
       expect(server.messages, isEmpty);
     });

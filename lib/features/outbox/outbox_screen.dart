@@ -17,6 +17,7 @@ import '../../l10n/failure_text.dart';
 import '../../l10n/labels.dart';
 import '../../providers.dart';
 import '../../routing/app_router.dart';
+import '../../smtp/smtp_failure.dart';
 import '../common/protocol_widgets.dart';
 
 /// Messages waiting to go out, and messages the server refused.
@@ -114,7 +115,30 @@ class _OutboxTileState extends ConsumerState<_OutboxTile> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (message.lastResponseLine != null)
+              // What went wrong, in the user's language, when this version
+              // stored its kind. Older rows fall back to the stored text.
+              if (SmtpFailure.fromFailureCode(
+                    message.failureCode,
+                    serverResponse: message.lastResponseLine,
+                  )
+                  case final failure?) ...[
+                ResultBanner(
+                  icon: failure.isRetryable
+                      ? Icons.schedule
+                      : Icons.error_outline,
+                  tone: failed ? ResultTone.error : ResultTone.warning,
+                  title: l.explain(failure).title,
+                  body: l.explain(failure).advice ?? l.lastAttemptFailed,
+                ),
+                if (message.lastResponseLine != null)
+                  ResultBanner(
+                    icon: Icons.dns_outlined,
+                    tone: ResultTone.info,
+                    title: l.serverSaid,
+                    body: message.lastResponseLine!,
+                    monospaceBody: true,
+                  ),
+              ] else if (message.lastResponseLine != null)
                 ResultBanner(
                   icon: Icons.dns_outlined,
                   tone: failed ? ResultTone.error : ResultTone.warning,

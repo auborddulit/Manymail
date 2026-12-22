@@ -401,5 +401,6 @@
   "allow": "Allow",
   "contactsLater": "You can turn it on in Settings, under Sending.",
   "chooseSenderAddress": "Choose the sending address",
-  "senderTitle": "Sending address"
+  "senderTitle": "Sending address",
+  "failInterruptedTitle": "The send was interrupted"
 }

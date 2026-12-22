@@ -1,6 +1,6 @@
 # Journal des changements · Changelog
 
-## 0.3 — en cours · in progress
+## 0.3 — décembre 2026
 
 ### Français
 
@@ -14,6 +14,8 @@ Un nouveau look, aux couleurs des autres applis d'auborddulit.
 - **Envoi pas à pas** : on voit chaque étape (connexion, identification, envoi, réponse du serveur), puis une issue claire : « Lettre envoyée », « Pas encore partie » (elle attend dans « À envoyer » et partira toute seule), ou le refus du serveur avec sa réponse et ce que tu peux faire.
 - **Écran Écrire rangé** : De, À et Objet dans une même carte. « De » montre l'expéditeur en une ligne ; le toucher ouvre le choix du domaine, de l'adresse et du nom. Le texte et les pièces jointes ont chacun leur carte.
 - **Suggestions d'adresses** dans « À » : celles déjà utilisées d'abord, puis tes contacts si tu le permets. Le bouton 👤 choisit un contact sans aucune autorisation.
+- « À envoyer » explique en français ou en anglais pourquoi un mail n'est pas parti.
+- En anglais avec un grand texte, « Subject » ne se coupe plus en deux sur l'écran Écrire.
 
 ### English
 
@@ -27,6 +29,8 @@ A new look, matching auborddulit's other apps.
 - **Step-by-step sending**: each step is shown (connection, identification, sending, server's answer), then a clear ending: "Mail sent", "Not gone yet" (it waits in "To send" and will leave on its own), or the server's refusal with its answer and what you can do.
 - **Tidier Write screen**: From, To and Subject in one card. "From" shows the sender on one line; tapping it opens the domain, address and name. The text and the attachments each have their own card.
 - **Address suggestions** in "To": the ones already used first, then your contacts if you allow it. The 👤 button picks a contact with no permission at all.
+- "To send" explains in French or English why a mail did not leave.
+- In English with large text, "Subject" no longer breaks in two on the Write screen.
 
 ## 0.2 — décembre 2026
 
