@@ -5,6 +5,8 @@
 // This file is part of MailGyver, distributed under the GNU General Public
 // License v3 or later. See the LICENSE file at the root of this repository.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -510,4 +512,24 @@ class KitVersionFooter extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Width of the label column in a card of rows such as From, To, Subject:
+/// enough for the longest of [labels] as the phone will draw it, whatever
+/// the language and the text size, plus a gap before the value.
+double kitLabelColumnWidth(BuildContext context, List<String> labels) {
+  final style = Theme.of(context).textTheme.bodyMedium;
+  final scaler = MediaQuery.textScalerOf(context);
+  var widest = 0.0;
+  for (final label in labels) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    if (painter.width > widest) widest = painter.width;
+    painter.dispose();
+  }
+  return math.max(56, widest + 16);
 }

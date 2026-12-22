@@ -35,6 +35,7 @@ class RecipientField extends StatefulWidget {
     this.searchMore,
     this.prompt,
     this.inline = false,
+    this.labelWidth = 56,
     super.key,
   });
 
@@ -61,6 +62,9 @@ class RecipientField extends StatefulWidget {
 
   /// Drawn as one row of a card, with the label on its left.
   final bool inline;
+
+  /// Width of the label column in [inline] mode, shared with the other rows.
+  final double labelWidth;
 
   @override
   State<RecipientField> createState() => _RecipientFieldState();
@@ -309,7 +313,7 @@ class _RecipientFieldState extends State<RecipientField> {
                 Padding(
                   padding: const EdgeInsets.only(top: 11),
                   child: SizedBox(
-                    width: 56,
+                    width: widget.labelWidth,
                     child: Text(
                       widget.label,
                       style: theme.textTheme.bodyMedium?.copyWith(

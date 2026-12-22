@@ -272,8 +272,12 @@ class FromSummary extends StatelessWidget {
     required this.localPart,
     required this.displayName,
     required this.onTap,
+    this.labelWidth = 56,
     super.key,
   });
+
+  /// Shared with the other rows of the card, so the values line up.
+  final double labelWidth;
 
   final MailDomain? domain;
   final String localPart;
@@ -298,7 +302,7 @@ class FromSummary extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 56,
+              width: labelWidth,
               child: Text(
                 l.from,
                 style: theme.textTheme.bodyMedium?.copyWith(

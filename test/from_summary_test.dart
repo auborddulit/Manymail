@@ -12,6 +12,7 @@ import 'package:mailgyver/data/models/mail_domain.dart';
 import 'package:mailgyver/features/compose/widgets/from_row.dart';
 import 'package:mailgyver/kit/kit_colors.dart';
 import 'package:mailgyver/kit/kit_theme.dart';
+import 'package:mailgyver/kit/kit_widgets.dart';
 import 'package:mailgyver/l10n/app_localizations.dart';
 
 void main() {
@@ -60,4 +61,27 @@ void main() {
     await pump(tester, '', 'Camille');
     expect(find.text("Choisis l'adresse d'envoi"), findsOneWidget);
   });
+
+  testWidgets('the label column fits "Subject" with large text', (
+    tester,
+  ) async {
+    late double width;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+        child: MaterialApp(
+          theme: kitTheme(brightness: Brightness.light, accent: Accent.teal),
+          home: Builder(
+            builder: (context) {
+              width = kitLabelColumnWidth(context, ['From', 'To', 'Subject']);
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+    // "Subject" at 1.6× is well over the old fixed 56 pixels.
+    expect(width, greaterThan(90));
+  });
 }
+
