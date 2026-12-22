@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../background/retry_policy.dart';
 import '../../data/models/outgoing_message.dart';
+import '../../kit/kit_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/failure_text.dart';
 import '../../l10n/labels.dart';
@@ -250,25 +251,13 @@ class _Empty extends StatelessWidget {
   const _Empty();
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.outbox_outlined, size: 56),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context).noOutboxTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            AppLocalizations.of(context).noOutboxBody,
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return KitEmptyState(
+      icon: Icons.schedule_send_outlined,
+      title: l.noOutboxTitle,
+      body: l.noOutboxBody,
+      action: (Icons.edit_outlined, l.writeMail, () => context.go(Routes.compose)),
+    );
+  }
 }

@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/models/outgoing_message.dart';
+import '../../kit/kit_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../providers.dart';
@@ -186,34 +187,14 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            searching ? Icons.search_off : Icons.outbox_outlined,
-            size: 56,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            searching ? l.nothingMatches : l.nothingSentTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (!searching) ...[
-            const SizedBox(height: 8),
-            Text(l.nothingSentBody, textAlign: TextAlign.center),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () => context.go(Routes.compose),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l.writeMail),
-            ),
-          ],
-        ],
-      ),
-    ),
-  );
+    if (searching) {
+      return KitEmptyState(icon: Icons.search_off, title: l.nothingMatches);
+    }
+    return KitEmptyState(
+      icon: Icons.mark_email_read_outlined,
+      title: l.nothingSentTitle,
+      body: l.nothingSentBody,
+      action: (Icons.edit_outlined, l.writeMail, () => context.go(Routes.compose)),
+    );
   }
 }

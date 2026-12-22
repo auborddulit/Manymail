@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/outgoing_message.dart';
+import '../../kit/kit_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../providers.dart';
@@ -123,25 +124,13 @@ class _Empty extends StatelessWidget {
   const _Empty();
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.drafts_outlined, size: 56),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context).noDraftsTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            AppLocalizations.of(context).noDraftsBody,
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return KitEmptyState(
+      icon: Icons.drafts_outlined,
+      title: l.noDraftsTitle,
+      body: l.noDraftsBody,
+      action: (Icons.edit_outlined, l.writeMail, () => context.go(Routes.compose)),
+    );
+  }
 }

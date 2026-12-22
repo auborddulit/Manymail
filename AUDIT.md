@@ -8,7 +8,7 @@ Presque tout est réglé : chaque point réglé est marqué ✅, avec la version
 
 - ✅ **Version** : `pubspec.yaml` passe à `0.3`, comme le journal ; les APK sortiront en `0.3.N`.
 - ✅ **Domaines** (0.3) : bouton flottant « + Ajouter », choix dans un panneau du bas, un seul bouton « Enregistrer et tester ».
-- ⏳ **États vides** : « Brouillons » et « À envoyer » vides n'ont pas de bouton (guide § 9).
+- ✅ **États vides** (0.3) : les trois onglets vides ont la même forme et un bouton « Écrire un mail ».
 - ⏳ **Grande taille de texte** : l'écran Écrire est corrigé (« Subject » ne se coupe plus), les autres écrans n'ont pas été vérifiés un par un (guide § 11).
 
 Le texte ci-dessous est l'audit d'origine, gardé tel quel avec ses marques d'avancement.
