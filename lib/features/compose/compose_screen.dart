@@ -935,6 +935,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
     final domains = domainsAsync.value ?? const <MailDomain>[];
     final l = AppLocalizations.of(context);
+    final labelWidth = kitLabelColumnWidth(context, [
+      l.from,
+      l.to,
+      l.cc,
+      l.bcc,
+      l.subject,
+    ]);
     final selected = domains
         .where((d) => d.id == message.domainId)
         .firstOrNull;
@@ -967,10 +974,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       localPart: message.localPart,
                       displayName: message.displayName,
                       onTap: () => _editSender(domains),
+                      labelWidth: labelWidth,
                     ),
                     const KitDivider(),
                     RecipientField(
                       inline: true,
+                      labelWidth: labelWidth,
                       label: l.to,
                       addresses: message.to,
                       onChanged: (v) => _update((m) => m.copyWith(to: v)),
@@ -992,6 +1001,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       const KitDivider(),
                       RecipientField(
                         inline: true,
+                        labelWidth: labelWidth,
                         label: l.cc,
                         addresses: message.cc,
                         onChanged: (v) => _update((m) => m.copyWith(cc: v)),
@@ -1002,6 +1012,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       const KitDivider(),
                       RecipientField(
                         inline: true,
+                        labelWidth: labelWidth,
                         label: l.bcc,
                         addresses: message.bcc,
                         onChanged: (v) => _update((m) => m.copyWith(bcc: v)),
@@ -1016,7 +1027,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       child: Row(
                         children: [
                           SizedBox(
-                            width: 56,
+                            width: labelWidth,
                             child: Text(
                               l.subject,
                               style: Theme.of(context).textTheme.bodyMedium
