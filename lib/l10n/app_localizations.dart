@@ -1052,12 +1052,6 @@ abstract class AppLocalizations {
   /// **'Default alias'**
   String get defaultAlias;
 
-  /// No description provided for @defaultAliasHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Filled in when you write; you can still change it there'**
-  String get defaultAliasHelp;
-
   /// No description provided for @defaultDisplayName.
   ///
   /// In en, this message translates to:
@@ -1093,12 +1087,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With this on, the app cannot tell the real server from one pretending to be it.'**
   String get allowBadCertificatesWarning;
-
-  /// No description provided for @testConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Test the connection'**
-  String get testConnection;
 
   /// No description provided for @domains.
   ///
@@ -1280,18 +1268,6 @@ abstract class AppLocalizations {
   /// **'This server accepted your password over a connection without TLS. Anyone on the way could read it.'**
   String get cleartextSentBody;
 
-  /// No description provided for @serverCapabilities.
-  ///
-  /// In en, this message translates to:
-  /// **'What the server can do'**
-  String get serverCapabilities;
-
-  /// No description provided for @capabilitiesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 capability} other{{count} capabilities}}'**
-  String capabilitiesCount(num count);
-
   /// No description provided for @transcriptTitle.
   ///
   /// In en, this message translates to:
@@ -1303,24 +1279,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passwords are hidden'**
   String get transcriptHelp;
-
-  /// No description provided for @testSucceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection works'**
-  String get testSucceeded;
-
-  /// No description provided for @testSucceededBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The server accepted the connection and these details. No mail was sent.'**
-  String get testSucceededBody;
-
-  /// No description provided for @stageFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed at: {stage}'**
-  String stageFailed(Object stage);
 
   /// No description provided for @milliseconds.
   ///
@@ -2306,12 +2264,6 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get ok;
 
-  /// No description provided for @whatToDo.
-  ///
-  /// In en, this message translates to:
-  /// **'What you can do'**
-  String get whatToDo;
-
   /// No description provided for @editMail.
   ///
   /// In en, this message translates to:
@@ -2461,6 +2413,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The send was interrupted'**
   String get failInterruptedTitle;
+
+  /// No description provided for @yourDomains.
+  ///
+  /// In en, this message translates to:
+  /// **'Your domains'**
+  String get yourDomains;
+
+  /// No description provided for @domainsReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold a domain to move it in the list.'**
+  String get domainsReorderHint;
+
+  /// No description provided for @addShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addShort;
+
+  /// No description provided for @domainActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for this domain'**
+  String get domainActions;
+
+  /// No description provided for @saveAndTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and test'**
+  String get saveAndTest;
+
+  /// No description provided for @securityShortStarttls.
+  ///
+  /// In en, this message translates to:
+  /// **'STARTTLS'**
+  String get securityShortStarttls;
+
+  /// No description provided for @securityShortTls.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct TLS'**
+  String get securityShortTls;
+
+  /// No description provided for @securityShortNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get securityShortNone;
+
+  /// No description provided for @sectionDefaultChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen by default'**
+  String get sectionDefaultChoice;
+
+  /// No description provided for @suggestedSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested address and name'**
+  String get suggestedSender;
+
+  /// No description provided for @replyToRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply address'**
+  String get replyToRow;
+
+  /// No description provided for @timeoutRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting time'**
+  String get timeoutRow;
+
+  /// No description provided for @timeoutValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds'**
+  String timeoutValue(int seconds);
+
+  /// No description provided for @nothingSet.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get nothingSet;
+
+  /// No description provided for @domainMenuNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made identities (addresses and names) and “Delete” are in the ⋮ menu.'**
+  String get domainMenuNote;
+
+  /// No description provided for @testingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing the connection…'**
+  String get testingTitle;
+
+  /// No description provided for @testNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail is sent during the test.'**
+  String get testNoMail;
+
+  /// No description provided for @stepConnectServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the server'**
+  String get stepConnectServer;
+
+  /// No description provided for @stepEncrypting.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypting the connection'**
+  String get stepEncrypting;
+
+  /// No description provided for @domainSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain saved'**
+  String get domainSavedTitle;
+
+  /// No description provided for @domainSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection works. No mail was sent.'**
+  String get domainSavedBody;
+
+  /// No description provided for @domainNotSavedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The domain is not saved yet.'**
+  String get domainNotSavedYet;
+
+  /// No description provided for @fixSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get fixSettings;
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnyway;
+
+  /// No description provided for @finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get finished;
+
+  /// No description provided for @authMethodChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication method'**
+  String get authMethodChoose;
 }
 
 class _AppLocalizationsDelegate

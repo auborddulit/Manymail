@@ -547,10 +547,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultAlias => 'Default alias';
 
   @override
-  String get defaultAliasHelp =>
-      'Filled in when you write; you can still change it there';
-
-  @override
   String get defaultDisplayName => 'Default display name';
 
   @override
@@ -569,9 +565,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get allowBadCertificatesWarning =>
       'With this on, the app cannot tell the real server from one pretending to be it.';
-
-  @override
-  String get testConnection => 'Test the connection';
 
   @override
   String get domains => 'Sending domains';
@@ -682,36 +675,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This server accepted your password over a connection without TLS. Anyone on the way could read it.';
 
   @override
-  String get serverCapabilities => 'What the server can do';
-
-  @override
-  String capabilitiesCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count capabilities',
-      one: '1 capability',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get transcriptTitle => 'Technical details (SMTP exchange)';
 
   @override
   String get transcriptHelp => 'Passwords are hidden';
-
-  @override
-  String get testSucceeded => 'Connection works';
-
-  @override
-  String get testSucceededBody =>
-      'The server accepted the connection and these details. No mail was sent.';
-
-  @override
-  String stageFailed(Object stage) {
-    return 'Failed at: $stage';
-  }
 
   @override
   String milliseconds(Object count) {
@@ -1313,9 +1280,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ok => 'OK';
 
   @override
-  String get whatToDo => 'What you can do';
-
-  @override
   String get editMail => 'Edit the mail';
 
   @override
@@ -1400,4 +1364,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failInterruptedTitle => 'The send was interrupted';
+
+  @override
+  String get yourDomains => 'Your domains';
+
+  @override
+  String get domainsReorderHint =>
+      'Touch and hold a domain to move it in the list.';
+
+  @override
+  String get addShort => 'Add';
+
+  @override
+  String get domainActions => 'Actions for this domain';
+
+  @override
+  String get saveAndTest => 'Save and test';
+
+  @override
+  String get securityShortStarttls => 'STARTTLS';
+
+  @override
+  String get securityShortTls => 'Direct TLS';
+
+  @override
+  String get securityShortNone => 'None';
+
+  @override
+  String get sectionDefaultChoice => 'Chosen by default';
+
+  @override
+  String get suggestedSender => 'Suggested address and name';
+
+  @override
+  String get replyToRow => 'Reply address';
+
+  @override
+  String get timeoutRow => 'Waiting time';
+
+  @override
+  String timeoutValue(int seconds) {
+    return '$seconds seconds';
+  }
+
+  @override
+  String get nothingSet => 'None';
+
+  @override
+  String get domainMenuNote =>
+      'Ready-made identities (addresses and names) and “Delete” are in the ⋮ menu.';
+
+  @override
+  String get testingTitle => 'Testing the connection…';
+
+  @override
+  String get testNoMail => 'No mail is sent during the test.';
+
+  @override
+  String get stepConnectServer => 'Connecting to the server';
+
+  @override
+  String get stepEncrypting => 'Encrypting the connection';
+
+  @override
+  String get domainSavedTitle => 'Domain saved';
+
+  @override
+  String get domainSavedBody => 'The connection works. No mail was sent.';
+
+  @override
+  String get domainNotSavedYet => 'The domain is not saved yet.';
+
+  @override
+  String get fixSettings => 'Fix';
+
+  @override
+  String get saveAnyway => 'Save anyway';
+
+  @override
+  String get finished => 'Done';
+
+  @override
+  String get authMethodChoose => 'Authentication method';
 }

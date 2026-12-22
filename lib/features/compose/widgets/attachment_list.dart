@@ -111,8 +111,8 @@ class AttachmentList extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l.attachmentsTooLarge(
-                      l.size(_totalBytes),
                       l.size(warnAboveBytes),
+                      l.size(_totalBytes),
                     ),
                     style: TextStyle(
                       color: theme.colorScheme.onErrorContainer,
